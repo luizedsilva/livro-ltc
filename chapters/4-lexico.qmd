@@ -97,7 +97,7 @@ $$
 
 Embora as duas cadeias contenham os mesmos símbolos, elas são cadeias diferentes porque a ordem dos símbolos é diferente.
 
-### Comprimento de uma cadeia
+#### Comprimento de uma cadeia
 
 O **comprimento** de uma cadeia $w$, representado por $|w|$, corresponde ao número de símbolos que aparecem na cadeia.
 
@@ -147,7 +147,7 @@ $$
 
 O comprimento será utilizado frequentemente para definir propriedades e operações sobre cadeias.
 
-### Cadeia vazia
+#### Cadeia vazia
 
 Uma cadeia que não contém nenhum símbolo é denominada **cadeia vazia**. Ela é representada normalmente por
 
@@ -165,119 +165,11 @@ $$
 
 A cadeia vazia é uma cadeia especial porque, embora não contenha símbolos, faz parte do conjunto de todas as cadeias que podem ser construídas sobre um alfabeto.
 
-A cadeia vazia desempenha, para a operação de concatenação, um papel semelhante ao número zero na adição ou ao número um na multiplicação. Para qualquer cadeia $w$,
+### Operações sobre cadeias
 
-$$
-w\varepsilon=\varepsilon w=w.
-$$
+Definidas as cadeias, podemos combiná-las e transformá-las por meio de operações. A mais importante delas é a concatenação, a partir da qual se definem a potência, os prefixos, os sufixos e as subcadeias.
 
-Assim, a concatenação de uma cadeia com a cadeia vazia não altera a cadeia original.
-
-### Prefixos, sufixos e subcadeias
-
-Uma cadeia pode conter outras cadeias em sua estrutura. Considere, por exemplo,
-
-$$
-w=luizeduardo.
-$$
-
-A cadeia $edu$ aparece dentro de $w$. Dizemos que $edu$ é uma **subcadeia** de $w$.
-
-É importante distinguir diferentes formas de ocorrência de uma cadeia dentro de outra.
-
-Uma cadeia $x$ é um **prefixo** de $w$ quando existe uma cadeia $y$ tal que
-
-$$
-w=xy.
-$$
-
-Por exemplo, os prefixos de
-
-$$
-w=abc
-$$
-
-são
-
-$$
-\varepsilon,\quad a,\quad ab,\quad abc.
-$$
-
-Uma cadeia $x$ é um **sufixo** de $w$ quando existe uma cadeia $y$ tal que
-
-$$
-w=yx.
-$$
-
-Assim, os sufixos de $abc$ são
-
-$$
-\varepsilon,\quad c,\quad bc,\quad abc.
-$$
-
-Uma cadeia $x$ é uma **subcadeia** de $w$ quando ocorre de forma consecutiva dentro de $w$. Por exemplo, $bc$ é uma subcadeia de $abcde$.
-
-A distinção entre prefixo, sufixo e subcadeia será importante em diferentes algoritmos e propriedades envolvendo cadeias.
-
-### Reverso de uma cadeia
-
-O **reverso** de uma cadeia $w$ é obtido invertendo a ordem de seus símbolos. O reverso de $w$ é representado por
-
-$$
-w^R.
-$$
-
-Se
-
-$$
-w=w_1w_2\cdots w_n,
-$$
-
-então
-
-$$
-w^R=w_nw_{n-1}\cdots w_2w_1.
-$$
-
-Por exemplo, se
-
-$$
-w=abcde,
-$$
-
-então
-
-$$
-w^R=edcba.
-$$
-
-Outro exemplo é
-
-$$
-(00101)^R=10100.
-$$
-
-Uma cadeia que é igual ao seu próprio reverso é denominada **palíndromo**. Portanto, uma cadeia $w$ é um palíndromo quando
-
-$$
-w=w^R.
-$$
-
-Por exemplo,
-
-$$
-aba
-$$
-
-e
-
-$$
-radar
-$$
-
-são palíndromos.
-
-### Concatenação
+#### Concatenação
 
 Uma das operações mais importantes sobre cadeias é a **concatenação**. A concatenação de duas cadeias consiste em colocar os símbolos da segunda cadeia imediatamente após os símbolos da primeira.
 
@@ -343,13 +235,15 @@ $$
 
 Isso significa que, ao concatenar três cadeias, a forma como agrupamos as operações não altera o resultado.
 
-A cadeia vazia é o elemento neutro da concatenação:
+A cadeia vazia desempenha, para a concatenação, um papel semelhante ao do número zero na adição ou ao do número um na multiplicação: ela é o **elemento neutro** da operação. Para qualquer cadeia $w$,
 
 $$
 w\varepsilon=\varepsilon w=w.
 $$
 
-### Potência de uma cadeia
+Assim, a concatenação de uma cadeia com a cadeia vazia não altera a cadeia original.
+
+#### Potência de uma cadeia
 
 A concatenação de uma cadeia consigo mesma pode ser representada utilizando uma potência.
 
@@ -394,7 +288,169 @@ $$
 
 A definição de $w^0$ é necessária para manter as propriedades usuais da potenciação e está diretamente relacionada ao papel da cadeia vazia como elemento neutro da concatenação.
 
-### Conjunto de todas as cadeias
+#### Reverso de uma cadeia
+
+O **reverso** de uma cadeia $w$ é obtido invertendo a ordem de seus símbolos. O reverso de $w$ é representado por
+
+$$
+w^R.
+$$
+
+Se
+
+$$
+w=w_1w_2\cdots w_n,
+$$
+
+então
+
+$$
+w^R=w_nw_{n-1}\cdots w_2w_1.
+$$
+
+Por exemplo, se
+
+$$
+w=abcde,
+$$
+
+então
+
+$$
+w^R=edcba.
+$$
+
+Outro exemplo é
+
+$$
+(00101)^R=10100.
+$$
+
+Uma cadeia que é igual ao seu próprio reverso é denominada **palíndromo**. Portanto, uma cadeia $w$ é um palíndromo quando
+
+$$
+w=w^R.
+$$
+
+Por exemplo,
+
+$$
+aba
+$$
+
+e
+
+$$
+radar
+$$
+
+são palíndromos.
+
+#### Prefixos, sufixos e subcadeias
+
+Uma cadeia pode conter outras cadeias em sua estrutura. Considere, por exemplo,
+
+$$
+w=luizeduardo.
+$$
+
+A cadeia $edu$ aparece dentro de $w$. Dizemos que $edu$ é uma **subcadeia** de $w$.
+
+É importante distinguir diferentes formas de ocorrência de uma cadeia dentro de outra.
+
+Uma cadeia $x$ é um **prefixo** de $w$ quando existe uma cadeia $y$ tal que
+
+$$
+w=xy.
+$$
+
+Por exemplo, os prefixos de
+
+$$
+w=abc
+$$
+
+são
+
+$$
+\varepsilon,\quad a,\quad ab,\quad abc.
+$$
+
+Uma cadeia $x$ é um **sufixo** de $w$ quando existe uma cadeia $y$ tal que
+
+$$
+w=yx.
+$$
+
+Assim, os sufixos de $abc$ são
+
+$$
+\varepsilon,\quad c,\quad bc,\quad abc.
+$$
+
+Uma cadeia $x$ é uma **subcadeia** de $w$ quando existem cadeias $u$ e $v$ tais que
+
+$$
+w=uxv,
+$$
+
+ou seja, quando $x$ ocorre de forma consecutiva dentro de $w$. Por exemplo, $bc$ é uma subcadeia de $abcde$, com $u=a$ e $v=de$. Todo prefixo e todo sufixo de $w$ são também subcadeias de $w$: basta tomar $u=\varepsilon$ ou $v=\varepsilon$, respectivamente.
+
+A distinção entre prefixo, sufixo e subcadeia será importante em diferentes algoritmos e propriedades envolvendo cadeias.
+
+### Conjuntos de cadeias
+
+A partir de um alfabeto $\Sigma$, podemos agrupar as cadeias em conjuntos, de acordo com seu comprimento, e organizá-las segundo uma ordem.
+
+#### Cadeias de um determinado comprimento
+
+Para cada inteiro $n\geq0$, denotamos por $\Sigma^n$ o conjunto de todas as cadeias de comprimento $n$ sobre $\Sigma$:
+
+$$
+\Sigma^n=\{w_1w_2\cdots w_n\mid w_i\in\Sigma,\ 1\leq i\leq n\}.
+$$
+
+Em particular, $\Sigma^0=\{\varepsilon\}$, pois a cadeia vazia é a única cadeia de comprimento $0$. Já $\Sigma^1$ é formado pelas cadeias de um único símbolo, que identificamos com os próprios símbolos do alfabeto; por isso, escrevemos $\Sigma^1=\Sigma$.
+
+Se um alfabeto $\Sigma$ possui $k$ símbolos, então o número de cadeias de comprimento $n$ que podem ser construídas sobre esse alfabeto é
+
+$$
+|\Sigma^n|=k^n.
+$$
+
+Por exemplo, para o alfabeto binário
+
+$$
+\Sigma=\{0,1\},
+$$
+
+existem
+
+$$
+2^3=8
+$$
+
+cadeias de comprimento $3$:
+
+$$
+000,\quad001,\quad010,\quad011,
+$$
+
+$$
+100,\quad101,\quad110,\quad111.
+$$
+
+Para cadeias de comprimento $4$, existem
+
+$$
+2^4=16
+$$
+
+possibilidades.
+
+Esse resultado é uma consequência direta do princípio multiplicativo. Para cada uma das $n$ posições da cadeia existem $k$ possibilidades de escolha.
+
+#### O conjunto de todas as cadeias
 
 A partir de um alfabeto $\Sigma$, podemos construir cadeias de comprimento $0$, $1$, $2$, $3$ e assim por diante. O conjunto formado por **todas as cadeias finitas possíveis sobre** $\Sigma$ é denominado $\Sigma^*$.
 
@@ -408,7 +464,9 @@ $$
 Como
 
 $$
-\Sigma^0=\{\varepsilon\},
+\Sigma^0=\{\varepsilon\}
+\qquad\text{e}\qquad
+\Sigma^1=\Sigma,
 $$
 
 podemos escrever
@@ -483,47 +541,7 @@ $$
 
 Essa distinção será importante porque algumas definições permitem a cadeia vazia, enquanto outras consideram somente cadeias não vazias.
 
-### Quantidade de cadeias de determinado comprimento
-
-Se um alfabeto $\Sigma$ possui $k$ símbolos, então o número de cadeias de comprimento $n$ que podem ser construídas sobre esse alfabeto é
-
-$$
-|\Sigma^n|=k^n.
-$$
-
-Por exemplo, para o alfabeto binário
-
-$$
-\Sigma=\{0,1\},
-$$
-
-existem
-
-$$
-2^3=8
-$$
-
-cadeias de comprimento $3$:
-
-$$
-000,\quad001,\quad010,\quad011,
-$$
-
-$$
-100,\quad101,\quad110,\quad111.
-$$
-
-Para cadeias de comprimento $4$, existem
-
-$$
-2^4=16
-$$
-
-possibilidades.
-
-Esse resultado é uma consequência direta do princípio multiplicativo. Para cada uma das $n$ posições da cadeia existem $k$ possibilidades de escolha.
-
-### Ordem lexicográfica e ordem canônica
+#### Ordem lexicográfica e ordem canônica
 
 As cadeias podem ser organizadas de acordo com uma ordem. Uma das formas mais utilizadas é a **ordenação lexicográfica**, também conhecida como ordem de dicionário.
 
@@ -622,9 +640,18 @@ $$
 
 A primeira possui zero cadeias, enquanto a segunda possui exatamente uma cadeia.
 
+Como $L\subseteq\Sigma^*$, todas as propriedades dos conjuntos valem para as linguagens. Em particular, o problema central deste capítulo, decidir se $w\in L$ ou $w\notin L$, é um problema de pertinência a um conjunto. Duas linguagens $L_1$ e $L_2$ são iguais quando possuem exatamente as mesmas cadeias:
+
+$$
+L_1=L_2
+\iff
+\forall w,\quad
+w\in L_1\Longleftrightarrow w\in L_2.
+$$
+
 ### Operações sobre linguagens {#sec-operacoes-linguagens}
 
-Como linguagens são conjuntos de cadeias, as operações de conjuntos apresentadas no @sec-fundamentos aplicam-se diretamente a elas: se $L_1$ e $L_2$ são linguagens sobre um mesmo alfabeto $\Sigma$, então $L_1\cup L_2$ (**união**), $L_1\cap L_2$ (**interseção**) e $L_1\setminus L_2$ (**diferença**) também são linguagens sobre $\Sigma$. Além dessas, podemos definir operações específicas a partir das operações sobre cadeias, como a concatenação, a potência e o fecho de Kleene, apresentadas a seguir.
+Como linguagens são conjuntos de cadeias, as operações de conjuntos apresentadas no @sec-fundamentos aplicam-se diretamente a elas: se $L_1$ e $L_2$ são linguagens sobre um mesmo alfabeto $\Sigma$, então $L_1\cup L_2$ (**união**), $L_1\cap L_2$ (**interseção**) e $L_1\setminus L_2$ (**diferença**) também são linguagens sobre $\Sigma$.
 
 O **complemento** de uma linguagem $L$ em relação a $\Sigma^*$ é
 
@@ -636,7 +663,9 @@ $$
 
 O complemento depende do alfabeto considerado. Por isso, ao escrever $\overline{L}$, é necessário saber qual é o universo de cadeias em relação ao qual o complemento está sendo definido.
 
-### Concatenação de linguagens
+Além das operações de conjuntos, podemos definir operações específicas sobre linguagens a partir das operações sobre cadeias: a concatenação, a potência e o fecho de Kleene, apresentadas a seguir.
+
+#### Concatenação de linguagens
 
 A operação de concatenação também pode ser estendida de cadeias para linguagens.
 
@@ -706,7 +735,7 @@ L\emptyset
 \emptyset.
 $$
 
-### Potência de uma linguagem
+#### Potência de uma linguagem
 
 Assim como ocorre com cadeias, podemos definir potências de linguagens.
 
@@ -745,7 +774,7 @@ $$
 
 Quando $L=\Sigma$, as potências $\Sigma^n$ coincidem com os conjuntos de cadeias de comprimento $n$ definidos anteriormente.
 
-### Fecho de Kleene
+#### Fecho de Kleene
 
 A operação
 
@@ -791,26 +820,13 @@ $$
 
 representa o conjunto de todas as cadeias binárias de comprimento par.
 
-Outra forma de especificar a mesma ideia é observar que as cadeias podem ser agrupadas em blocos de dois símbolos:
+Outra forma de especificar a mesma linguagem é observar que essas cadeias podem ser agrupadas em blocos de dois símbolos e utilizar o fecho de Kleene:
 
 $$
 L=\{00,01,10,11\}^*.
 $$
 
-As diferentes formas de representação tornam-se especialmente importantes quando estudamos expressões regulares, autômatos e gramáticas, pois esses formalismos fornecem diferentes maneiras de descrever conjuntos de cadeias.
-
-### Linguagens como conjuntos
-
-Como $L\subseteq\Sigma^*$, todas as propriedades dos conjuntos valem para as linguagens. Em particular, o problema central deste capítulo, decidir se $w\in L$ ou $w\notin L$, é um problema de pertinência a um conjunto. Duas linguagens $L_1$ e $L_2$ são iguais quando possuem exatamente as mesmas cadeias:
-
-$$
-L_1=L_2
-\iff
-\forall w,\quad
-w\in L_1\Longleftrightarrow w\in L_2.
-$$
-
-Essa definição é importante porque diferentes descrições podem representar exatamente a mesma linguagem. Uma determinada linguagem pode, por exemplo, ser descrita por uma lista de cadeias, uma propriedade, uma expressão regular, um autômato ou uma gramática. Embora as representações sejam diferentes, elas podem definir o mesmo conjunto de cadeias.
+Pela definição de igualdade de linguagens, essas duas descrições representam exatamente o mesmo conjunto de cadeias. De modo geral, uma linguagem pode ser descrita por uma lista de cadeias, uma propriedade, uma expressão regular, um autômato ou uma gramática. Esses formalismos, que serão estudados a seguir, fornecem diferentes maneiras de descrever conjuntos de cadeias e, embora as representações sejam diferentes, podem definir a mesma linguagem.
 
 ## Autômatos finitos
 
