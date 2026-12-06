@@ -66,7 +66,6 @@
 - @fig-glc-ap: Conversão GLC para AP
 - @fig-estrutura-expressao: Estrutura sintática da expressão
 - @fig-lexico-sintatico: Processo de integração dos analisadores léxico e sintático
-- @fig-fases-sintatico: Fases do compilador
 - @fig-firstfollow: Ilustração para os conjuntos First/Follow
 - @fig-bison-graph: Representação do autômato gerado
 

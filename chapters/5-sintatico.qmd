@@ -999,9 +999,7 @@ As técnicas LL e LR serão estudadas na @sec-implementacao-analisadores.
 
 A análise sintática estabelece uma ligação entre a sequência linear de *tokens* produzida pelo analisador léxico e a estrutura hierárquica necessária para as etapas posteriores do compilador.
 
-O fluxo simplificado pode ser representado da seguinte forma:
-
-![Fases do compilador](/chapters/images/fases.png){#fig-fases-sintatico width="60%"}
+Essa posição da análise sintática entre as fases do compilador pode ser observada na @fig-fases, apresentada no @sec-compiladores.
 
 A análise léxica identifica os elementos básicos do programa, enquanto a análise sintática determina como esses elementos estão organizados. A partir da estrutura sintática reconhecida, a análise semântica pode verificar propriedades que não são determinadas exclusivamente pela gramática, como compatibilidade de tipos, declaração e uso de identificadores e outras restrições semânticas da linguagem.
 
