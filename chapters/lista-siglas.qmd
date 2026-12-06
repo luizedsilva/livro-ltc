@@ -1,0 +1,24 @@
+# Lista de siglas {.unnumbered}
+
+| Sigla | Significado |
+|:---|:-----------------------|
+| AFD | Autômato finito determinístico |
+| AFN | Autômato finito não determinístico |
+| AP | Autômato com pilha |
+| AST | Árvore sintática abstrata (*Abstract Syntax Tree*) |
+| BNF | Forma de Backus-Naur (*Backus-Naur Form*) |
+| CYK | Algoritmo de Cocke-Younger-Kasami |
+| ER | Expressão regular |
+| FNC | Forma normal de Chomsky |
+| GLC | Gramática livre de contexto |
+| LALR | *Look-Ahead LR* |
+| LIFO | *Last In, First Out* |
+| LL | Leitura da esquerda para a direita, com derivação mais à esquerda (*Left-to-right, Leftmost derivation*) |
+| LR | Leitura da esquerda para a direita, com derivação mais à direita em ordem inversa (*Left-to-right, Rightmost derivation*) |
+| MIPS | *Microprocessor without Interlocked Pipeline Stages* |
+| MT | Máquina de Turing |
+| MVS | Máquina Virtual Simples |
+| RISC | *Reduced Instruction Set Computer* |
+| SLR | *Simple LR* |
+
+As instruções da MVS (`CRCT`, `ARZG`, `DSVF` etc.) são mnemônicos, e não siglas; elas estão descritas no @sec-maquinas.

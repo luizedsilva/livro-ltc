@@ -2544,7 +2544,7 @@ Todo esse processo pode ser automatizado, executado através de ferramentas que 
 
 O simulador apresentado a seguir implementa esses algoritmos. Você pode entrar com a expressão regular para converter para o autômato finito não determinístico, usando as construções sugeridas por @sipser. Pode-se ainda calcular o autômato finito determinístico e o caso mínimo deste AFD. A busca de padrões num texto está disponível na última aba desta simulação.
 
-::: {.simulacao url="/p5js/er-af/" height="400" image="/printscreen/er-af.png" qrcode="/qrcode/er-af.png"}
+::: {#sim-er-af .simulacao titulo="Conversão de expressões regulares em autômatos finitos" url="/p5js/er-af/" height="400" image="/printscreen/er-af.png" qrcode="/qrcode/er-af.png"}
 :::
 
 ### Linguagens que não são regulares {#sec-linguagens-nao-regulares}
@@ -2890,7 +2890,7 @@ O exemplo interativo a seguir permite experimentar o lema do bombeamento. Primei
 
 Em seguida, escolha uma cadeia $s$ da linguagem com $|s|\geq p$ e ajuste os comprimentos de $x$ e $y$, respeitando as condições $|y|>0$ e $|xy|\leq p$. Variando $i$, observe se a cadeia bombeada $xy^iz$ permanece na linguagem. A última parte do simulador analisa todas as decomposições possíveis de $s$ e indica, para cada uma, um valor de $i$ que leva a cadeia para fora da linguagem, quando existir. Experimente, por exemplo, comparar as cadeias $0^p1^p$ e $(01)^p$ na linguagem das cadeias com a mesma quantidade de $0$s e $1$s, ou a linguagem $\{0^i1^j\mid i>j\}$, em que é necessário bombear para baixo.
 
-::: {.simulacao url="/p5js/bombeamento/" height="600" image="/printscreen/bombeamento.png" qrcode="/qrcode/bombeamento.png"}
+::: {#sim-bombeamento .simulacao titulo="Lema do bombeamento para linguagens regulares" url="/p5js/bombeamento/" height="600" image="/printscreen/bombeamento.png" qrcode="/qrcode/bombeamento.png"}
 :::
 
 ## Análise léxica

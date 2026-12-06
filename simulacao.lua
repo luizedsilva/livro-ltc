@@ -66,15 +66,20 @@ local function process_div(el)
   imagem = BASE_IMAGES ..  imagem
   local qrcode = get_attr_or_meta("qrcode")
   qrcode = BASE_IMAGES ..  qrcode
+  local titulo = el.attributes["titulo"] or ""
+  local ident  = el.identifier or ""
+  local legenda = titulo ~= "" and ("Simulador: " .. titulo) or "Visualização da aplicação interativa"
 
   -- =========================
   -- HTML
   -- =========================
   if FORMAT:match("html") then
     if url ~= "" then
+      local id_attr = ident ~= "" and string.format(' id="%s"', ident) or ""
+      local cap = titulo ~= "" and string.format('<p class="simulacao-titulo">%s</p>', legenda) or ""
       local html = string.format(
-        '<div class="simulacao-container"><iframe src="%s" width="100%%" height="%s" style="border:none;"></iframe></div>',
-        url, height
+        '<div class="simulacao-container"%s><iframe src="%s" width="100%%" height="%s" style="border:none;"></iframe>%s</div>',
+        id_attr, url, height, cap
       )
       return pandoc.RawBlock("html", html)
     else
@@ -91,7 +96,10 @@ local function process_div(el)
     if imagem ~= "" then
       latex = latex .. "\\begin{figure}[H]\n\\centering\n"
       latex = latex .. "\\fbox{\\includegraphics[width=0.6\\textwidth]{" .. imagem .. "}}\n"
-      latex = latex .. "\\caption{Visualização da aplicação interativa}\n"
+      latex = latex .. "\\caption{" .. legenda .. "}\n"
+      if ident ~= "" then
+        latex = latex .. "\\label{" .. ident .. "}\n"
+      end
       latex = latex .. "\\end{figure}\n"
     end
 

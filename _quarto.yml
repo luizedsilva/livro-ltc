@@ -1,5 +1,6 @@
 project:
   type: book
+  pre-render: gerar-listas.py
 
 lang: pt-BR
 language:
@@ -32,6 +33,9 @@ book:
   date: "20/05/2026"
   chapters:
     - index.qmd
+    - chapters/lista-figuras.qmd
+    - chapters/lista-siglas.qmd
+    - chapters/lista-simuladores.qmd
     - chapters/1-introducao.qmd
     - chapters/2-compilador.qmd
     - chapters/3-fundamentos.qmd

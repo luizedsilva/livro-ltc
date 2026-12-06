@@ -265,7 +265,7 @@ A árvore de ativação oferece, portanto, uma visão global da estrutura de cha
 
 A simulação seguinte ilustra o processo de acompanhamento das chamadas recursivas:
 
-::: {.simulacao url="/p5js/ativTree/" height="400" image="/printscreen/ativTree.png" qrcode="/qrcode/ativTree.png"}
+::: {#sim-ativtree .simulacao titulo="Árvore de ativação e pilha de execução" url="/p5js/ativTree/" height="400" image="/printscreen/ativTree.png" qrcode="/qrcode/ativTree.png"}
 :::
 
 ## Registro de ativação {#sec-registro-ativacao}
@@ -1481,7 +1481,7 @@ de programas escritos na linguagem `simples`. O ambiente oferece
 recursos para editar programas, executar as diferentes etapas
 do processo de compilação e observar os resultados produzidos.
 
-::: {.simulacao url="https://luizedsilva.github.io/jsimples/" height="800" image="/printscreen/jsimples.png" qrcode="/qrcode/jsimples.png"}
+::: {#sim-jsimples .simulacao titulo="Ambiente de compilação JSimples" url="https://luizedsilva.github.io/jsimples/" height="800" image="/printscreen/jsimples.png" qrcode="/qrcode/jsimples.png"}
 :::
 
 [Abrir o simulador em uma nova aba](https://luizedsilva.github.io/jsimples/).
@@ -1494,7 +1494,7 @@ Além do simulador apresentado acima, dois outros ambientes, desenvolvidos a par
 
 O JSimples v2 é a versão mais recente do ambiente de programação da linguagem Simples (@fig-jsimples-v2). A tela principal reúne um editor de código-fonte, com destaque de sintaxe e indicação de erros, e um painel de resultados organizado em abas: o **terminal**, com a saída do programa; o **código MVS** gerado pelo compilador; a **árvore sintática**; a **árvore de derivação**; e a **tabela de símbolos**. O programa pode ser compilado e executado de uma só vez ou executado **passo a passo**, o que permite acompanhar a evolução da pilha da MVS e dos registros de ativação discutidos neste capítulo. O ambiente também oferece uma coleção de programas de exemplo e páginas de referência sobre a linguagem Simples, a MVS e o projeto. A versão anterior do simulador continua acessível pelo botão "Versão clássica".
 
-![Ambiente de programação JSimples v2.](/chapters/images/printscreen/jsimples-v2.png){#fig-jsimples-v2 width="90%"}
+![Ambiente de programação JSimples v2.](/chapters/images/printscreen/jsimples-v2.png){#fig-jsimples-v2 width="90%" simulador="https://jsimples.joaoragazzo.dev/v2/"}
 
 Acesso: <https://jsimples.joaoragazzo.dev/v2/>.
 
@@ -1504,7 +1504,7 @@ Acesso: <https://jsimples.joaoragazzo.dev/v2/>.
 
 O Conversor MIPS é um compilador que traduz programas da linguagem Simples para a linguagem de montagem (*assembly*) da arquitetura MIPS, uma máquina real, em vez de gerar código para a MVS (@fig-conversor-mips). Ele corresponde a uma implementação do projeto de geração de código para MIPS proposto na @sec-projeto-mips. O programa é escrito no editor e, ao acionar o botão "Traduzir", o painel de resultados mostra o código *assembly* gerado, o código de máquina correspondente, a lista de *tokens* reconhecidos pelo analisador léxico, a árvore sintática abstrata (AST) e a tabela de símbolos. O botão "Executar" roda o programa traduzido, com entrada e saída por um terminal integrado, e a barra inferior informa o número de instruções executadas, o tempo de execução e os avisos emitidos. Há programas de exemplo, como o maior de três números, o fatorial e a potenciação, além de opções para abrir, salvar e baixar o código e consultar o histórico de execuções.
 
-![Conversor da linguagem Simples para *assembly* MIPS.](/chapters/images/printscreen/conversor-mips.png){#fig-conversor-mips width="90%"}
+![Conversor da linguagem Simples para *assembly* MIPS.](/chapters/images/printscreen/conversor-mips.png){#fig-conversor-mips width="90%" simulador="https://conversor-codigo-para-maquina-real.vercel.app/"}
 
 Acesso: <https://conversor-codigo-para-maquina-real.vercel.app/>.
 

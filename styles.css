@@ -172,3 +172,10 @@ table th {
   background-color: #eeeeee;
   text-align: center;
 }
+/* Título dos simuladores interativos */
+.simulacao-titulo {
+  text-align: center;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 0.3em;
+}

@@ -1,0 +1,118 @@
+<!-- Arquivo gerado por gerar-listas.py. Não edite à mão: as alterações serão perdidas na próxima renderização. -->
+
+# Lista de figuras {.unnumbered}
+
+::: {.content-visible when-format="pdf"}
+```{=latex}
+\makeatletter
+\@starttoc{lof}
+\makeatother
+```
+:::
+
+::: {.content-visible unless-format="pdf"}
+
+## Capítulo 2: Introdução aos compiladores {.unnumbered .unlisted}
+
+- @fig-compiler-process: Processo de compilação/interpretação
+- @fig-fases: As fases da compilação
+- @fig-program: Programa de exemplo em linguagem Simples
+- @fig-syntaxtree: Árvore sintática do programa que calcula o maior valor
+
+## Capítulo 3: Fundamentos matemáticos {.unnumbered .unlisted}
+
+- @fig-uniao: Representação da união de conjuntos
+- @fig-intersecao: Representação da interseção entre conjuntos
+- @fig-diferenca: Representação da diferença de conjuntos
+- @fig-grafo1: Um grafo
+- @fig-grafo3: Grafo como modelo
+- @fig-grafo4: Caminho num grafo
+- @fig-grafo5: Ciclo num grafo
+- @fig-grafo6: Uma árvore
+- @fig-grafo7: Grafo direcionado
+
+## Capítulo 4: As linguagens regulares e a análise léxica {.unnumbered .unlisted}
+
+- @fig-afd1: Autômato de Estados Finitos Determinístico.
+- @fig-afd1-a: Autômato $M_1$
+- @fig-afd2-b: Autômato $M_2$
+- @fig-afd-uniao: Autômato união de $A_1$ e $A_2$
+- @fig-afn1: Autômato Finito Não Determinístico
+- @fig-computa-afn: Múltiplas computações do AFN
+- @fig-uniao-vieira: Construção de um AFN $A$ para reconhecer $A \cup B$
+- @fig-concatena-vieira: Construção de um AFN $A$ para reconhecer $AB$
+- @fig-kleene-vieira: Construção de um AFN $A$ para reconhecer $A^*$
+- @fig-uniao-sipser: Construção de um AFN $A$ para reconhecer $A \cup B$
+- @fig-concatena-sipser: Construção de um AFN $A$ para reconhecer $AB$
+- @fig-kleene-sipser: Construção de um AFN $A$ para reconhecer $A^*$
+- @fig-zero: AFN correspondente a $ER = 0$
+- @fig-um: AFN correspondente a $ER = 1$
+- @fig-zeroestrela: AFN correspondente a $ER = 0^*$
+- @fig-zeroestrelaum: AFN correspondente a $ER = 0^*1$
+- @fig-zeroestrelaumouzero: AFN correspondente a $ER = 0^*1+0$
+- @fig-afd: AFD equivalente ao AFN da @fig-zeroestrelaumouzero
+- @fig-bombeamento-afd: Caminho percorrido por um AFD ao processar $s=xyz$: a leitura de $y$ forma um laço em torno do estado repetido $r_j=r_l$.
+- @fig-analise-lexica: Ilustração da fase de análise léxica
+- @fig-af-coment: Comentário para autômatos de estados finitos
+
+## Capítulo 5: As linguagens livres de contexto e a análise sintática {.unnumbered .unlisted}
+
+- @fig-arvore-derivacao: Árvore de Derivação
+- @fig-ambiguidade: Ambiguidade
+- @fig-ap: Autômato com pilha
+- @fig-ap1: Autômato com pilha $M_2$
+- @fig-ap2: Autômato com pilha $M_3$
+- @fig-modelo-glc-ap: Modelo de conversão GLC para AP
+- @fig-glc-ap: Conversão GLC para AP
+- @fig-estrutura-expressao: Estrutura sintática da expressão
+- @fig-lexico-sintatico: Processo de integração dos analisadores léxico e sintático
+- @fig-fases-sintatico: Fases do compilador
+- @fig-firstfollow: Ilustração para os conjuntos First/Follow
+- @fig-bison-graph: Representação do autômato gerado
+
+## Capítulo 6: A máquina de Turing e as máquinas virtuais {.unnumbered .unlisted}
+
+- @fig-mt-wptow: Máquina de Turing para L=\{w.w\mid w\in\{a,b\}^*\}.
+- @fig-ambiente-mvs: Ambiente de execução da Máquina Virtual Simples (MVS)
+- @fig-expressao: Simulação das operações na pilha de execução
+- @fig-selecao: Esquema de tradução da estrutura de seleção
+- @fig-repeticao: Esquema de tradução da estrutura de repetição
+
+## Capítulo 7: A análise semântica e a geração de código {.unnumbered .unlisted}
+
+- @fig-semantico: Parte do processo de geração de código
+- @fig-representacao1: Sem representação intermediária
+- @fig-representacao2: Com representação intermediária
+- @fig-flex-bison: Processo de construção da calculadora
+- @fig-arvore-expressao: Árvore de derivação para a expressão `2 * 3 + 5`
+- @fig-arvore-selecao: Árvore de derivação para a estrutura de seleção
+- @fig-arvore-repeticao: Árvore de derivação para a estrutura de repetição
+
+## Capítulo 8: O ambiente de execução e a implementação de subprogramas {.unnumbered .unlisted}
+
+- @fig-organizacao: Representação conceitual das regiões de memória
+- @fig-pilha-ativacao: Estado da pilha durante a execução de C
+- @fig-qsort1: Árvore de ativação completa
+- @fig-qsort2: Árvore de ativação até a chamada `qSort(3,2)` e a pilha de ativação correspondente
+- @fig-registro-conceitual: Registro de ativação conceitual
+- @fig-registro-mvs: Registro de ativação da MVS
+- @fig-exemplo1: Exemplo de compilação de um procedimento
+- @fig-registro-mvs1: Simulação da execução do exemplo 1 na MVS
+- @fig-exemplo2: Exemplo de compilação de rotina com passagem de parâmetro por referência
+- @fig-exemplo3: Exemplo de compilação de função com recursão
+- @fig-registro-mvs2: Simulação da execução do exemplo 3 na MVS
+- @fig-jsimples-v2: Ambiente de programação JSimples v2.
+- @fig-conversor-mips: Conversor da linguagem Simples para *assembly* MIPS.
+
+## Capítulo 9: Projetos de extensão do compilador {.unnumbered .unlisted}
+
+- @fig-arvore-dobro: Árvore sintática do programa `dobro`.
+- @fig-arvore-fatorial: Árvore sintática do programa `fatorial`.
+- @fig-vetor-memoria: Representação de um vetor na memória.
+- @fig-registro-lista-campos: Lista encadeada de campos do tipo registro `c`.
+
+## Capítulo 10: Síntese {.unnumbered .unlisted}
+
+- @fig-hierarquia-linguagens: Hierarquia das classes de linguagens estudadas, com um exemplo de linguagem que separa cada classe da anterior.
+
+:::

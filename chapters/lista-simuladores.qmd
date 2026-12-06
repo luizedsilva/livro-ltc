@@ -1,0 +1,19 @@
+<!-- Arquivo gerado por gerar-listas.py. Não edite à mão: as alterações serão perdidas na próxima renderização. -->
+
+# Lista de simuladores {.unnumbered}
+
+Os simuladores e ambientes interativos a seguir acompanham o texto e funcionam diretamente no navegador, sem instalação. Na versão *online* do livro, os simuladores aparecem incorporados às páginas; na versão impressa, podem ser acessados pelos endereços indicados.
+
+| Simulador | Cap. | Endereço |
+|:-----------------|:--:|:-------------------|
+| [Conversão de expressões regulares em autômatos finitos](4-lexico.qmd#sim-er-af) | [4](4-lexico.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/er-af/> |
+| [Lema do bombeamento para linguagens regulares](4-lexico.qmd#sim-bombeamento) | [4](4-lexico.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/bombeamento/> |
+| [Algoritmo de Cocke-Younger-Kasami (CYK)](5-sintatico.qmd#sim-cyk) | [5](5-sintatico.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/cyk/> |
+| [Construção da tabela de análise LR](5-sintatico.qmd#sim-lr) | [5](5-sintatico.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/lr/> |
+| [Árvore sintática de programas na linguagem Simples](5-sintatico.qmd#sim-syntaxtree) | [5](5-sintatico.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/syntaxTree/> |
+| [Máquina de Turing](6-maquinas.qmd#sim-mt) | [6](6-maquinas.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/mt/> |
+| [Máquina Virtual Simples (MVS)](6-maquinas.qmd#sim-mvs) | [6](6-maquinas.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/mvs/> |
+| [Árvore de ativação e pilha de execução](8-execucao.qmd#sim-ativtree) | [8](8-execucao.qmd) | <https://luizedsilva.github.io/Livro-LTC/p5js/ativTree/> |
+| [Ambiente de compilação JSimples](8-execucao.qmd#sim-jsimples) | [8](8-execucao.qmd) | <https://luizedsilva.github.io/jsimples/> |
+| [Ambiente de programação JSimples v2](8-execucao.qmd#fig-jsimples-v2) | [8](8-execucao.qmd) | <https://jsimples.joaoragazzo.dev/v2/> |
+| [Conversor da linguagem Simples para *assembly* MIPS](8-execucao.qmd#fig-conversor-mips) | [8](8-execucao.qmd) | <https://conversor-codigo-para-maquina-real.vercel.app/> |

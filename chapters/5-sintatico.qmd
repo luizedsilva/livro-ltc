@@ -442,7 +442,7 @@ em que $n$ é o tamanho da cadeia de entrada e $|G|$ representa o tamanho da gra
 
 O exemplo interativo seguinte simula esse algoritmo. A partir de uma gramática na forma normal de Chomsky e de uma sentença, o simulador preenche a tabela dinâmica e constrói todas as árvores de derivação da sentença, caso ela pertença à linguagem gerada pela gramática.
 
-::: {.simulacao url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
+::: {#sim-cyk .simulacao titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
 :::
 
 #### Eliminação da recursão à esquerda
@@ -916,7 +916,7 @@ $$
 
 pode representar a estrutura:
 
-![Estrutura sintática da expressão](/chapters/images/expressao.png){width="40%"}
+![Estrutura sintática da expressão](/chapters/images/expressao.png){#fig-estrutura-expressao width="40%"}
 
 
 A árvore evidencia que a multiplicação de $b$ por $c$ constitui uma subestrutura da expressão e que seu resultado é utilizado como segundo operando da adição.
@@ -1001,7 +1001,7 @@ A análise sintática estabelece uma ligação entre a sequência linear de *tok
 
 O fluxo simplificado pode ser representado da seguinte forma:
 
-![Fases do compilador](/chapters/images/fases.png){width="60%"}
+![Fases do compilador](/chapters/images/fases.png){#fig-fases-sintatico width="60%"}
 
 A análise léxica identifica os elementos básicos do programa, enquanto a análise sintática determina como esses elementos estão organizados. A partir da estrutura sintática reconhecida, a análise semântica pode verificar propriedades que não são determinadas exclusivamente pela gramática, como compatibilidade de tipos, declaração e uso de identificadores e outras restrições semânticas da linguagem.
 
@@ -2319,7 +2319,7 @@ $$
 
 O simulador apresentado a seguir implementa esse processo de forma automática. A partir da gramática fornecida, ele calcula os itens, constrói os respectivos fechos, determina as transferências entre os estados e gera a tabela de análise. Além disso, permite utilizar a tabela construída para testar uma sentença e acompanhar, passo a passo, sua análise pelo algoritmo LR.
 
-::: {.simulacao url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
+::: {#sim-lr .simulacao titulo="Construção da tabela de análise LR" url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
 :::
 
 ## Yacc/Bison – geradores de analisadores sintáticos
@@ -3745,7 +3745,7 @@ limpa: ;\
 
 O exemplo interativo a seguir demonstra o processo de construção da árvore sintática para um programa. Para o programa-fonte digitado, após clicar no botão 'Construir Árvore', são gerados e calculados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas às informações do código.
 
-::: {.simulacao url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
+::: {#sim-syntaxtree .simulacao titulo="Árvore sintática de programas na linguagem Simples" url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
 :::
 
 ## Considerações finais
