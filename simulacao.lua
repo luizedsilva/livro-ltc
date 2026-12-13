@@ -220,7 +220,7 @@ local function process_div(el)
       end
     end
 
-    return blocks
+    return pandoc.Div(blocks, pandoc.Attr(ident))
   end
 
   -- =========================
@@ -274,7 +274,7 @@ local function process_div(el)
       pandoc.Para({pandoc.Str("------------------------------")})
     )
 
-    return blocks
+    return pandoc.Div(blocks, pandoc.Attr(ident))
   end
 
   return nil
@@ -298,10 +298,27 @@ function CodeBlock(el)
 end
 
 -- =========================
+-- LINKS PARA OUTROS CAPÍTULOS
+-- =========================
+-- No HTML, o Quarto converte "4-lexico.qmd#sim-er-af" no endereço da página. Nos
+-- outros formatos o livro é um documento só: o link vira "#sim-er-af", que o Pandoc
+-- resolve (no EPUB, para o arquivo do capítulo; no PDF, pelo \label do bloco).
+function Link(el)
+  if FORMAT:match("html") then return nil end
+  local frag = el.target:match("^[^/:#]+%.qmd#(.+)$")
+  if frag then
+    el.target = "#" .. frag
+    return el
+  end
+  return nil
+end
+
+-- =========================
 -- RETORNO DO FILTRO
 -- =========================
 return {
   { Meta = get_metadata },
   { Div = process_div },
-  { CodeBlock = CodeBlock }
+  { CodeBlock = CodeBlock },
+  { Link = Link }
 }

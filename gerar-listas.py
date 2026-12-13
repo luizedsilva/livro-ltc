@@ -116,6 +116,10 @@ def coletar():
 
 
 def ref_capitulo(cap, arq):
+    # Com a âncora do capítulo, o link funciona também no EPUB (simulacao.lua o
+    # converte em "#sec-..." fora do HTML).
+    if cap["sec"]:
+        return f"[{cap['numero']}]({arq}#{cap['sec']})"
     return f"[{cap['numero']}]({arq})"
 
 
