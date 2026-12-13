@@ -44,6 +44,10 @@ Todos os projetos partem do compilador desenvolvido na terceira parte do projeto
 
 3.  Os exemplos de tradução apresentados em cada projeto devem ser utilizados como casos de teste. O código gerado para a MVS pode ser executado no simulador apresentado no @sec-maquinas.
 
+::: {.content-visible when-format="html:js"}
+Na versão *online* do livro, os programas em Simples deste capítulo podem ser executados no próprio texto com o **jswi**, que reúne um compilador da linguagem Simples e a MVS. O jswi já implementa algumas das extensões propostas, como vetores e registros, mas com escolhas de tradução próprias: o acesso a um elemento de vetor, por exemplo, é traduzido com as instruções `CRVI` e `ARMI`, e não com as instruções `CRVV` e `ARZV` propostas no projeto. A aba **Código MVS** permite comparar essa tradução com a esperada em cada projeto. A função com retorno (`fn` e `retorne`), por sua vez, não está disponível no jswi, e os exemplos desse projeto aparecem apenas como código. No jswi, uma expressão no comando `escreva` deve estar entre parênteses, como em `escreva (2 * n)`.
+:::
+
 ## Projeto: árvore sintática e geração de código
 
 ### Objetivo
@@ -58,12 +62,12 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
 
 1.  Modifique o compilador da terceira parte do projeto para que as ações semânticas construam a árvore sintática, em vez de gerar o código da MVS. A @fig-arvore-dobro apresenta a árvore esperada para o programa a seguir, que calcula o dobro de um número.
 
-    ```{.simples}
+    ```{.simples .executavel entrada="7"}
     programa dobro
        inteiro n
     inicio
        leia n
-       escreva 2 * n
+       escreva (2 * n)
     fimprograma
     ```
 
@@ -71,7 +75,7 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
 
     Para o programa que calcula o fatorial, apresentado a seguir, a árvore esperada é a da @fig-arvore-fatorial.
 
-    ```{.simples}
+    ```{.simples .executavel entrada="5"}
     programa fatorial
       inteiro n fat
     inicio
@@ -286,7 +290,7 @@ O vetor é uma estrutura de dados homogênea que corresponde a um conjunto de va
 
 O programa a seguir utiliza um vetor de quatro posições.
 
-```{.simples}
+```{.simples .executavel}
 programa testavetor
    inteiro vetor[4]
    inteiro i
@@ -370,7 +374,7 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
 
 1.  Modifique as regras de declaração para permitir a definição de tipos registro com `def ... fimdef nome-do-tipo` e a declaração de variáveis desses tipos com `registro nome-do-tipo variáveis`. O programa a seguir define os tipos `c` e `d` e declara variáveis que os utilizam; os comentários à direita mostram a estrutura da variável `y` e a ocupação da memória.
 
-    ```{.simples}
+    ```{.simples .executavel}
     programa registro1
     def                       //  Representacao      Memoria
       inteiro a               //   y               +-------+
@@ -424,7 +428,7 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
 
 Para o programa a seguir, a tabela de símbolos e a tradução esperada são apresentadas na sequência.
 
-```{.simples}
+```{.simples .executavel entrada="3 7"}
 programa registro9
      def
          inteiro a
@@ -870,12 +874,12 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
 Para o programa `dobro`,
 
-```{.simples}
+```{.simples .executavel entrada="7"}
 programa dobro
    inteiro n
 inicio
    leia n
-   escreva 2 * n
+   escreva (2 * n)
 fimprograma
 ```
 
@@ -913,7 +917,7 @@ fim:    nop
 
 Para o programa `fatorial`, que utiliza cadeias literais,
 
-```{.simples}
+```{.simples .executavel entrada="5"}
 programa fatorial
    inteiro n fat
 inicio

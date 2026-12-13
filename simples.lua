@@ -26,7 +26,7 @@
 -- HTML: o bloco vira um editor com os botões Executar, Depurar, Depuração MVS,
 --   Código MVS e o terminal.
 -- PDF/EPUB/DOCX (formatos sem JavaScript): o código é impresso com realce de
---   sintaxe (simples.xml), seguido da entrada sugerida, se houver.
+--   sintaxe (simples.xml).
 -- Um bloco {.simples} sem .executavel é só código com realce, em todos os formatos.
 --
 -- O jswi é carregado do endereço em "jswi-url" (_quarto.yml).
@@ -106,14 +106,9 @@ local function code_block(el)
     return pandoc.RawBlock("html", html)
   end
 
-  -- Formatos impressos: código com realce + entrada sugerida.
-  local blocks = { clean }
-  if entrada ~= "" then
-    table.insert(blocks, pandoc.Para({
-      pandoc.Emph({ pandoc.Str("Entrada:") }), pandoc.Space(), pandoc.Code(entrada)
-    }))
-  end
-  return blocks
+  -- Formatos impressos: só o código com realce (a entrada sugerida é uma dica
+  -- para executar o programa, o que só é possível na versão web).
+  return clean
 end
 
 return {
