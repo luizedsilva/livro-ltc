@@ -1,0 +1,25 @@
+$if(has-frontmatter)$
+\frontmatter
+$endif$
+% ------------------------------------------------------------
+% Capa: a frente da capa (170 x 240 mm, o tamanho do livro) ocupa a
+% primeira página inteira. A capa é gerada por capa-livro-ltc/gerar.py.
+% ------------------------------------------------------------
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \node at (current page.center)
+    {\includegraphics[width=\paperwidth]{capa-livro-ltc/exportacao/frente-300dpi.png}};
+\end{tikzpicture}
+\end{titlepage}
+% verso da capa, em branco e sem cabeçalho
+\thispagestyle{empty}
+\null
+\newpage
+$if(title)$
+\maketitle
+$if(abstract)$
+\begin{abstract}
+$abstract$
+\end{abstract}
+$endif$
+$endif$

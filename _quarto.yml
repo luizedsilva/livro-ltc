@@ -68,3 +68,9 @@ format:
       - paperheight=24cm
       - margin=2cm
     include-in-header: include-in-header.tex
+    template-partials:
+      - before-body.tex   # a frente da capa como primeira página
+
+  epub:
+    css: styles.css
+    cover-image: capa.png

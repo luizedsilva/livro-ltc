@@ -190,4 +190,7 @@ subprocess.run(["pdftoppm", "-png", "-r", str(DPI), "-singlefile",
 alt_ebook = round(1600 * ALT / LARG)
 subprocess.run(["magick", str(OUT / "frente-300dpi.png"), "-resize", f"1600x{alt_ebook}!",
                 "-quality", "92", str(OUT / f"ebook-capa-1600x{alt_ebook}.jpg")], check=True)
+# capa.png do livro: capa do site (HTML) e do EPUB, em _quarto.yml
+subprocess.run(["magick", str(OUT / "frente-300dpi.png"), "-resize", "1600x",
+                str(AQUI.parent / "capa.png")], check=True)
 print("ok")
