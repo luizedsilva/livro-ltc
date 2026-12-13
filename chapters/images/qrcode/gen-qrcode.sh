@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BASE_URL="${PDI_BOOK_URL:-https://luizedsilva.github.io/Livro-LTC}"
+BASE_URL="${PDI_BOOK_URL:-https://luizedsilva.github.io/livro-tlc}"
 
 qrencode -o syntaxTree.png "${BASE_URL}/p5js/syntaxTree/"
 qrencode -o er-af.png "${BASE_URL}/p5js/er-af/"

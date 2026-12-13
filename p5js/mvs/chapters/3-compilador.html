@@ -645,7 +645,7 @@ Figura&nbsp;3.4: Árvore sintática do programa que calcula o maior valor
 <p>A árvore permite visualizar a relação entre as diferentes construções do programa. A raiz representa o programa como um todo, enquanto os nós internos representam construções sintáticas e as folhas correspondem, em uma representação concreta, aos elementos terminais da linguagem.</p>
 <p>Em implementações modernas, é comum utilizar uma <strong>árvore sintática abstrata</strong> (<em>Abstract Syntax Tree</em> – AST), que elimina detalhes sintáticos que não são necessários às etapas posteriores. A AST fornece uma representação mais compacta e adequada para a análise semântica, otimização e geração de código.</p>
 <p>O exemplo interativo a seguir, demonstra o processo de construção da árvore sintática para um programa. Para o programa fonte digitado, após clicar no botão ‘Construir Árvore’, são gerados e calculados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas as informações do código.</p>
-<div class="simulacao-container"><iframe src="https://luizedsilva.github.io/Livro-LTC/p5js/syntaxTree/" width="100%" height="400" style="border:none;"></iframe></div>
+<div class="simulacao-container"><iframe src="https://luizedsilva.github.io/livro-tlc/p5js/syntaxTree/" width="100%" height="400" style="border:none;"></iframe></div>
 <p>A ferramenta <em>bison</em> será utilizada neste curso para auxiliar na construção do analisador sintático. A partir da especificação de uma gramática livre de contexto e das ações associadas às suas produções, o <em>bison</em> gera o código necessário para realizar o processo de análise sintática.</p>
 </section>
 <section id="análise-semântica" class="level3">

@@ -4,7 +4,7 @@
 
 local document_meta = {}
 
-local BASE_URL = "https://luizedsilva.github.io/Livro-LTC"
+local BASE_URL = "https://luizedsilva.github.io/livro-tlc"
 local BASE_IMAGES = "chapters/images"
 
 local function resolve_url(url)
