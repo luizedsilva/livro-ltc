@@ -1470,7 +1470,7 @@ O exemplo reúne os principais mecanismos da MVS: manipulação da pilha, leitur
 
 O simulador da MVS apresentado a seguir permite executar programas e acompanhar como as instruções modificam a pilha, os registradores e o fluxo de execução. A ferramenta oferece um editor de código, visualização da pilha de operandos, indicação da instrução atual e um terminal para entrada e saída de dados.
 
-As instruções sem rótulo devem começar com uma tabulação. Os rótulos são escritos no início da linha, sem dois-pontos, seguidos de uma tabulação e da instrução associada. Para definir um rótulo sem operação, utilize `NADA`.
+As instruções sem rótulo começam com uma tabulação (ou espaços). Os rótulos são escritos no início da linha, sem dois-pontos, seguidos de uma tabulação e da instrução associada. Para definir um rótulo sem operação, utilize `NADA`.
 
 Exemplo de programa que soma dois valores:
 
@@ -1485,13 +1485,21 @@ Exemplo de programa que soma dois valores:
 
 O programa coloca os valores 10 e 20 na pilha, soma os operandos, apresenta o resultado no terminal e encerra a execução.
 
-Execute o programa passo a passo e observe as alterações na pilha e nos registradores de controle. O registrador `i` indica a próxima instrução a ser executada. Observe que, no simulador, o registrador `s` é exibido como a próxima posição livre da pilha, isto é, uma posição acima do topo; na convenção adotada no texto e no interpretador apresentado na @sec-codigo-mvs, `s` indica o próprio topo da pilha.
+Execute o programa passo a passo e observe as alterações na pilha e nos registradores de controle. O registrador `i` indica a próxima instrução a ser executada e, como no texto e no interpretador apresentado na @sec-codigo-mvs, o registrador `s` indica o próprio topo da pilha, valendo $-1$ quando ela está vazia. O simulador também executa as instruções de chamada de subprogramas apresentadas no @sec-execucao, mostrando o registrador `d` e os registros de ativação na pilha.
 
 No exemplo, `CRCT` insere valores na pilha, `SOMA` substitui os dois operandos pelo resultado 30 e `ESCR` apresenta esse resultado no terminal.
 
 Modifique o programa inicial para experimentar operações aritméticas, entrada de dados com `LEIA`, desvios condicionais e laços de repetição. Antes de executar cada instrução, tente prever seu efeito e compare sua previsão com o comportamento observado. Assim, será possível compreender melhor a semântica das instruções e o funcionamento da MVS.
 
-::: {#sim-mvs .simulacao titulo="Máquina Virtual Simples (MVS)" url="/p5js/mvs/" height="600" image="/printscreen/mvs.png" qrcode="/qrcode/mvs.png"}
+::: {#sim-mvs .simulacao sim="mvs" titulo="Máquina Virtual Simples (MVS)" url="/p5js/mvs/" height="600" image="/printscreen/mvs.png" qrcode="/qrcode/mvs.png"}
+```
+	INPP
+	CRCT	10
+	CRCT	20
+	SOMA
+	ESCR
+	FIMP
+```
 :::
 
 ## Código do interpretador para MVS {#sec-codigo-mvs}
