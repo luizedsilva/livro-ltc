@@ -365,15 +365,15 @@ A tabela a seguir apresenta as instruções acrescentadas à máquina virtual pa
 
 | Instrução | Descrição | Microcódigo |
 |:---|:---|:---|
-| `CRVL n` | Carrega valor local | $s \leftarrow s + 1$ <br> $M[s] \leftarrow M[d + n]$ |
-| `ARZL n` | Armazena valor em variável local | $M[d + n] \leftarrow M[s]$ <br> $s \leftarrow s − 1$ |
-| `CREL n` | Carrega endereço local | $s \leftarrow s + 1$ <br> $M[s] \leftarrow d + n$ |
-| `CREG n` | Carrega endereço global | $s \leftarrow s + 1$ <br> $M[s] \leftarrow n$ |
-| `CRVI n` | Carrega valor indireto | $s \leftarrow s + 1$ <br> $M[s] \leftarrow M[M[d + n]]$ |
-| `ARMI n` | Armazena valor indireto | $M[M[d + n]] \leftarrow M[s]$ <br> $s \leftarrow s − 1$ |
-| `SVCP` | Salva contador do programa | $s \leftarrow s + 1$ <br> $M[s] \leftarrow i + 2$ |
-| `ENSP` | Entrada em subprograma | $s \leftarrow s + 1$ <br> $M[s] \leftarrow d$ <br> $d \leftarrow s + 1$ |
-| `RTSP n` | Retorno de subprograma | $d \leftarrow M[s]$ <br> $i \leftarrow M[s − 1]$ <br> $s \leftarrow s − (n + 2)$ |
+| `CRVL n` | Carrega valor local | $s \leftarrow s + 1$ <br /> $M[s] \leftarrow M[d + n]$ |
+| `ARZL n` | Armazena valor em variável local | $M[d + n] \leftarrow M[s]$ <br /> $s \leftarrow s − 1$ |
+| `CREL n` | Carrega endereço local | $s \leftarrow s + 1$ <br /> $M[s] \leftarrow d + n$ |
+| `CREG n` | Carrega endereço global | $s \leftarrow s + 1$ <br /> $M[s] \leftarrow n$ |
+| `CRVI n` | Carrega valor indireto | $s \leftarrow s + 1$ <br /> $M[s] \leftarrow M[M[d + n]]$ |
+| `ARMI n` | Armazena valor indireto | $M[M[d + n]] \leftarrow M[s]$ <br /> $s \leftarrow s − 1$ |
+| `SVCP` | Salva contador do programa | $s \leftarrow s + 1$ <br /> $M[s] \leftarrow i + 2$ |
+| `ENSP` | Entrada em subprograma | $s \leftarrow s + 1$ <br /> $M[s] \leftarrow d$ <br /> $d \leftarrow s + 1$ |
+| `RTSP n` | Retorno de subprograma | $d \leftarrow M[s]$ <br /> $i \leftarrow M[s − 1]$ <br /> $s \leftarrow s − (n + 2)$ |
 
 #### Descrição das instruções
 

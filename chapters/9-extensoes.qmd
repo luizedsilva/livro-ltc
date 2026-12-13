@@ -267,7 +267,7 @@ O vetor é uma estrutura de dados homogênea que corresponde a um conjunto de va
 
     | Instrução | Significado | Microcódigo |
     |:----------|:------------|:------------|
-    | `ARZV n` | Armazena no vetor | $M[n+M[s-1]]\leftarrow M[s]$ <br> $s\leftarrow s-2$ |
+    | `ARZV n` | Armazena no vetor | $M[n+M[s-1]]\leftarrow M[s]$ <br /> $s\leftarrow s-2$ |
     | `CRVV n` | Carrega valor do vetor | $M[s]\leftarrow M[n+M[s]]$ |
 
     : Instruções da MVS para acesso a vetores. {#tbl-vetor-instrucoes}
@@ -790,8 +790,8 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
     | Operação | Instruções MIPS | Efeito |
     |:---------|:----------------|:-------|
-    | Empilha | `sw $a0, 0($sp)` <br> `addiu $sp, $sp, -4` | `pilha[topo] ← acc` <br> `topo ← topo + 1` (4 bytes) |
-    | Desempilha | `lw $t1, 4($sp)` <br> `addiu $sp, $sp, 4` | `t1 ← pilha[topo]` <br> `topo ← topo - 1` (4 bytes) |
+    | Empilha | `sw $a0, 0($sp)` <br /> `addiu $sp, $sp, -4` | `pilha[topo] ← acc` <br /> `topo ← topo + 1` (4 bytes) |
+    | Desempilha | `lw $t1, 4($sp)` <br /> `addiu $sp, $sp, 4` | `t1 ← pilha[topo]` <br /> `topo ← topo - 1` (4 bytes) |
 
     : Simulação da pilha da MVS em MIPS. {#tbl-mips-pilha}
 
@@ -804,20 +804,20 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
     | `ARZG x` | `sw $a0, x` | `x ← acc` |
     | `SOMA` | `add $a0, $t1, $a0` | `acc ← t1 + acc` |
     | `SUBT` | `sub $a0, $t1, $a0` | `acc ← t1 - acc` |
-    | `MULT` | `mult $t1, $a0` <br> `mflo $a0` | `acc ← t1 * acc` |
-    | `DIVI` | `div $t1, $a0` <br> `mflo $a0` | `acc ← t1 / acc` |
+    | `MULT` | `mult $t1, $a0` <br /> `mflo $a0` | `acc ← t1 * acc` |
+    | `DIVI` | `div $t1, $a0` <br /> `mflo $a0` | `acc ← t1 / acc` |
     | `CMMA` | `slt $a0, $a0, $t1` | `acc ← (acc < t1) ? 1 : 0` |
     | `CMME` | `slt $a0, $t1, $a0` | `acc ← (t1 < acc) ? 1 : 0` |
-    | `CMIG` | `beq $a0, $t1, Lx` <br> `li $a0, 0` <br> `j Ly` <br> `Lx: li $a0, 1` <br> `Ly: nop` | `acc ← (acc = t1) ? 1 : 0` |
-    | `NEGA` | `beqz $a0, Lx` <br> `li $a0, 0` <br> `j Ly` <br> `Lx: li $a0, 1` <br> `Ly: nop` | `acc ← (acc = 0) ? 1 : 0` |
-    | `CONJ` | `beqz $a0, Lx` <br> `beqz $t1, Lx` <br> `li $a0, 1` <br> `j Ly` <br> `Lx: li $a0, 0` <br> `Ly: nop` | `acc ← (t1 e acc)` |
-    | `DISJ` | `bnez $a0, Lx` <br> `bnez $t1, Lx` <br> `li $a0, 0` <br> `j Ly` <br> `Lx: li $a0, 1` <br> `Ly: nop` | `acc ← (t1 ou acc)` |
+    | `CMIG` | `beq $a0, $t1, Lx` <br /> `li $a0, 0` <br /> `j Ly` <br /> `Lx: li $a0, 1` <br /> `Ly: nop` | `acc ← (acc = t1) ? 1 : 0` |
+    | `NEGA` | `beqz $a0, Lx` <br /> `li $a0, 0` <br /> `j Ly` <br /> `Lx: li $a0, 1` <br /> `Ly: nop` | `acc ← (acc = 0) ? 1 : 0` |
+    | `CONJ` | `beqz $a0, Lx` <br /> `beqz $t1, Lx` <br /> `li $a0, 1` <br /> `j Ly` <br /> `Lx: li $a0, 0` <br /> `Ly: nop` | `acc ← (t1 e acc)` |
+    | `DISJ` | `bnez $a0, Lx` <br /> `bnez $t1, Lx` <br /> `li $a0, 0` <br /> `j Ly` <br /> `Lx: li $a0, 1` <br /> `Ly: nop` | `acc ← (t1 ou acc)` |
     | `DSVF L1` | `beqz $a0, L1` | desvia para `L1` se `acc = 0` |
     | `DSVS L1` | `j L1` | desvia para `L1` |
-    | `ESCR` (inteiro) | `li $v0, 1` <br> `syscall` | escreve o inteiro contido em `acc` |
-    | `ESCR` (cadeia) | `la $a0, const` <br> `li $v0, 4` <br> `syscall` | escreve a cadeia armazenada no rótulo `const` |
-    | `LEIA` + `ARZG x` | `li $v0, 5` <br> `syscall` <br> `sw $v0, x` | lê um inteiro e o armazena em `x` |
-    | `FIMP` | `li $v0, 10` <br> `li $a0, 0` <br> `syscall` | encerra o programa |
+    | `ESCR` (inteiro) | `li $v0, 1` <br /> `syscall` | escreve o inteiro contido em `acc` |
+    | `ESCR` (cadeia) | `la $a0, const` <br /> `li $v0, 4` <br /> `syscall` | escreve a cadeia armazenada no rótulo `const` |
+    | `LEIA` + `ARZG x` | `li $v0, 5` <br /> `syscall` <br /> `sw $v0, x` | lê um inteiro e o armazena em `x` |
+    | `FIMP` | `li $v0, 10` <br /> `li $a0, 0` <br /> `syscall` | encerra o programa |
 
     : Correspondência entre instruções da MVS e instruções MIPS. {#tbl-mips-mvs}
 
