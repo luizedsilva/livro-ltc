@@ -12,16 +12,28 @@ A proposta do livro é, portanto, estabelecer uma conexão entre a fundamentaç�
 
 Ao longo dos capítulos, são utilizados diversos exemplos de programas, gramáticas e estruturas de dados, além de algoritmos apresentados de forma detalhada. Sempre que apropriado, são também disponibilizados simuladores e recursos interativos que permitem experimentar os conceitos estudados. Esses recursos têm como objetivo complementar a exposição teórica e proporcionar ao leitor uma forma mais visual e experimental de compreender o funcionamento dos algoritmos e das estruturas estudadas.
 
-Alguns dos exemplos e simuladores apresentados no livro foram desenvolvidos utilizando **JavaScript** e a biblioteca **p5.js**. A p5.js é uma biblioteca JavaScript de código aberto, inspirada na linguagem *Processing*, que facilita a criação de aplicações visuais e interativas. Sua utilização neste livro permite representar graficamente estruturas como autômatos, árvores de derivação, tabelas de análise sintática e outras estruturas relacionadas ao processamento de linguagens.
+Os simuladores apresentados no livro foram desenvolvidos em **JavaScript** e reunidos no projeto **simtlc** (<https://luizedsilva.github.io/simtlc/>). Os diagramas, como autômatos, árvores de derivação e árvores sintáticas, são desenhados com o **Graphviz**, a mesma ferramenta utilizada no capítulo 9 para desenhar a árvore sintática. Desse modo, é possível representar graficamente estruturas como autômatos, árvores, tabelas de análise sintática e outras estruturas relacionadas ao processamento de linguagens.
 
 A utilização de recursos interativos é particularmente importante no estudo de Teoria de Linguagens e Compiladores, pois muitos dos conceitos apresentados possuem uma natureza dinâmica. A execução passo a passo de um algoritmo, a visualização da evolução de uma pilha durante uma análise sintática ou a construção progressiva de um autômato podem contribuir significativamente para a compreensão dos mecanismos envolvidos.
 
-Os exemplos em **p5.js** podem ser executados diretamente no navegador, sem a necessidade de instalação de ambientes de desenvolvimento específicos. Um exemplo de simulador interativo utilizado no livro é apresentado a seguir:
+Os simuladores podem ser executados diretamente no navegador, sem a necessidade de instalação de ambientes de desenvolvimento específicos. Um exemplo de simulador interativo utilizado no livro é apresentado a seguir:
 
-::: {.simulacao titulo="Árvore sintática de programas na linguagem Simples" url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
+::: {.simulacao sim="arvore" titulo="Árvore sintática de programas na linguagem Simples" url="https://luizedsilva.github.io/simtlc/arvore/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
+```
+programa maior
+  inteiro a b
+inicio
+  leia a
+  leia b
+  se a > b
+    entao escreva a
+    senao escreva b
+  fimse
+fimprograma
+```
 :::
 
-Para obter mais informações sobre a biblioteca, consulte a documentação oficial da [p5.js](https://p5js.org/).
+Na versão *online* do livro, os simuladores aparecem incorporados às páginas, e o texto de entrada pode ser alterado pelo leitor; nas versões impressa e em PDF, podem ser acessados pelo endereço e pelo código QR indicados.
 
 Além dos exemplos interativos, os diagramas e ilustrações utilizados ao longo do livro foram elaborados com ferramentas apropriadas para a representação de estruturas formais e algoritmos. Entre elas encontra-se o **Excalidraw**, utilizado na elaboração de diagramas e ilustrações didáticas. Mais informações sobre a ferramenta podem ser encontradas em [https://excalidraw.com](https://excalidraw.com).
 

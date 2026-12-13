@@ -442,7 +442,7 @@ em que $n$ é o tamanho da cadeia de entrada e $|G|$ representa o tamanho da gra
 
 O exemplo interativo seguinte simula esse algoritmo. A partir de uma gramática na forma normal de Chomsky e de uma sentença, o simulador preenche a tabela dinâmica e constrói todas as árvores de derivação da sentença, caso ela pertença à linguagem gerada pela gramática.
 
-::: {#sim-cyk .simulacao sim="cyk" cadeia="baaba" titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
+::: {#sim-cyk .simulacao sim="cyk" cadeia="baaba" titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="https://luizedsilva.github.io/simtlc/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
 ```
 S -> AB | BC
 A -> BA | a
@@ -2323,7 +2323,7 @@ $$
 
 O simulador apresentado a seguir implementa esse processo de forma automática. A partir da gramática fornecida, ele calcula os itens, constrói os respectivos fechos, determina as transferências entre os estados e gera a tabela de análise. Além disso, permite utilizar a tabela construída para testar uma sentença e acompanhar, passo a passo, sua análise pelo algoritmo LR.
 
-::: {#sim-lr .simulacao sim="lr" cadeia="+*a+baa" titulo="Construção da tabela de análise LR" url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
+::: {#sim-lr .simulacao sim="lr" cadeia="+*a+baa" titulo="Construção da tabela de análise LR" url="https://luizedsilva.github.io/simtlc/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
 ```
 E -> +EE | *EE | a | b
 ```
@@ -3752,7 +3752,7 @@ limpa: ;\
 
 O exemplo interativo a seguir demonstra o processo de construção da árvore sintática para um programa. À medida que o programa-fonte é digitado, são gerados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas às informações do código; ao clicar em um nó, o trecho correspondente do programa é selecionado. Em caso de erro, o simulador informa a linha, o símbolo encontrado e os símbolos esperados.
 
-::: {#sim-syntaxtree .simulacao sim="arvore" titulo="Árvore sintática de programas na linguagem Simples" url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
+::: {#sim-syntaxtree .simulacao sim="arvore" titulo="Árvore sintática de programas na linguagem Simples" url="https://luizedsilva.github.io/simtlc/arvore/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
 ```
 programa maior
   inteiro a b

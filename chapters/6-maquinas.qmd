@@ -409,7 +409,7 @@ Após o preenchimento da tabela de transição, o simulador gera automaticamente
 Por fim, o usuário pode fornecer uma cadeia de entrada para realizar a simulação da computação. A execução pode ser acompanhada passo a passo, permitindo observar a transição realizada em cada etapa e a respectiva **configuração instantânea** da máquina. Dessa forma, o simulador relaciona a representação formal da máquina — por meio da tabela de transição — com sua representação gráfica e com o processo efetivo de computação sobre uma cadeia de entrada.
 
 
-::: {#sim-mt .simulacao sim="mt" entrada="ab.ab" titulo="Máquina de Turing" url="/p5js/mt/" height="400" image="/printscreen/mt.png" qrcode="/qrcode/mt.png"}
+::: {#sim-mt .simulacao sim="mt" entrada="ab.ab" titulo="Máquina de Turing" url="https://luizedsilva.github.io/simtlc/mt/" height="400" image="/printscreen/mt.png" qrcode="/qrcode/mt.png"}
 ```
 # L = { w.w | w ∈ {a,b}* }: marca com x cada símbolo comparado
 inicial: q0
@@ -1491,7 +1491,7 @@ No exemplo, `CRCT` insere valores na pilha, `SOMA` substitui os dois operandos p
 
 Modifique o programa inicial para experimentar operações aritméticas, entrada de dados com `LEIA`, desvios condicionais e laços de repetição. Antes de executar cada instrução, tente prever seu efeito e compare sua previsão com o comportamento observado. Assim, será possível compreender melhor a semântica das instruções e o funcionamento da MVS.
 
-::: {#sim-mvs .simulacao sim="mvs" titulo="Máquina Virtual Simples (MVS)" url="/p5js/mvs/" height="600" image="/printscreen/mvs.png" qrcode="/qrcode/mvs.png"}
+::: {#sim-mvs .simulacao sim="mvs" titulo="Máquina Virtual Simples (MVS)" url="https://luizedsilva.github.io/simtlc/mvs/" height="600" image="/printscreen/mvs.png" qrcode="/qrcode/mvs.png"}
 ```
 	INPP
 	CRCT	10
