@@ -2323,7 +2323,10 @@ $$
 
 O simulador apresentado a seguir implementa esse processo de forma automática. A partir da gramática fornecida, ele calcula os itens, constrói os respectivos fechos, determina as transferências entre os estados e gera a tabela de análise. Além disso, permite utilizar a tabela construída para testar uma sentença e acompanhar, passo a passo, sua análise pelo algoritmo LR.
 
-::: {#sim-lr .simulacao titulo="Construção da tabela de análise LR" url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
+::: {#sim-lr .simulacao sim="lr" cadeia="+*a+baa" titulo="Construção da tabela de análise LR" url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
+```
+E -> +EE | *EE | a | b
+```
 :::
 
 ## Yacc/Bison – geradores de analisadores sintáticos
