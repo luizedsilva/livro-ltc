@@ -29,6 +29,7 @@ syntax-definitions:
 
 book:
   title: "Teoria de Linguagens e Compiladores"
+  subtitle: "Da teoria à construção de um compilador para a linguagem Simples"
   author: "Luiz Eduardo da Silva"
   date: "20/05/2026"
   chapters:
