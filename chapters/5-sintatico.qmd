@@ -442,7 +442,13 @@ em que $n$ é o tamanho da cadeia de entrada e $|G|$ representa o tamanho da gra
 
 O exemplo interativo seguinte simula esse algoritmo. A partir de uma gramática na forma normal de Chomsky e de uma sentença, o simulador preenche a tabela dinâmica e constrói todas as árvores de derivação da sentença, caso ela pertença à linguagem gerada pela gramática.
 
-::: {#sim-cyk .simulacao titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
+::: {#sim-cyk .simulacao sim="cyk" cadeia="baaba" titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
+```
+S -> AB | BC
+A -> BA | a
+B -> CC | b
+C -> AB | a
+```
 :::
 
 #### Eliminação da recursão à esquerda
