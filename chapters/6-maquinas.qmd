@@ -409,7 +409,43 @@ Após o preenchimento da tabela de transição, o simulador gera automaticamente
 Por fim, o usuário pode fornecer uma cadeia de entrada para realizar a simulação da computação. A execução pode ser acompanhada passo a passo, permitindo observar a transição realizada em cada etapa e a respectiva **configuração instantânea** da máquina. Dessa forma, o simulador relaciona a representação formal da máquina — por meio da tabela de transição — com sua representação gráfica e com o processo efetivo de computação sobre uma cadeia de entrada.
 
 
-::: {#sim-mt .simulacao titulo="Máquina de Turing" url="/p5js/mt/" height="400" image="/printscreen/mt.png" qrcode="/qrcode/mt.png"}
+::: {#sim-mt .simulacao sim="mt" entrada="ab.ab" titulo="Máquina de Turing" url="/p5js/mt/" height="400" image="/printscreen/mt.png" qrcode="/qrcode/mt.png"}
+```
+# L = { w.w | w ∈ {a,b}* }: marca com x cada símbolo comparado
+inicial: q0
+aceita: qf
+rejeita: qr
+entrada: a, b, .
+δ(q0, a) = (qa, x, D)
+δ(q0, b) = (qb, x, D)
+δ(q0, x) = (q0, x, D)
+δ(q0, .) = (qcheck, ., D)
+δ(qa, a) = (qa, a, D)
+δ(qa, b) = (qa, b, D)
+δ(qa, x) = (qa, x, D)
+δ(qa, .) = (qa2, ., D)
+δ(qb, a) = (qb, a, D)
+δ(qb, b) = (qb, b, D)
+δ(qb, x) = (qb, x, D)
+δ(qb, .) = (qb2, ., D)
+δ(qa2, a) = (qret, x, E)
+δ(qa2, b) = (qr, b, D)
+δ(qa2, x) = (qa2, x, D)
+δ(qa2, _) = (qr, _, D)
+δ(qb2, a) = (qr, a, D)
+δ(qb2, b) = (qret, x, E)
+δ(qb2, x) = (qb2, x, D)
+δ(qb2, _) = (qr, _, D)
+δ(qret, a) = (qret, a, E)
+δ(qret, b) = (qret, b, E)
+δ(qret, x) = (qret, x, E)
+δ(qret, .) = (qret, ., E)
+δ(qret, _) = (q0, _, D)
+δ(qcheck, x) = (qcheck, x, D)
+δ(qcheck, a) = (qr, a, D)
+δ(qcheck, b) = (qr, b, D)
+δ(qcheck, _) = (qf, _, D)
+```
 :::
 
 ### Decidibilidade
