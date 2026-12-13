@@ -22,6 +22,10 @@ metadata:
 resources:
   - p5js
 
+# Endereço do simtlc (simuladores embutidos no HTML; ver simulacao.lua).
+# Para testar com uma cópia local: quarto render -M simtlc-url:http://localhost:8000/
+simtlc-url: "https://luizedsilva.github.io/simtlc/"
+
 syntax-highlighting: github
 syntax-definitions:
   - mvs.xml

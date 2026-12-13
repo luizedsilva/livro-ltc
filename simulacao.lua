@@ -4,6 +4,66 @@
 
 local document_meta = {}
 
+-- Simuladores embutidos (simtlc: https://github.com/luizedsilva/simtlc).
+-- Uma div .simulacao com o atributo sim="er-af" vira, no HTML, o simulador dentro da
+-- página, em vez do iframe; o bloco de código dentro da div é a entrada inicial:
+--
+--   ::: {#sim-er-af .simulacao sim="er-af" cadeia="0101" titulo="..." url="..." ...}
+--   ```
+--   (0|1)*01
+--   ```
+--   :::
+--
+-- Um bloco de código {.simtlc sim="er-af"} no meio do texto também vira simulador no
+-- HTML; nos formatos impressos ele continua um bloco de código.
+-- Os demais atributos (cadeia, etapa, texto, ...) passam ao simulador como data-*.
+-- O endereço do simtlc vem de "simtlc-url" (_quarto.yml).
+local SIMTLC_DEFAULT = "https://luizedsilva.github.io/simtlc/"
+local simtlc_url = nil
+local simtlc_loaded = {}
+local SIMTLC_SKIP = { titulo = true, url = true, height = true, image = true, qrcode = true, sim = true }
+
+local function escape_html(s)
+  return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
+end
+
+local function simtlc_header(sim)
+  if simtlc_loaded[sim] then return end
+  local base = simtlc_url
+  if not base then
+    base = SIMTLC_DEFAULT
+    if document_meta["simtlc-url"] then
+      base = pandoc.utils.stringify(document_meta["simtlc-url"])
+    end
+    if not base:match("/$") then base = base .. "/" end
+    simtlc_url = base
+  end
+  local parts = {}
+  if next(simtlc_loaded) == nil then
+    table.insert(parts, '<link rel="stylesheet" href="' .. base .. 'lib/simtlc.css">')
+    table.insert(parts, '<script src="' .. base .. 'lib/simtlc.js"></script>')
+    table.insert(parts, '<script>document.addEventListener("DOMContentLoaded", function () {'
+      .. ' if (window.SimTLC) SimTLC.autoMount(); });</script>')
+  end
+  simtlc_loaded[sim] = true
+  table.insert(parts, '<script src="' .. base .. 'lib/' .. sim .. '.js"></script>')
+  quarto.doc.include_text("in-header", table.concat(parts, "\n"))
+end
+
+-- <div class="simtlc" data-sim="..."> com a entrada num <pre>; sem JavaScript, o <pre>
+-- continua legível.
+local function simtlc_html(sim, text, attributes, ident)
+  simtlc_header(sim)
+  local attrs = ' data-sim="' .. escape_html(sim) .. '"'
+  for k, v in pairs(attributes) do
+    if not SIMTLC_SKIP[k] then
+      attrs = attrs .. ' data-' .. escape_html(k) .. '="' .. escape_html(v) .. '"'
+    end
+  end
+  local id = (ident and ident ~= "") and (' id="' .. escape_html(ident) .. '"') or ""
+  return '<div class="simtlc"' .. id .. attrs .. '><pre>' .. escape_html(text) .. '</pre></div>'
+end
+
 local BASE_URL = "https://luizedsilva.github.io/livro-tlc"
 local BASE_IMAGES = "chapters/images"
 
@@ -74,6 +134,16 @@ local function process_div(el)
   -- HTML
   -- =========================
   if FORMAT:match("html") then
+    local sim = el.attributes["sim"]
+    if sim and sim ~= "" then
+      local text = ""
+      for _, b in ipairs(el.content) do
+        if b.t == "CodeBlock" then text = b.text break end
+      end
+      local cap = titulo ~= "" and string.format('<p class="simulacao-titulo">%s</p>', legenda) or ""
+      return pandoc.RawBlock("html", '<div class="simulacao-container">'
+        .. simtlc_html(sim, text, el.attributes, ident) .. cap .. '</div>')
+    end
     if url ~= "" then
       local id_attr = ident ~= "" and string.format(' id="%s"', ident) or ""
       local cap = titulo ~= "" and string.format('<p class="simulacao-titulo">%s</p>', legenda) or ""
@@ -211,6 +281,13 @@ end
 -- CORREÇÃO DE CÓDIGO (ANTI-CENTRALIZAÇÃO DOCX)
 -- =========================
 function CodeBlock(el)
+  if el.classes:includes("simtlc") then
+    local sim = el.attributes["sim"] or ""
+    if FORMAT:match("html") and sim ~= "" then
+      return pandoc.RawBlock("html", simtlc_html(sim, el.text, el.attributes, el.identifier))
+    end
+    return pandoc.CodeBlock(el.text, pandoc.Attr(el.identifier or "", {}, {}))
+  end
   return pandoc.CodeBlock(
     el.text,
     pandoc.Attr(el.identifier or "", el.classes or {}, el.attributes or {})
