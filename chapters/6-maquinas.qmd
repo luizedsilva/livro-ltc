@@ -263,7 +263,7 @@ Os estados $q_a$ e $q_b$ "memorizam" o símbolo que foi marcado na primeira part
 
 Um diagrama desta máquina de Turing está representado na @fig-mt-wptow.
 
-![Máquina de Turing para L=\{w.w\mid w\in\{a,b\}^*\}.](/chapters/images/mt-w.w.png){#fig-mt-wptow width="80%"}
+![Máquina de Turing para $L=\{w.w\mid w\in\{a,b\}^*\}$.](/chapters/images/mt-w.w.png){#fig-mt-wptow width="80%"}
 
 Considere a entrada
 

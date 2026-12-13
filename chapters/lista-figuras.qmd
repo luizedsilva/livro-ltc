@@ -71,7 +71,7 @@
 
 ## Capítulo 6: A máquina de Turing e as máquinas virtuais {.unnumbered .unlisted}
 
-- @fig-mt-wptow: Máquina de Turing para L=\{w.w\mid w\in\{a,b\}^*\}.
+- @fig-mt-wptow: Máquina de Turing para $L=\{w.w\mid w\in\{a,b\}^*\}$.
 - @fig-ambiente-mvs: Ambiente de execução da Máquina Virtual Simples (MVS)
 - @fig-expressao: Simulação das operações na pilha de execução
 - @fig-selecao: Esquema de tradução da estrutura de seleção
