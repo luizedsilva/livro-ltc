@@ -819,14 +819,14 @@ Apresentamos, a seguir, alguns exemplos de tradução que podem servir de refer�
 
 #### Exemplo 1
 
-```{.simples}
+```{.simples .executavel}
 programa parametros
   proc somatudo(inteiro a 
                  inteiro b 
                  inteiro c 
                  inteiro d)
   inicio
-    escreva a + b + c + d
+    escreva (a + b + c + d)
   fimproc
   
 inicio
@@ -935,7 +935,7 @@ Esse exemplo demonstra como o compilador traduz a declaração de um procediment
 
 #### Exemplo 2
 
-```{.simples}
+```{.simples .executavel}
 programa rotina
   inteiro x y
   
@@ -1233,7 +1233,7 @@ Resultado da execução para `x <- 4`:
 
 Para o exemplo:
 
-```{.simples}
+```{.simples .executavel entrada="2"}
 programa fatorial
   inteiro x
 

@@ -1399,7 +1399,11 @@ As instruções de controle utilizadas são:
 
 Considere o programa:
 
-```{.simples}
+::: {.content-visible when-format="html:js"}
+Na versão *online* do livro, os programas acompanhados da tradução para a MVS podem ser executados no próprio texto com o **jswi**, que reúne um compilador da linguagem Simples e a MVS. A aba **Código MVS** mostra a tradução gerada pelo compilador, que pode ser comparada com a apresentada no texto, e a aba **Depuração MVS** executa o programa instrução a instrução, mostrando os registradores e a pilha. No jswi, uma expressão no comando `escreva` deve estar entre parênteses, como em `escreva (i + j)`.
+:::
+
+```{.simples .executavel}
 programa repete
   inteiro i j
 inicio
@@ -1407,7 +1411,7 @@ inicio
   enquanto i < 10 faca
     j <- 1
     enquanto j < 10 faca
-      escreva i + j
+      escreva (i + j)
       j <- j + 1
     fimenquanto
     i <- i + 1

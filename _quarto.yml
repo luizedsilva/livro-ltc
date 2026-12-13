@@ -11,6 +11,7 @@ licence: "CC BY-SA 4.0"
 number-depth: 2
 
 filters:
+  - simples.lua
   - simulacao.lua
   - quebra.lua
   - tables-rules.lua
@@ -25,6 +26,9 @@ resources:
 # Endereço do simtlc (simuladores embutidos no HTML; ver simulacao.lua).
 # Para testar com uma cópia local: quarto render -M simtlc-url:http://localhost:8000/
 simtlc-url: "https://luizedsilva.github.io/simtlc/"
+
+# Endereço do jswi (compilador Simples + MVS) dos blocos ```{.simples .executavel}``` (ver simples.lua).
+jswi-url: "https://luizedsilva.github.io/jswi/"
 
 syntax-highlighting: github
 syntax-definitions:
