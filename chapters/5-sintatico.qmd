@@ -440,7 +440,7 @@ $$
 
 em que $n$ é o tamanho da cadeia de entrada e $|G|$ representa o tamanho da gramática. A utilização de programação dinâmica evita a repetição de cálculos para as mesmas substrings e permite obter um procedimento sistemático para a análise de cadeias geradas por GLCs em Forma Normal de Chomsky.
 
-O exemplo interativo seguinte simula esse algoritmo. A partir de uma gramática na forma normal de Chomsky e de uma sentença, o simulador preenche a tabela dinâmica e constrói todas as árvores de derivação da sentença, caso ela pertença à linguagem gerada pela gramática.
+O exemplo interativo seguinte simula esse algoritmo. A partir de uma gramática na forma normal de Chomsky e de uma sentença, o simulador preenche a tabela dinâmica, de uma só vez ou passo a passo, e constrói todas as árvores de derivação da sentença, caso ela pertença à linguagem gerada pela gramática. Cada célula da tabela indica as variáveis que geram a subcadeia de comprimento $l$ iniciada na posição $s$; quando há mais de uma árvore, a gramática é ambígua para essa sentença, e as setas permitem percorrê-las.
 
 ::: {#sim-cyk .simulacao sim="cyk" cadeia="baaba" titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="https://luizedsilva.github.io/simtlc/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
 ```
@@ -2321,7 +2321,7 @@ TRANSFERE
 }
 $$
 
-O simulador apresentado a seguir implementa esse processo de forma automática. A partir da gramática fornecida, ele calcula os itens, constrói os respectivos fechos, determina as transferências entre os estados e gera a tabela de análise. Além disso, permite utilizar a tabela construída para testar uma sentença e acompanhar, passo a passo, sua análise pelo algoritmo LR.
+O simulador apresentado a seguir implementa esse processo de forma automática. A partir da gramática fornecida, ele calcula os itens, constrói os respectivos fechos, determina as transferências entre os estados e gera a tabela de análise. Além disso, permite utilizar a tabela construída para testar uma sentença e acompanhar, passo a passo, sua análise pelo algoritmo LR. As abas mostram a tabela, os estados com seus itens, o autômato da coleção de estados, os conjuntos FIRST e FOLLOW utilizados nas reduções e a análise da sentença; quando uma célula da tabela recebe mais de uma ação, o simulador indica o conflito.
 
 ::: {#sim-lr .simulacao sim="lr" cadeia="+*a+baa" titulo="Construção da tabela de análise LR" url="https://luizedsilva.github.io/simtlc/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
 ```

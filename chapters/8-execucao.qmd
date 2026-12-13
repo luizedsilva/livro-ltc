@@ -263,7 +263,7 @@ A pilha contém os registros correspondentes a cinco ativações até a chamada 
 
 A árvore de ativação oferece, portanto, uma visão global da estrutura de chamadas, enquanto a pilha de execução representa o estado ativo dessa estrutura em um momento específico. Essa relação é fundamental para compreender o gerenciamento de funções, procedimentos e recursão.
 
-A simulação seguinte ilustra o processo de acompanhamento das chamadas recursivas:
+A simulação seguinte ilustra o processo de acompanhamento das chamadas recursivas. O simulador executa o programa do Quicksort apresentado nesta seção, com o vetor informado no campo de entrada, e permite avançar ou retroceder evento a evento, isto é, a cada chamada ou retorno de rotina. Em cada instante, a árvore de ativação usa as mesmas convenções da @fig-qsort2: ativações finalizadas, suspensas na pilha, a ativação corrente e, em linhas pontilhadas, as que ainda não ocorreram. Ao lado, a pilha de execução mostra os registros de ativação com os valores dos parâmetros e das variáveis locais, e o vetor exibe o resultado parcial da ordenação. A aba "Rastro da execução" apresenta a mesma saída do programa instrumentado, com as linhas "Entra no" e "Sai do". O simulador também traz outros programas recursivos, como o fatorial, a sequência de Fibonacci e as Torres de Hanói.
 
 ::: {#sim-ativtree .simulacao sim="ativacao" programa="quicksort" titulo="Árvore de ativação e pilha de execução" url="https://luizedsilva.github.io/simtlc/ativacao/" height="400" image="/printscreen/ativTree.png" qrcode="/qrcode/ativTree.png"}
 ```

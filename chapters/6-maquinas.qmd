@@ -400,13 +400,11 @@ Essa distinção será retomada na seção dedicada à **decidibilidade**, na qu
 
 ### Simulador de máquina de Turing
 
-O simulador apresentado a seguir permite visualizar, de forma interativa, o funcionamento de uma máquina de Turing. Inicialmente, o usuário pode definir os principais elementos da máquina: o conjunto de estados, o alfabeto de entrada, o alfabeto da fita, o estado inicial, o estado de aceitação e o estado de rejeição.
+O simulador apresentado a seguir permite visualizar, de forma interativa, o funcionamento de uma máquina de Turing. A máquina é descrita por texto, na mesma notação usada neste capítulo: cada linha define uma transição $\delta(q_0, a) = (q_1, x, D)$, isto é, no estado $q_0$, lendo o símbolo $a$, a máquina vai para o estado $q_1$, escreve $x$ e move o cabeçote. No editor, a transição é digitada como no texto, com a letra grega $\delta$, ou de forma abreviada, como `q0, a -> q1, x, D`. O movimento pode ser `D`, uma posição para a **direita**, `E`, uma posição para a **esquerda**, ou `P`, para **permanecer na mesma posição**. O símbolo branco, representado neste capítulo por $\sqcup$, é escrito como `_`. As linhas `inicial:`, `aceita:` e `rejeita:` indicam o estado inicial e os estados de aceitação e de rejeição, e as linhas iniciadas por `#` são comentários.
 
-A partir dessas informações, o simulador permite construir a **tabela de transição**, que representa a função de transição da máquina. Para cada combinação de estado atual e símbolo lido na fita, a tabela especifica o estado para o qual a máquina deve transitar, o símbolo que deve ser escrito na posição corrente da fita e o movimento realizado pelo cabeçote. O cabeçote pode se deslocar uma posição para a **direita**, uma posição para a **esquerda** ou **permanecer na mesma posição**.
+A partir dessa descrição, o simulador monta a **tabela de transição**, em que cada linha corresponde a um estado e cada coluna a um símbolo da fita, e gera automaticamente o **diagrama da máquina de Turing**, permitindo visualizar graficamente seus estados e transições. Uma transição não definida faz a máquina parar e rejeitar a entrada.
 
-Após o preenchimento da tabela de transição, o simulador gera automaticamente o **diagrama da máquina de Turing**, permitindo visualizar graficamente seus estados e transições.
-
-Por fim, o usuário pode fornecer uma cadeia de entrada para realizar a simulação da computação. A execução pode ser acompanhada passo a passo, permitindo observar a transição realizada em cada etapa e a respectiva **configuração instantânea** da máquina. Dessa forma, o simulador relaciona a representação formal da máquina — por meio da tabela de transição — com sua representação gráfica e com o processo efetivo de computação sobre uma cadeia de entrada.
+Por fim, o usuário pode fornecer uma cadeia de entrada para realizar a simulação da computação. A execução pode ser acompanhada passo a passo, para a frente e para trás, permitindo observar a fita, a posição do cabeçote, a transição realizada em cada etapa, destacada no diagrama, e a respectiva **configuração instantânea** da máquina, na forma $\langle u, q, av \rangle$. Dessa forma, o simulador relaciona a representação formal da máquina, por meio da função de transição, com sua representação gráfica e com o processo efetivo de computação sobre uma cadeia de entrada.
 
 
 ::: {#sim-mt .simulacao sim="mt" entrada="ab.ab" titulo="Máquina de Turing" url="https://luizedsilva.github.io/simtlc/mt/" height="400" image="/printscreen/mt.png" qrcode="/qrcode/mt.png"}
@@ -1468,9 +1466,9 @@ O exemplo reúne os principais mecanismos da MVS: manipulação da pilha, leitur
 
 ### Simulador da Máquina Virtual Simples
 
-O simulador da MVS apresentado a seguir permite executar programas e acompanhar como as instruções modificam a pilha, os registradores e o fluxo de execução. A ferramenta oferece um editor de código, visualização da pilha de operandos, indicação da instrução atual e um terminal para entrada e saída de dados.
+O simulador da MVS apresentado a seguir permite executar programas e acompanhar como as instruções modificam a pilha, os registradores e o fluxo de execução. A ferramenta oferece um editor de código, visualização da pilha de operandos, indicação da instrução atual, um campo com os valores de entrada lidos pela instrução `LEIA` e um terminal com os valores escritos por `ESCR`.
 
-As instruções sem rótulo começam com uma tabulação (ou espaços). Os rótulos são escritos no início da linha, sem dois-pontos, seguidos de uma tabulação e da instrução associada. Para definir um rótulo sem operação, utilize `NADA`.
+As instruções sem rótulo começam com uma tabulação (ou espaços). Os rótulos são escritos no início da linha, seguidos de uma tabulação e da instrução associada; o simulador também aceita o rótulo seguido de dois-pontos. Para definir um rótulo sem operação, utilize `NADA`.
 
 Exemplo de programa que soma dois valores:
 
