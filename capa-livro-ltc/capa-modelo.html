@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa — Teoria de Linguagens e Compiladores</title>
+<style>
+/*FONTES*/
+
+/* ===== Medidas (mm) — ajuste aqui ===== */
+:root {
+  --largura: 170mm;   /* largura do livro (frente) */
+  --altura: 240mm;    /* altura do livro */
+  --lombada: 26mm;    /* 460 p. em offset 75 g ≈ 26 mm: confirme com a gráfica */
+  --sangria: 3mm;
+
+  --fundo: #2b2d31;   /* grafite */
+  --fundo-2: #383b41;
+  --creme: #f3eee3;
+  --ouro: #b8924a;
+  --ouro-escuro: #8f6b2c;
+  --cinza: #a3a6ad;
+}
+
+@page { size: calc(2 * 170mm + 26mm + 6mm) 246mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.capa {
+  position: relative;
+  width: calc(2 * var(--largura) + var(--lombada) + 2 * var(--sangria));
+  height: calc(var(--altura) + 2 * var(--sangria));
+  background: var(--creme);
+  color: var(--fundo);
+  overflow: hidden;
+  font-family: "EB Garamond", "EB Garamond 12", Georgia, serif;
+}
+
+/* ---------- Painéis ---------- */
+.verso   { position: absolute; left: 0; top: 0; width: calc(var(--sangria) + var(--largura)); height: 100%; }
+.lombada { position: absolute; left: calc(var(--sangria) + var(--largura)); top: 0; width: var(--lombada); height: 100%; background: var(--fundo); }
+.frente  { position: absolute; left: calc(var(--sangria) + var(--largura) + var(--lombada)); top: 0; width: calc(var(--largura) + var(--sangria)); height: 100%; }
+
+/* ---------- Frente ---------- */
+.frente .painel { position: absolute; left: 0; top: 0; width: 100%; height: 145mm; background: var(--fundo); }
+.frente .painel svg { position: absolute; left: 0; top: 0; width: 173mm; height: 145mm; }
+.frente .autor {
+  position: absolute; left: 13mm; top: 13mm;
+  font-family: "EB Garamond SC", "EB Garamond", serif;
+  font-size: 4.3mm; letter-spacing: .22em; color: var(--creme);
+}
+.frente .fio { position: absolute; left: 13mm; top: 158mm; width: 18mm; height: .6mm; background: var(--ouro); }
+.frente h1 {
+  position: absolute; left: 12mm; top: 161mm; width: 155mm;
+  font-weight: 400; font-size: 18mm; line-height: 1.04; letter-spacing: -.005em;
+}
+
+/* ---------- Lombada ---------- */
+.lombada .txt {
+  position: absolute; left: 0; width: 100%;
+  writing-mode: vertical-rl;  /* leitura de cima para baixo (NBR 12225) */
+  display: flex; align-items: center; justify-content: center;
+  color: var(--creme); white-space: nowrap;
+}
+.lombada .l-autor { top: 17mm; font-family: "EB Garamond SC", "EB Garamond", serif; font-size: 4.2mm; letter-spacing: .15em; }
+.lombada .l-titulo { top: 0; bottom: 0; font-size: 7mm; }
+.lombada .l-titulo span { margin-top: 12mm; }
+
+/* ---------- Verso ---------- */
+.verso .faixa { position: absolute; left: 0; top: 0; width: 100%; height: 12mm; background: var(--fundo); }
+.verso .titulo-v { position: absolute; left: 16mm; top: 24mm; font-style: italic; font-size: 6mm; }
+.verso .fio { position: absolute; left: 16mm; top: 34mm; width: 18mm; height: .6mm; background: var(--ouro); }
+.verso .sinopse {
+  position: absolute; left: 16mm; top: 41mm; width: 138mm;
+  font-size: 4.15mm; line-height: 1.48; text-align: left;
+}
+.verso .sinopse p + p { margin-top: 2.6mm; text-indent: 0; }
+.verso .codigo {
+  position: absolute; left: 16mm; top: 130mm; width: 138mm;
+  background: var(--fundo); color: var(--creme); border-radius: 1.2mm;
+  padding: 5mm 7mm; font-family: "DejaVu Sans Mono", monospace; font-size: 3.05mm; line-height: 1.6;
+  white-space: pre;
+}
+.verso .codigo .k { color: var(--ouro); }
+.verso .codigo .c { color: var(--cinza); }
+.verso .sobre { position: absolute; left: 16mm; top: 196mm; width: 82mm; }
+.verso .sobre h2 {
+  font-family: "EB Garamond SC", "EB Garamond", serif; font-weight: 400;
+  font-size: 3.6mm; letter-spacing: .18em; color: var(--ouro-escuro); margin-bottom: 2mm;
+}
+.verso .sobre p { font-size: 3.7mm; line-height: 1.42; }
+.verso .isbn {
+  position: absolute; left: 106mm; top: 196mm; width: 48mm; height: 30mm;
+  background: #fff; border: .25mm dashed #b9b2a3; color: #9a9384;
+  font-family: "DejaVu Sans Mono", monospace; font-size: 2.4mm; text-align: center;
+  display: flex; align-items: center; justify-content: center; line-height: 1.5;
+}
+
+/* ---------- Guias (só na pré-visualização) ---------- */
+.guias { display: none; position: absolute; inset: 0; pointer-events: none; }
+.com-guias .guias { display: block; }
+.guias div { position: absolute; }
+.g-corte { border: .2mm solid #e0335a; left: 3mm; top: 3mm; right: 3mm; bottom: 3mm; }
+.g-lomb { top: 0; bottom: 0; width: 0; border-left: .2mm solid #e0335a; }
+.g-seg { border: .2mm dashed #2f8fdc; }
+</style>
+</head>
+<body>
+<div class="capa" id="capa">
+
+  <!-- ===== VERSO (4ª capa) ===== -->
+  <section class="verso">
+    <div class="faixa"></div>
+    <div class="titulo-v">Teoria de Linguagens e Compiladores</div>
+    <div class="fio"></div>
+    <div class="sinopse">
+      <p><i>Teoria de Linguagens e Compiladores</i> apresenta, de forma gradual, os fundamentos das linguagens formais e as etapas da construção de um compilador. Expressões regulares e autômatos finitos levam à análise léxica; gramáticas livres de contexto e autômatos com pilha, à análise sintática. O livro segue com a análise semântica, a geração de código, o ambiente de execução e a implementação de subprogramas, e chega à máquina de Turing e às máquinas virtuais.</p>
+      <p>Os exemplos de compilação usam a linguagem Simples, uma linguagem didática em português, traduzida para a Máquina Virtual Simples (MVS). Simuladores interativos, executados no navegador, mostram passo a passo autômatos, árvores de derivação e a pilha da análise sintática. Com exemplos, algoritmos e exercícios, a obra se destina a estudantes de um primeiro curso de compiladores e a professores da área.</p>
+    </div>
+    <div class="codigo"><span class="c">// programa em Simples</span>      <span class="c">// código da MVS</span>
+<span class="k">programa</span> soma               INPP       CRVG 0
+    <span class="k">inteiro</span> a b             AMEM 2     CRVG 1
+<span class="k">inicio</span>                      LEIA       SOMA
+    <span class="k">leia</span> a                  ARZG 0     ESCR
+    <span class="k">leia</span> b                  LEIA       DMEM 2
+    <span class="k">escreva</span> (a + b)         ARZG 1     FIMP
+<span class="k">fimprograma</span>                 </div>
+    <div class="sobre">
+      <h2>Sobre o autor</h2>
+      <p>Luiz Eduardo da Silva é professor da Universidade Federal de Alfenas (UNIFAL-MG), onde leciona há vários anos a disciplina de Teoria de Linguagens e Compiladores, que deu origem a este livro.</p>
+    </div>
+    <div class="isbn">espaço para o<br>código de barras ISBN</div>
+  </section>
+
+  <!-- ===== LOMBADA ===== -->
+  <section class="lombada">
+    <div class="txt l-autor">L. E. da Silva</div>
+    <div class="txt l-titulo"><span>Teoria de Linguagens e Compiladores</span></div>
+  </section>
+
+  <!-- ===== FRENTE (1ª capa) ===== -->
+  <section class="frente">
+    <div class="painel">
+      <!-- Autômato finito que reconhece identificadores e números (análise léxica). -->
+      <svg viewBox="0 0 173 145" xmlns="http://www.w3.org/2000/svg">
+        <!--ILUSTRACAO-->
+      </svg>
+      <div class="autor">Luiz Eduardo da Silva</div>
+    </div>
+    <div class="fio"></div>
+    <h1>Teoria de Linguagens<br>e Compiladores</h1>
+  </section>
+
+  <!-- ===== GUIAS ===== -->
+  <div class="guias">
+    <div class="g-corte"></div>
+    <div class="g-lomb" style="left: calc(3mm + 170mm)"></div>
+    <div class="g-lomb" style="left: calc(3mm + 170mm + 26mm)"></div>
+    <div class="g-seg" style="left: 13mm; top: 13mm; width: 150mm; height: 220mm"></div>
+    <div class="g-seg" style="left: calc(3mm + 170mm + 26mm + 10mm); top: 13mm; width: 150mm; height: 220mm"></div>
+  </div>
+</div>
+</body>
+</html>
