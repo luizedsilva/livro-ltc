@@ -2893,7 +2893,10 @@ O exemplo interativo a seguir permite experimentar o lema do bombeamento. Primei
 
 Em seguida, escolha uma cadeia $s$ da linguagem com $|s|\geq p$ e ajuste os comprimentos de $x$ e $y$, respeitando as condições $|y|>0$ e $|xy|\leq p$. Variando $i$, observe se a cadeia bombeada $xy^iz$ permanece na linguagem. A última parte do simulador analisa todas as decomposições possíveis de $s$ e indica, para cada uma, um valor de $i$ que leva a cadeia para fora da linguagem, quando existir. Experimente, por exemplo, comparar as cadeias $0^p1^p$ e $(01)^p$ na linguagem das cadeias com a mesma quantidade de $0$s e $1$s, ou a linguagem $\{0^i1^j\mid i>j\}$, em que é necessário bombear para baixo.
 
-::: {#sim-bombeamento .simulacao titulo="Lema do bombeamento para linguagens regulares" url="/p5js/bombeamento/" height="600" image="/printscreen/bombeamento.png" qrcode="/qrcode/bombeamento.png"}
+::: {#sim-bombeamento .simulacao sim="bombeamento" p="4" titulo="Lema do bombeamento para linguagens regulares" url="/p5js/bombeamento/" height="600" image="/printscreen/bombeamento.png" qrcode="/qrcode/bombeamento.png"}
+```
+0n1n
+```
 :::
 
 ## Análise léxica

@@ -22,6 +22,8 @@ local SIMTLC_DEFAULT = "https://luizedsilva.github.io/simtlc/"
 local simtlc_url = nil
 local simtlc_loaded = {}
 local SIMTLC_SKIP = { titulo = true, url = true, height = true, image = true, qrcode = true, sim = true }
+-- scripts de que cada simulador depende, carregados antes dele
+local SIMTLC_DEPS = { bombeamento = { "er-af" } }
 
 local function escape_html(s)
   return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
@@ -29,6 +31,7 @@ end
 
 local function simtlc_header(sim)
   if simtlc_loaded[sim] then return end
+  for _, dep in ipairs(SIMTLC_DEPS[sim] or {}) do simtlc_header(dep) end
   local base = simtlc_url
   if not base then
     base = SIMTLC_DEFAULT
