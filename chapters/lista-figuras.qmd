@@ -45,12 +45,12 @@
 - @fig-uniao-sipser: Construção de um AFN $A$ para reconhecer $A \cup B$
 - @fig-concatena-sipser: Construção de um AFN $A$ para reconhecer $AB$
 - @fig-kleene-sipser: Construção de um AFN $A$ para reconhecer $A^*$
-- @fig-zero: AFN correspondente a $ER = 0$
+- @fig-zero: AFNs correspondentes a $ER = 0$
 - @fig-um: AFN correspondente a $ER = 1$
 - @fig-zeroestrela: AFN correspondente a $ER = 0^*$
 - @fig-zeroestrelaum: AFN correspondente a $ER = 0^*1$
 - @fig-zeroestrelaumouzero: AFN correspondente a $ER = 0^*1+0$
-- @fig-afd: AFD equivalente ao AFN da @fig-zeroestrelaumouzero
+- @fig-afd: AFD equivalente ao AFN da @fig-zeroestrelaumouzero. Junto a cada estado aparece o conjunto de estados do AFN que ele representa.
 - @fig-bombeamento-afd: Caminho percorrido por um AFD ao processar $s=xyz$: a leitura de $y$ forma um laço em torno do estado repetido $r_j=r_l$.
 - @fig-analise-lexica: Ilustração da fase de análise léxica
 - @fig-af-coment: Comentário para autômatos de estados finitos
