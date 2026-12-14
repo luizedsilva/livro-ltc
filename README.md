@@ -40,6 +40,7 @@ Os arquivos saem em `capa-livro-ltc/exportacao/`.
 | Arquivo | Capítulo |
 |---|---|
 | `index.qmd` | Prefácio |
+| `chapters/dedicatoria.qmd` | Dedicatória (no PDF, em `before-body.tex`; ao alterar um texto, altere o outro) |
 | `chapters/lista-*.qmd` | Listas de figuras, siglas e simuladores |
 | `chapters/1-introducao.qmd` | 1. Introdução à teoria de linguagens |
 | `chapters/2-compilador.qmd` | 2. Introdução aos compiladores |

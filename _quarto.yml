@@ -15,6 +15,7 @@ filters:
   - simulacao.lua
   - quebra.lua
   - tables-rules.lua
+  - dedicatoria.lua
 
 metadata:
   tables-vrules: true
@@ -42,6 +43,7 @@ book:
   date: "20/05/2026"
   chapters:
     - index.qmd
+    - chapters/dedicatoria.qmd
     - chapters/lista-figuras.qmd
     - chapters/lista-siglas.qmd
     - chapters/lista-simuladores.qmd
