@@ -1,0 +1,19 @@
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}
+  \node[state,initial,novo] (q2) {$q_2$};
+  \node[state,right=1.4cm of q2] (q6) {$q_6$};
+  \kleene{}
+  \node[state,right=1.4cm of q7] (q8) {$q_8$};
+  \node[state,right=1.4cm of q8] (q9) {$q_9$};
+  \node[state,accepting,novo,right=1.4cm of q9] (q3) {$q_3$};
+  \path[->] (q2) edge node[rot] {$\eps$} (q6)
+            (q7) edge node[rot] {$\eps$} (q8)
+            (q8) edge node[rot] {$1$} (q9)
+            (q9) edge node[rot] {$\eps$} (q3);
+  \node[caixa,fit=(q6)(q7)(kt)(kb),inner xsep=8pt,inner ysep=2pt] (cxe) {};
+  \node[nomecx] at (cxe.north west) {$0^*$};
+  \node[caixa,fit=(q8)(q9),inner xsep=6pt,inner ysep=14pt,yshift=5pt] (cx1) {};
+  \node[nomecx] at (cx1.north west) {$1$};
+\end{tikzpicture}
+\end{document}

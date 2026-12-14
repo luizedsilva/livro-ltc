@@ -2485,25 +2485,25 @@ A tabela a seguir resume as construções da variante com menos estados.
 
 #### Exemplo de conversão de uma expressão regular para um AFD correspondente
 
-Para exemplificar todo o processo de conversão de uma expressão regular para um autômato finito não determinístico e desse para um autômato finito determinístico, faremos uma tradução para $ER = 0^*1+0$:
+Para exemplificar todo o processo de conversão de uma expressão regular para um autômato finito não determinístico e desse para um autômato finito determinístico, faremos uma tradução para $ER = 0^*1+0$, utilizando as construções do método de Thompson. Nas figuras a seguir, cada caixa tracejada delimita o AFN de uma subexpressão, indicada no seu canto superior esquerdo, e os estados criados em cada etapa aparecem destacados.
 
-1.  A tradução da $ER = 0$ para o AFN está representada na @fig-zero;
+1.  A tradução da $ER = 0$ para o AFN está representada na @fig-zero. Como o símbolo $0$ aparece duas vezes na expressão, são construídas duas cópias desse AFN, com estados distintos: a cópia com os estados $q_{10}$ e $q_{11}$ é utilizada no fecho $0^*$, e a cópia com os estados $q_4$ e $q_5$, na união;
 
-    ![AFN correspondente a $ER = 0$](/chapters/images/afn-zero.png){#fig-zero width="35%"}
+    ![AFNs correspondentes a $ER = 0$](/chapters/images/afn-zero.png){#fig-zero width="40%"}
 
 2.  A tradução da $ER = 1$ para o AFN está representada na @fig-um;
 
-    ![AFN correspondente a $ER = 1$](/chapters/images/afn-um.png){#fig-um width="40%"}
+    ![AFN correspondente a $ER = 1$](/chapters/images/afn-um.png){#fig-um width="21%"}
 
-3.  A tradução da $ER = 0^*$ para o AFN está representada na @fig-zeroestrela;
+3.  A tradução da $ER = 0^*$ para o AFN está representada na @fig-zeroestrela. São criados o novo estado inicial $q_6$ e o novo estado final $q_7$: a transição $\varepsilon$ de $q_6$ para $q_7$ permite aceitar a cadeia vazia, e a transição $\varepsilon$ de $q_7$ de volta para $q_6$ permite repetir o $0$;
 
-    ![AFN correspondente a $ER = 0^*$](/chapters/images/afn-zero-estrela.png){#fig-zeroestrela width="60%"}
+    ![AFN correspondente a $ER = 0^*$](/chapters/images/afn-zero-estrela.png){#fig-zeroestrela width="41%"}
 
-4.  A tradução da $ER = 0^*1$ para o AFN está representada na @fig-zeroestrelaum;
+4.  A tradução da $ER = 0^*1$ para o AFN está representada na @fig-zeroestrelaum. Na concatenação, o novo estado inicial $q_2$ leva ao AFN de $0^*$, o antigo estado final $q_7$ passa a levar ao AFN de $1$, e o antigo estado final $q_9$ leva ao novo estado final $q_3$;
 
-    ![AFN correspondente a $ER = 0^*1$](/chapters/images/afn-zero-estrela-um.png){#fig-zeroestrelaum width="80%"}
+    ![AFN correspondente a $ER = 0^*1$](/chapters/images/afn-zero-estrela-um.png){#fig-zeroestrelaum width="83%"}
 
-5.  A tradução da $ER = 0^*1+0$ para o AFN está representada na @fig-zeroestrelaumouzero;
+5.  A tradução da $ER = 0^*1+0$ para o AFN está representada na @fig-zeroestrelaumouzero. Na união, o novo estado inicial $q_0$ leva aos AFNs de $0^*1$ e de $0$, e os antigos estados finais $q_3$ e $q_5$ levam ao novo estado final $q_1$;
 
     ![AFN correspondente a $ER = 0^*1+0$](/chapters/images/afn-zero-estrela-um-ou-zero.png){#fig-zeroestrelaumouzero width="100%"}
 
@@ -2537,7 +2537,7 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
 
     O conjunto de estados finais é $F' = \{q_1', q_2'\}$, pois são os estados do AFD que contêm o estado final $q_1$ do AFN.
 
-    ![AFD equivalente ao AFN da @fig-zeroestrelaumouzero](/chapters/images/afd.png){#fig-afd width="100%"}
+    ![AFD equivalente ao AFN da @fig-zeroestrelaumouzero. Junto a cada estado aparece o conjunto de estados do AFN que ele representa.](/chapters/images/afd.png){#fig-afd width="70%"}
 
 O resultado desse processo todo é um autômato finito determinístico correspondente à expressão regular informada.
 

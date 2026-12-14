@@ -1,0 +1,31 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{automata,positioning,arrows.meta,fit,calc}
+\tikzset{
+  >={Stealth[length=2.4mm]},
+  every state/.style={draw,thick,minimum size=9mm,inner sep=0pt,fill=white},
+  novo/.style={fill=blue!10},
+  initial text={},
+  every initial by arrow/.style={thick},
+  every edge/.style={draw,thick},
+  rot/.style={auto,font=\small,inner sep=1.5pt},
+  caixa/.style={draw=black!55,dashed,rounded corners=6pt,thick},
+  nomecx/.style={anchor=north west,font=\small,text=black!65,inner sep=3pt},
+  obs/.style={font=\small,text=black!60,anchor=west},
+}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\kleene}[1]{%
+\node[state,right=1.4cm of q6] (q10) {$q_{10}$};
+\node[state,right=1.4cm of q10] (q11) {$q_{11}$};
+\node[state,right=1.4cm of q11,#1] (q7) {$q_7$};
+\path[->] (q6) edge node[rot] {$\eps$} (q10)
+          (q10) edge node[rot] {$0$} (q11)
+          (q11) edge node[rot] {$\eps$} (q7)
+          (q6) edge[bend right=50] node[above,font=\small,inner sep=1.5pt] {$\eps$} (q7)
+          (q7) edge[bend right=50] node[rot,swap] {$\eps$} (q6);
+\node[caixa,fit=(q10)(q11),inner xsep=6pt,inner ysep=14pt,yshift=5pt] (cx0) {};
+\node[nomecx] at (cx0.north west) {$0$};
+\coordinate (kt) at ($(q10)!0.5!(q11)+(0,2.1)$);
+\coordinate (kb) at ($(q10)!0.5!(q11)+(0,-1.75)$);
+}

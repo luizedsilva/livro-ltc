@@ -1,0 +1,20 @@
+\input{estilo}
+\tikzset{conj/.style={font=\small,text=black!70}}
+\begin{document}
+\begin{tikzpicture}
+  \node[state,initial] (A) at (0,0) {$q_0'$};
+  \node[state,accepting] (B) at (4.2,0) {$q_1'$};
+  \node[state] (D) at (8.4,0) {$q_3'$};
+  \node[state,accepting] (C) at (4.2,-3.0) {$q_2'$};
+  \node[conj,above=2pt of A] {$\{q_0,q_2,q_4,q_6,q_7,q_8,q_{10}\}$};
+  \node[conj,above=2pt of B] {$\{q_1,q_5,q_6,q_7,q_8,q_{10},q_{11}\}$};
+  \node[conj,above=2pt of D] {$\{q_6,q_7,q_8,q_{10},q_{11}\}$};
+  \node[conj,below=2pt of C] {$\{q_1,q_3,q_9\}$};
+  \path[->] (A) edge node[rot] {$0$} (B)
+            (A) edge node[rot,swap] {$1$} (C)
+            (B) edge node[rot] {$0$} (D)
+            (B) edge node[rot] {$1$} (C)
+            (D) edge node[rot] {$1$} (C)
+            (D) edge[loop right] node[rot] {$0$} (D);
+\end{tikzpicture}
+\end{document}

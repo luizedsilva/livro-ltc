@@ -1,0 +1,13 @@
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}[node distance=1.8cm]
+  \node[state,initial] (q10) {$q_{10}$};
+  \node[state,accepting,right=of q10] (q11) {$q_{11}$};
+  \node[state,initial,below=1cm of q10] (q4) {$q_4$};
+  \node[state,accepting,right=of q4] (q5) {$q_5$};
+  \path[->] (q10) edge node[rot] {$0$} (q11)
+            (q4) edge node[rot] {$0$} (q5);
+  \node[obs,right=6mm of q11] {(cópia usada em $0^*$)};
+  \node[obs,right=6mm of q5] {(cópia usada na união)};
+\end{tikzpicture}
+\end{document}

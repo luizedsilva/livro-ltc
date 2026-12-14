@@ -1,0 +1,8 @@
+\input{estilo}
+\begin{document}
+\begin{tikzpicture}[node distance=1.8cm]
+  \node[state,initial] (q8) {$q_8$};
+  \node[state,accepting,right=of q8] (q9) {$q_9$};
+  \path[->] (q8) edge node[rot] {$1$} (q9);
+\end{tikzpicture}
+\end{document}
