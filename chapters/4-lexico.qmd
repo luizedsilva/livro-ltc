@@ -2467,7 +2467,7 @@ A demonstração da construção de AFNs para a operação de fecho de Kleene es
 
 #### Variante com menos estados
 
-Uma variante das construções anteriores, apresentada por @sipser, cria novos estados apenas quando necessário e preserva os estados finais dos autômatos originais. O autômato resultante reconhece a mesma linguagem, mas costuma ter menos estados e menos transições $\varepsilon$. Essa é a variante utilizada no simulador apresentado adiante.
+Uma variante das construções anteriores, apresentada por @sipser, cria novos estados apenas quando necessário e preserva os estados finais dos autômatos originais. O autômato resultante reconhece a mesma linguagem, mas costuma ter menos estados e menos transições $\varepsilon$. O simulador apresentado adiante permite escolher entre essa variante e as construções de Thompson.
 
 Na **união**, cria-se apenas um novo estado inicial, ligado por transições $\varepsilon$ aos estados iniciais de $A$ e $B$; os estados finais dos dois autômatos permanecem finais (@fig-uniao-sipser).
 
@@ -2541,9 +2541,9 @@ O resultado desse processo todo é um autômato finito determinístico correspon
 
 Todo esse processo pode ser automatizado, executado através de ferramentas que representam essas estruturas (autômatos, expressões regulares) e implementam os algoritmos conforme descritos. São esses algoritmos que estão implementados em ferramentas de geração de analisadores léxicos, como Lex e Flex. A partir de um arquivo de especificação que contém as expressões regulares que se pretende reconhecer, Lex/Flex traduzem as expressões em autômatos e desses em código em linguagem C, que implementa o programa de reconhecimento dos lexemas.
 
-O simulador apresentado a seguir implementa esses algoritmos. Você pode entrar com a expressão regular para converter para o autômato finito não determinístico, usando as construções sugeridas por @sipser. Pode-se ainda calcular o autômato finito determinístico e o caso mínimo deste AFD, cada um em sua aba. Abaixo do autômato, o campo "Testar cadeia" permite acompanhar, símbolo a símbolo, os estados ativos durante o reconhecimento de uma cadeia. A busca de padrões num texto está disponível na última aba desta simulação.
+O simulador apresentado a seguir implementa esses algoritmos. Você pode entrar com a expressão regular para converter para o autômato finito não determinístico, escolhendo no campo **Construção** as construções de Thompson, apresentadas no início desta seção, ou a variante com menos estados sugerida por @sipser. Pode-se ainda calcular o autômato finito determinístico e o caso mínimo deste AFD, cada um em sua aba. Abaixo do autômato, o campo "Testar cadeia" permite acompanhar, símbolo a símbolo, os estados ativos durante o reconhecimento de uma cadeia. A busca de padrões num texto está disponível na última aba desta simulação.
 
-No simulador, a união é escrita com a barra vertical, como nas ferramentas Lex/Flex: a expressão $0^*1+0$ deste exemplo é digitada como `0*1|0`. O símbolo `+` representa o fecho positivo ($R^+ = RR^*$), e `?` indica um elemento opcional. Para a palavra vazia, utilize o símbolo $\varepsilon$, disponível no botão ao lado do campo da expressão.
+No simulador, a união é escrita com a barra vertical, como nas ferramentas Lex/Flex: a expressão $0^*1+0$ deste exemplo é digitada como `0*1|0` e, com a construção de Thompson, produz os mesmos estados $q_0$ a $q_{11}$ da @fig-zeroestrelaumouzero e o AFD da @fig-afd. O símbolo `+` representa o fecho positivo ($R^+ = RR^*$), e `?` indica um elemento opcional. Para a palavra vazia, utilize o símbolo $\varepsilon$, disponível no botão ao lado do campo da expressão.
 
 ::: {#sim-er-af .simulacao sim="er-af" cadeia="0101" titulo="Conversão de expressões regulares em autômatos finitos" url="https://luizedsilva.github.io/simtlc/er-af/" height="400" image="/printscreen/er-af.png" qrcode="/qrcode/er-af.png"}
 ```
