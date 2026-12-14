@@ -17,3 +17,7 @@
 /p5js/syntaxTree/node_modules
 
 todo.txt
+
+# LaTeX intermediário gerado pelo Quarto e revisão local
+/Teoria-de-Linguagens-e-Compiladores.tex
+/REVISAO-GERAL.md
