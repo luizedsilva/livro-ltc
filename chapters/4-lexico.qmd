@@ -2109,11 +2109,12 @@ Vamos acompanhar uma possível computação do AFN.
 
 Inicialmente, o autômato encontra-se em $q_0$. Como existe uma transição
 $\varepsilon$ de $q_0$ para $q_2$, antes mesmo de consumir qualquer símbolo
-o autômato também pode estar em $q_2$. Portanto, o
-$\varepsilon$-fecho do estado inicial é
+o autômato também pode estar em $q_2$. Portanto, o conjunto dos estados
+alcançáveis a partir do estado inicial sem consumir símbolos, denominado
+$\varepsilon$-fecho de $q_0$ e definido formalmente adiante, é
 
 $$
-\varepsilon\text{-fecho}(q_0)=\{q_0,q_2\}.
+E(q_0)=\{q_0,q_2\}.
 $$
 
 Agora, o primeiro símbolo da cadeia é $b$. A partir dos estados
@@ -2289,7 +2290,7 @@ Embora esse número possa parecer elevado, na prática nem todos os subconjuntos
 
 #### $\varepsilon$-fecho
 
-Para determinar todos os estados que podem ser alcançados apenas por transições $\varepsilon$, utiliza-se o conceito de **$\varepsilon$-fecho**.
+Para determinar todos os estados que podem ser alcançados apenas por transições $\varepsilon$, utiliza-se o conceito de **$\varepsilon$-fecho**, denominado fecho-$\lambda$ por @vieira, que utiliza $\lambda$ para representar a cadeia vazia. Para que os cálculos fiquem mais compactos, adota-se aqui a notação de @sipser, que representa o $\varepsilon$-fecho pela letra $E$.
 
 Seja
 
@@ -2303,10 +2304,10 @@ $$
 \delta:Q\times\Sigma_\varepsilon\rightarrow\mathcal{P}(Q).
 $$
 
-Para um estado $q\in Q$, define-se o **$\varepsilon$-fecho de $q$** como o conjunto de estados que podem ser alcançados a partir de $q$ utilizando **zero ou mais transições $\varepsilon$**:
+Para um estado $q\in Q$, define-se o **$\varepsilon$-fecho de $q$**, denotado por $E(q)$, como o conjunto de estados que podem ser alcançados a partir de $q$ utilizando **zero ou mais transições $\varepsilon$**:
 
 $$
-\varepsilon\text{-fecho}(q)
+E(q)
 =
 \{p\in Q\mid q\overset{\varepsilon^*}{\longrightarrow}p\}.
 $$
@@ -2317,15 +2318,15 @@ De forma mais geral, para um conjunto de estados $R\subseteq Q$, define-se:
 
 
 $$
-\varepsilon\text{-fecho}(R)
+E(R)
 =
-\bigcup_{q\in R}\varepsilon\text{-fecho}(q).
+\bigcup_{q\in R}E(q).
 $$
 
 Equivalentemente,
 
 $$
-\varepsilon\text{-fecho}(R)
+E(R)
 =
 \{p\in Q\mid
 \exists q\in R\text{ tal que }
@@ -2337,13 +2338,21 @@ Portanto, o $\varepsilon$-fecho de um conjunto $R$ contém todos os estados que 
 
 Esse conceito é fundamental na construção do AFD equivalente a um AFN, pois, ao processar um símbolo da entrada, é necessário considerar não apenas os estados alcançados diretamente pelo símbolo, mas também todos os estados que podem ser alcançados posteriormente por meio de transições $\varepsilon$.
 
-Através de $\mathcal{P}(Q)$ e $\varepsilon\text{-fecho}(R)$ podemos construir o AFD $M = (Q', \Sigma, \delta', q_0', F')$ equivalente ao AFN $N = (Q, \Sigma, \delta, q_0, F)$ da seguinte forma:
+Também é conveniente estender a função de transição do AFN a conjuntos de estados, como em @hopcroft: para $R\subseteq Q$ e $a\in\Sigma$,
+
+$$
+\delta(R,a)=\bigcup_{r\in R}\delta(r,a),
+$$
+
+isto é, $\delta(R,a)$ é o conjunto dos estados alcançados a partir de algum estado de $R$ por uma transição com o símbolo $a$. Em particular, $\delta(\emptyset,a)=\emptyset$ e $E(\emptyset)=\emptyset$.
+
+Através de $\mathcal{P}(Q)$, de $E(R)$ e de $\delta(R,a)$, podemos construir o AFD $M = (Q', \Sigma, \delta', q_0', F')$ equivalente ao AFN $N = (Q, \Sigma, \delta, q_0, F)$ da seguinte forma [@sipser]:
 
 -   $Q' \subseteq \mathcal{P}(Q)$.
 
--   Para $R \in Q'$, $\delta'(R,a) = \bigcup_{r \in R}\varepsilon\text{-fecho}(\delta(r,a))$
+-   Para $R \in Q'$ e $a\in\Sigma$, $\delta'(R,a) = E(\delta(R,a))$, isto é, os estados alcançados a partir de $R$ por uma transição com $a$, seguida de zero ou mais transições $\varepsilon$.
 
--   $q_0' = \varepsilon\text{-fecho}(\{q_0\})$.
+-   $q_0' = E(q_0)$.
 
 -   $F' = \{R \in Q' \mid R \cap F \neq \emptyset\}$, isto é, os conjuntos que contêm algum estado final do AFN.
 
@@ -2352,11 +2361,11 @@ A correção dessa construção demonstra o @thm-afn-afd.
 ::: {.proof}
 Seja $N=(Q,\Sigma,\delta,q_0,F)$ um AFN e seja $M$ o AFD construído acima. Mostramos, por indução no comprimento de $w\in\Sigma^*$, que $\hat{\delta}'(q_0',w)$ é exatamente o conjunto dos estados em que $N$ pode estar após ler $w$, incluindo os alcançados por transições $\varepsilon$.
 
-**Passo base.** Para $w=\varepsilon$, temos $\hat{\delta}'(q_0',\varepsilon)=q_0'=\varepsilon\text{-fecho}(\{q_0\})$, que é o conjunto dos estados alcançáveis a partir de $q_0$ sem consumir símbolos.
+**Passo base.** Para $w=\varepsilon$, temos $\hat{\delta}'(q_0',\varepsilon)=q_0'=E(q_0)$, que é o conjunto dos estados alcançáveis a partir de $q_0$ sem consumir símbolos.
 
 **Passo indutivo.** Seja $w=xa$, com $a\in\Sigma$, e suponha que $R=\hat{\delta}'(q_0',x)$ seja o conjunto dos estados em que $N$ pode estar após ler $x$. Após ler $xa$, $N$ pode estar em qualquer estado obtido a partir de algum $r\in R$ por uma transição com $a$, seguida de zero ou mais transições $\varepsilon$. Esse conjunto é
 $$
-\bigcup_{r\in R}\varepsilon\text{-fecho}(\delta(r,a))=\delta'(R,a)=\hat{\delta}'(q_0',xa).
+E(\delta(R,a))=\delta'(R,a)=\hat{\delta}'(q_0',xa).
 $$
 
 Assim, $N$ aceita $w$ se, e somente se, algum estado em que $N$ pode estar após ler $w$ é final, isto é, se, e somente se, $\hat{\delta}'(q_0',w)\cap F\neq\emptyset$, o que equivale a $\hat{\delta}'(q_0',w)\in F'$. Logo, $L(M)=L(N)$. Como $Q'\subseteq\mathcal{P}(Q)$ é finito e $\delta'$ associa a cada par $(R,a)$ um único estado, $M$ é um AFD.
@@ -2507,33 +2516,22 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
 
     ![AFN correspondente a $ER = 0^*1+0$](/chapters/images/afn-zero-estrela-um-ou-zero.png){#fig-zeroestrelaumouzero width="100%"}
 
-6.  A tradução do AFN = $(\{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8,q_9,q_{10},q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para o AFD correspondente é calculado como: $$q_0' = \varepsilon\text{-fecho}(q_0) = \{q_0, q_2, q_4, q_6, q_{10}, q_7, q_8\}$$ A função de transição $\delta'$ é calculada até a idempotência, da seguinte forma:
+6.  A tradução do AFN = $(\{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8,q_9,q_{10},q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para o AFD correspondente é calculado como: $$q_0' = E(q_0) = \{q_0, q_2, q_4, q_6, q_7, q_8, q_{10}\}$$ A função de transição $\delta'(R,a)=E(\delta(R,a))$ é calculada para cada novo estado obtido, até que nenhum estado novo apareça. Em cada linha, o argumento de $E$ é o conjunto $\delta(R,a)$, que reúne os estados alcançados com o símbolo $a$, e $E$ acrescenta os estados alcançáveis a partir deles por transições $\varepsilon$:
 
     $$
-    \begin{array}{ll}
-            \delta'(q_0', 0) =  & \bigcup_{q \in q_0'}\varepsilon\text{-fecho}(\delta(q,0)) = \\
-                &  \varepsilon\text{-fecho}(\delta(q_4,0)) \cup \varepsilon\text{-fecho}(\delta(q_{10},0)) = \\
-                & \{q_5, q_1\} \cup \{q_{11},q_7,q_6,q_{10},q_8\} = \\ 
-                & \{q_5,q_7,q_{10},q_1,q_8,q_6,q_{11}\} = q_1'\\
-            \delta'(q_0', 1) = & \bigcup_{q \in q_0'}\varepsilon\text{-fecho}(\delta(q,1)) = \\
-                & \varepsilon\text{-fecho}(\delta(q_8,1)) = \\
-                & \{q_9,q_3,q_1\} = q_2' \\
-            \delta'(q_1', 0) = & \bigcup_{q \in q_1'}\varepsilon\text{-fecho}(\delta(q,0)) = \\
-                & \varepsilon\text{-fecho}(\delta(q_{10},0))  = \\
-                & \{q_{11},q_7,q_8,q_6,q_{10}\} = q_3' \\
-            \delta'(q_1', 1) = & \bigcup_{q \in q_1'}\varepsilon\text{-fecho}(\delta(q,1)) = \\
-                & \varepsilon\text{-fecho}(\delta(q_8,1)) = \\
-                & \{q_9,q_3,q_1\} = q_2' \\
-            \delta'(q_3', 0) = & \bigcup_{q \in q_3'}\varepsilon\text{-fecho}(\delta(q,0)) = \\
-                & \varepsilon\text{-fecho}(\delta(q_{10},0)) = \\
-                & \{q_{11},q_7,q_8,q_6,q_{10}\} = q_3' \\
-            \delta'(q_3', 1) = & \bigcup_{q \in q_3'}\varepsilon\text{-fecho}(\delta(q,1)) = \\
-                & \varepsilon\text{-fecho}(\delta(q_8,1)) = \\
-                & \{q_9,q_3,q_1\} = q_2' \\
-            \end{array}
+    \begin{array}{llll}
+    \delta'(q_0', 0) &{}= E(\{q_5, q_{11}\}) &{}= \{q_1,q_5,q_6,q_7,q_8,q_{10},q_{11}\} &{}= q_1'\\
+    \delta'(q_0', 1) &{}= E(\{q_9\}) &{}= \{q_1,q_3,q_9\} &{}= q_2'\\
+    \delta'(q_1', 0) &{}= E(\{q_{11}\}) &{}= \{q_6,q_7,q_8,q_{10},q_{11}\} &{}= q_3'\\
+    \delta'(q_1', 1) &{}= E(\{q_9\}) &{}= \{q_1,q_3,q_9\} &{}= q_2'\\
+    \delta'(q_3', 0) &{}= E(\{q_{11}\}) &{}= \{q_6,q_7,q_8,q_{10},q_{11}\} &{}= q_3'\\
+    \delta'(q_3', 1) &{}= E(\{q_9\}) &{}= \{q_1,q_3,q_9\} &{}= q_2'
+    \end{array}
     $$
 
-    Como nenhum estado de $q_2'=\{q_1,q_3,q_9\}$ possui transições, $\delta'(q_2',0)=\delta'(q_2',1)=\emptyset$. Para não sobrecarregar a figura, o estado $\emptyset$ (estado de erro, ou poço) e as transições que levam a ele foram omitidos da @fig-afd.
+    Na primeira linha, por exemplo, os estados de $q_0'$ que têm transição com $0$ são $q_4$ e $q_{10}$, e por isso $\delta(q_0',0)=\{q_5,q_{11}\}$; em seguida, $E(\{q_5,q_{11}\})$ acrescenta $q_1$, alcançado de $q_5$, e $q_6$, $q_7$, $q_8$ e $q_{10}$, alcançados de $q_{11}$.
+
+    Como nenhum estado de $q_2'=\{q_1,q_3,q_9\}$ possui transições, $\delta'(q_2',0)=\delta'(q_2',1)=E(\emptyset)=\emptyset$. Para não sobrecarregar a figura, o estado $\emptyset$ (estado de erro, ou poço) e as transições que levam a ele foram omitidos da @fig-afd.
 
     O conjunto de estados finais é $F' = \{q_1', q_2'\}$, pois são os estados do AFD que contêm o estado final $q_1$ do AFN.
 
