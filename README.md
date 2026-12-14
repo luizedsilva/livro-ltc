@@ -101,4 +101,4 @@ Filtro: `simples.lua`; o endereço do jswi está em `jswi-url` no `_quarto.yml`.
 
 ## Licença
 
-Este livro está licenciado sob a [Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br).
+Este livro está licenciado sob a [Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br). O uso comercial por terceiros, incluindo a venda do livro, não é permitido sem autorização do autor. Veja o arquivo [LICENSE](LICENSE).
