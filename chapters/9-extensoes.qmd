@@ -4,7 +4,7 @@
 
 Ao longo dos capítulos anteriores, foi construído um compilador completo para a linguagem Simples: o analisador léxico, no @sec-lexico; o analisador sintático, no @sec-analise-sintatica; a análise semântica e a geração de código para a Máquina Virtual Simples, no @sec-semantico; e o suporte a subprogramas, no @sec-execucao. Esse compilador é deliberadamente pequeno, o que o torna um ponto de partida adequado para experimentar novas construções de linguagem e novas técnicas de tradução.
 
-Este capítulo reúne cinco projetos de extensão desse compilador, propostos como trabalhos práticos em diferentes edições da disciplina de Teoria de Linguagens e Compiladores. Cada projeto acrescenta ao compilador uma característica encontrada em linguagens e compiladores reais: a construção de uma árvore sintática, o tipo vetor, o tipo registro, funções com retorno no estilo da linguagem C e a geração de código para uma arquitetura real, o MIPS. Os projetos podem ser desenvolvidos de forma independente e são apresentados com objetivo, descrição do problema, roteiro de implementação e exemplos da tradução esperada, que servem como casos de teste.
+Este capítulo reúne seis projetos de extensão desse compilador, propostos como trabalhos práticos em diferentes edições da disciplina de Teoria de Linguagens e Compiladores. Cada projeto acrescenta ao compilador uma característica encontrada em linguagens e compiladores reais: a construção de uma árvore sintática, o tipo vetor, os tipos real e literal, o tipo registro, funções com retorno no estilo da linguagem C e a geração de código para uma arquitetura real, o MIPS. Os projetos podem ser desenvolvidos de forma independente e são apresentados com objetivo, descrição do problema, roteiro de implementação e exemplos da tradução esperada, que servem como casos de teste.
 
 ## Organização dos projetos
 
@@ -13,7 +13,8 @@ A @tbl-extensoes resume os projetos, os capítulos em que se baseiam e os princi
 | Projeto | Pré-requisitos | Conceitos envolvidos | Saída do compilador |
 |:--------|:--------------:|:---------------------|:--------------------|
 | Árvore sintática e geração de código | Caps. 5 e 7 | Árvore sintática, percurso recursivo, Graphviz | `.dot`, `.svg` e `.mvs` |
-| Vetor e verificação de tipos | Caps. 6 e 7 | Endereço base e deslocamento, tabela de símbolos, tipos | `.mvs` |
+| Vetor e verificação de tipos | Caps. 7 e 8 | Endereço base e deslocamento, acesso indireto, tabela de símbolos, tipos | `.mvs` |
+| Tipos real e literal e escrita de vários valores | Caps. 6 e 7 | Novos tipos básicos, constantes, conversão de tipos, lista de expressões | `.mvs` |
 | Registro e verificação de tipos | Caps. 6 e 7 | Tipos definidos pelo usuário, lista de campos, deslocamentos | `.mvs` |
 | Função com retorno | Cap. 8 | Registro de ativação, comando `retorne`, verificação de parâmetros | `.mvs` |
 | Geração de código para MIPS | Caps. 6 e 7 | Arquitetura RISC, simulação de pilha, cadeias literais | `.asm` |
@@ -31,7 +32,8 @@ Todos os projetos partem do compilador desenvolvido na terceira parte do projeto
     	gcc sintatico.c -o simples
 
     limpa:
-    	rm -f lexico.c sintatico.c sintatico.h sintatico.output simples
+    	rm -f lexico.c sintatico.c sintatico.h \
+    	      sintatico.output simples
     ```
 
 2.  O executável deve se chamar `simples` e ser executado pela linha de comando
@@ -45,7 +47,7 @@ Todos os projetos partem do compilador desenvolvido na terceira parte do projeto
 3.  Os exemplos de tradução apresentados em cada projeto devem ser utilizados como casos de teste. O código gerado para a MVS pode ser executado no simulador apresentado no @sec-maquinas.
 
 ::: {.content-visible when-format="html:js"}
-Na versão *online* do livro, os programas em Simples deste capítulo podem ser executados no próprio texto com o **jswi**, que reúne um compilador da linguagem Simples e a MVS. O jswi já implementa algumas das extensões propostas, como vetores e registros, mas com escolhas de tradução próprias: o acesso a um elemento de vetor, por exemplo, é traduzido com as instruções `CRVI` e `ARMI`, e não com as instruções `CRVV` e `ARZV` propostas no projeto. A aba **Código MVS** permite comparar essa tradução com a esperada em cada projeto. A função com retorno (`fn` e `retorne`), por sua vez, não está disponível no jswi, e os exemplos desse projeto aparecem apenas como código. No jswi, uma expressão no comando `escreva` deve estar entre parênteses, como em `escreva (2 * n)`.
+Na versão *online* do livro, os programas em Simples deste capítulo podem ser executados no próprio texto com o **jswi**, que reúne um compilador da linguagem Simples e a MVS. O jswi já implementa algumas das extensões propostas, como vetores, registros e os tipos real e literal, e a aba **Código MVS** permite comparar a tradução que ele produz com a esperada em cada projeto. A função com retorno (`fn` e `retorne`), por sua vez, não está disponível no jswi, e os exemplos desse projeto aparecem apenas como código. No jswi, uma expressão com operadores no comando `escreva` deve estar entre parênteses, como em `escreva (2 * n)`, e os vários valores de uma escrita são separados por espaço, sem os parênteses externos, como em `escreva "Media: " media`. Essa forma é diferente da regra `escrita` proposta no projeto dos tipos real e literal, e por isso o exemplo desse projeto aparece também na forma aceita pelo jswi.
 :::
 
 ## Projeto: árvore sintática e geração de código
@@ -175,7 +177,7 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
                 p3 = p2->irmao;
                 printf("\tINPP\n");
                 NUM_VAR = 0;
-                geracod(p2);   /* DVR: conta as variáveis em NUM_VAR */
+                geracod(p2); /* DVR: conta as variáveis em NUM_VAR */
                 if (NUM_VAR > 0)
                     printf("\tAMEM\t%d\n", NUM_VAR);
                 geracod(p3);
@@ -254,7 +256,7 @@ O vetor é uma estrutura de dados homogênea que corresponde a um conjunto de va
         soma <- 10 * A[i+1]
         ```
 
-2.  Para a tradução de vetores, a tabela de símbolos deve conter os campos `id` (nome do identificador), `end` (endereço da variável ou endereço base do vetor), `tip` (tipo: inteiro ou lógico), `cat` (categoria: variável ou vetor) e `tam` (número de posições ocupadas na memória). As declarações do item anterior devem produzir a @tbl-vetor-simbolos.
+2.  Para a tradução de vetores, a tabela de símbolos deve conter os campos `id` (nome do identificador), `end` (endereço da variável ou endereço base do vetor), `tip` (tipo: inteiro ou lógico), `cat` (categoria: variável, vetor ou temporário) e `tam` (número de posições ocupadas na memória). Além das variáveis declaradas, o compilador reserva, logo após a última variável, duas posições **temporárias**, `@endereço` e `@elemento`, que guardam os endereços dos elementos calculados durante a execução, conforme o item 3. As declarações do item anterior devem produzir a @tbl-vetor-simbolos.
 
     | \# | id | end | tip | cat | tam |
     |:--:|:--:|:---:|:---:|:---:|:---:|
@@ -264,25 +266,36 @@ O vetor é uma estrutura de dados homogênea que corresponde a um conjunto de va
     | 3 | `B` | 12 | LOG | VET | 5 |
     | 4 | `x` | 17 | INT | VAR | 1 |
     | 5 | `y` | 18 | INT | VAR | 1 |
+    | 6 | `@endereço` | 19 | INT | TMP | 1 |
+    | 7 | `@elemento` | 20 | INT | TMP | 1 |
 
     : Tabela de símbolos para declarações com vetores. {#tbl-vetor-simbolos}
 
-3.  Acrescente à MVS as instruções `ARZV` (armazena no vetor) e `CRVV` (carrega valor do vetor), cujo funcionamento é descrito a seguir. Essas instruções não fazem parte do conjunto apresentado no @sec-maquinas e devem ser incluídas também no interpretador da MVS.
+3.  Não é necessário acrescentar instruções à MVS. O acesso a um elemento de vetor utiliza as instruções de **acesso indireto** apresentadas no @sec-execucao, resumidas na @tbl-vetor-instrucoes, que são as mesmas utilizadas na passagem de parâmetros por referência.
 
     | Instrução | Significado | Microcódigo |
     |:----------|:------------|:------------|
-    | `ARZV n` | Armazena no vetor | $M[n+M[s-1]]\leftarrow M[s]$ <br /> $s\leftarrow s-2$ |
-    | `CRVV n` | Carrega valor do vetor | $M[s]\leftarrow M[n+M[s]]$ |
+    | `CREG n` | Carrega endereço global | $s\leftarrow s+1$ <br /> $M[s]\leftarrow n$ |
+    | `CRVI n` | Carrega valor indireto | $s\leftarrow s+1$ <br /> $M[s]\leftarrow M[M[d+n]]$ |
+    | `ARMI n` | Armazena valor indireto | $M[M[d+n]]\leftarrow M[s]$ <br /> $s\leftarrow s-1$ |
 
-    : Instruções da MVS para acesso a vetores. {#tbl-vetor-instrucoes}
+    : Instruções da MVS utilizadas no acesso a vetores. {#tbl-vetor-instrucoes}
 
-    Em ambas, `n` é o endereço base do vetor e o deslocamento é o valor calculado pela expressão de índice, que se encontra na pilha.
+    A tradução de `nome[expressão]` segue três passos:
 
-4.  Utilize os seguintes padrões de tradução:
+    a.  calcula o **endereço do elemento** na pilha, somando o endereço base do vetor, empilhado por `CREG endereço-base`, ao valor da expressão de índice (`SOMA`);
+    b.  guarda esse endereço em uma posição temporária `t` (`ARZG t`);
+    c.  acessa o elemento de forma indireta, por meio do endereço guardado em `t`: `CRVI` para carregar o seu valor e `ARMI` para armazenar um valor nele.
 
-    -   `leia nome[expressão]`: tradução da expressão, seguida de `LEIA` e `ARZV endereço-base`.
-    -   `nome[expressão-1] <- expressão-2`: tradução da expressão-1, tradução da expressão-2 e `ARZV endereço-base`.
-    -   `nome[expressão]` em uma expressão: tradução da expressão, seguida de `CRVV endereço-base`.
+    Como as instruções `CRVI` e `ARMI` acessam $M[M[d+n]]$ e, no programa principal, o registrador `d` vale $-1$ (ele é inicializado por `INPP`), o operando dessas instruções para um temporário global de endereço `t` deve ser `t + 1`. Na @tbl-vetor-simbolos, por exemplo, o temporário `@endereço` ocupa o endereço `19` e é acessado por `ARMI 20`.
+
+    São utilizados dois temporários porque, em uma atribuição como `A[i] <- A[j]`, o endereço do destino, calculado antes da expressão, deve ser preservado em `@endereço` enquanto o endereço de `A[j]` é calculado e guardado em `@elemento`.
+
+4.  Utilize os seguintes padrões de tradução, em que `t1` e `t2` são os endereços de `@endereço` e `@elemento`, respectivamente:
+
+    -   `leia nome[expressão]`: `CREG endereço-base`, tradução da expressão, `SOMA` e `ARZG t1`, seguidas de `LEIA` e `ARMI t1+1`.
+    -   `nome[expressão-1] <- expressão-2`: `CREG endereço-base`, tradução da expressão-1, `SOMA` e `ARZG t1`, seguidas da tradução da expressão-2 e de `ARMI t1+1`.
+    -   `nome[expressão]` em uma expressão: `CREG endereço-base`, tradução da expressão, `SOMA`, `ARZG t2` e `CRVI t2+1`.
 
 5.  Inclua ações semânticas para a verificação de tipos durante a compilação. Por exemplo: na atribuição, o tipo da expressão deve ser compatível com o tipo da variável do lado esquerdo; a expressão de um comando de seleção ou de repetição deve ser do tipo lógico; e a expressão de índice de um vetor deve ser do tipo inteiro.
 
@@ -308,11 +321,11 @@ inicio
 fimprograma
 ```
 
-Sua tradução para a MVS é:
+Sua tradução para a MVS é apresentada a seguir. As variáveis `vetor` e `i` ocupam os endereços `0` a `4`, e os temporários `@endereço` e `@elemento` ocupam os endereços `5` e `6`; por isso, `AMEM 7` reserva sete posições.
 
 ```{.mvs}
 	INPP
-	AMEM	5
+	AMEM	7
 	CRCT	0
 	ARZG	4
 L1	NADA
@@ -320,13 +333,16 @@ L1	NADA
 	CRCT	4
 	CMME
 	DSVF	L2
+	CREG	0
 	CRVG	4
+	SOMA
+	ARZG	5
 	CRVG	4
 	CRCT	1
 	SOMA
 	CRCT	10
 	MULT
-	ARZV	0
+	ARMI	6
 	CRVG	4
 	CRCT	1
 	SOMA
@@ -341,10 +357,13 @@ L3	NADA
 	CMME
 	NEGA
 	DSVF	L4
+	CREG	0
 	CRCT	4
 	CRVG	4
 	SUBT
-	CRVV	0
+	SOMA
+	ARZG	6
+	CRVI	7
 	ESCR
 	CRVG	4
 	CRCT	1
@@ -352,13 +371,230 @@ L3	NADA
 	ARZG	4
 	DSVS	L3
 L4	NADA
-	DMEM	5
+	DMEM	7
 	FIMP
+```
+
+Na atribuição `vetor[i] <- (i + 1) * 10`, o endereço do elemento (`0 + i`) é calculado e guardado em `@endereço` (`ARZG 5`) antes da expressão do lado direito, e o valor é armazenado por `ARMI 6`. Na escrita de `vetor[4 - i]`, o endereço é guardado em `@elemento` (`ARZG 6`) e o valor do elemento é carregado por `CRVI 7`.
+
+### Requisitos de entrega
+
+O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`. O código gerado deve ser executado na MVS sem alterações no interpretador, pois utiliza apenas as instruções de acesso indireto já apresentadas no @sec-execucao.
+
+## Projeto: tipos real e literal e escrita de vários valores
+
+### Objetivo
+
+O objetivo deste projeto é estender o compilador da linguagem Simples com os tipos básicos **real** e **literal**, incluindo as ações semânticas para a verificação de tipos nas expressões que os utilizam, e modificar o comando `escreva` para que um único comando possa escrever **vários valores** na mesma linha.
+
+### Descrição do problema
+
+A linguagem Simples possui apenas os tipos `inteiro` e `logico`. Neste projeto, são acrescentados dois novos tipos básicos:
+
+-   `real`: números com parte fracionária, escritos com ponto decimal, como `3.14` e `0.5`;
+-   `literal`: cadeias de caracteres delimitadas por aspas duplas, como `"Media: "`, que não podem conter quebra de linha.
+
+Com esses tipos, as expressões passam a combinar operandos de tipos diferentes, e o compilador deve determinar o tipo do resultado de cada operação, realizar a **conversão** de inteiro para real quando necessário e rejeitar as combinações inválidas. A divisão também passa a ter duas formas: `div`, a divisão inteira já existente, e `/`, a divisão real, cujo resultado é sempre do tipo real.
+
+Na MVS, cada posição da memória `M` passa a guardar um valor completo de qualquer tipo básico: um inteiro, um real, um valor lógico ou uma cadeia de caracteres. Assim, cada variável continua ocupando uma única posição de memória, independentemente do seu tipo.
+
+O comando `escreva`, por sua vez, deve aceitar uma lista de expressões entre parênteses, **separadas por espaço**, como em `escreva ("Media: " media " - Faltas: " faltas)`. A regra sintática do comando passa a ser:
+
+```{.yacc}
+escrita
+    : T_ESCREVA T_ABRE lista_expressoes T_FECHA
+    ;
+
+lista_expressoes
+    : lista_expressoes expressao
+    | expressao
+    ;
+```
+
+Não é necessário um separador entre as expressões: como a linguagem Simples não possui operadores unários além de `nao`, que sempre inicia um termo, o analisador sintático identifica o fim de uma expressão e o início da seguinte sem ambiguidade, e essa gramática não produz conflitos no Bison. Os valores são escritos um após o outro, na mesma linha e sem separadores, e a linha é encerrada ao final do comando. Os espaços desejados na saída devem, portanto, fazer parte das constantes literais, como em `" - Faltas: "`.
+
+### Roteiro
+
+1.  No analisador léxico, acrescente as palavras reservadas `real` e `literal`, o operador `/` da divisão real e os *tokens* das constantes reais e literais, conforme as definições a seguir. A regra das constantes reais deve preceder a dos números inteiros e, na constante literal, as aspas não fazem parte do valor.
+
+    ```{.lex}
+    real              { return T_REAL; }
+    literal           { return T_LITERAL; }
+    "/"               { return T_BARRA; }
+    [0-9]+"."[0-9]+   { strcpy(atomo, yytext); return T_NUMREAL; }
+    \"[^"\n]*\"       { strcpy(atomo, yytext); return T_CADEIA; }
+    ```
+
+2.  Acrescente os tipos `REA` e `LIT` às constantes `INT` e `LOG` que representam os tipos na tabela de símbolos e na pilha semântica, e as alternativas `T_REAL` e `T_LITERAL` à regra de tipos das declarações de variáveis.
+
+3.  Inclua ações semânticas para a verificação de tipos de acordo com a @tbl-real-literal-tipos. Nas operações aritméticas, um operando inteiro combinado com um operando real é convertido para real, e o resultado é real.
+
+    | Operação | Tipos dos operandos | Tipo do resultado | Instrução |
+    |:---------|:--------------------|:------------------|:----------|
+    | `+`, `-`, `*` | inteiro e inteiro | inteiro | `SOMA`, `SUBT`, `MULT` |
+    | `+`, `-`, `*` | numéricos, ao menos um real | real | `SOMA`, `SUBT`, `MULT` |
+    | `+` | literal e literal | literal (concatenação) | `SOMA` |
+    | `div` | inteiro e inteiro | inteiro | `DIVI` |
+    | `/` | numéricos | real | `DIVR` |
+    | `>`, `<` | numéricos, ou literal e literal | lógico | `CMMA`, `CMME` |
+    | `=` | numéricos, ou dois operandos do mesmo tipo | lógico | `CMIG` |
+    | `e`, `ou` | lógico e lógico | lógico | `CONJ`, `DISJ` |
+
+    : Verificação de tipos com os tipos real e literal. {#tbl-real-literal-tipos}
+
+    Na atribuição e na leitura, o tipo do valor deve ser igual ao tipo da variável, com uma exceção: um valor inteiro pode ser atribuído a uma variável real. A atribuição de um valor real a uma variável inteira deve ser rejeitada.
+
+4.  Estenda a MVS para que cada posição de memória guarde um valor de qualquer tipo básico (no interpretador em C, por exemplo, cada posição pode ser uma estrutura com uma marca de tipo e uma união com os valores possíveis). Em seguida, altere e acrescente as instruções da @tbl-real-literal-instrucoes.
+
+    | Instrução | Significado | Microcódigo |
+    |:----------|:------------|:------------|
+    | `CRCT k` | Carrega constante (inteira, real, lógica ou literal) | $s\leftarrow s+1$ <br /> $M[s]\leftarrow k$ |
+    | `DIVR` | Divisão real | $M[s-1]\leftarrow M[s-1]\ /\ M[s]$ <br /> $s\leftarrow s-1$ |
+    | `LEIA t` | Lê um valor do tipo `t` (`real`, `literal` ou `logico`; sem argumento, inteiro) | $s\leftarrow s+1$ <br /> $M[s]\leftarrow$ valor lido |
+    | `ESCR n` | Escreve os `n` valores do topo, na ordem em que foram empilhados, e muda de linha (sem argumento, $n = 1$) | escreve $M[s-n+1], \ldots, M[s]$ <br /> $s\leftarrow s-n$ |
+    | `AMEM n v` | Reserva `n` posições com o valor inicial `v` (sem `v`, o valor inicial é `0`) | $M[s+1], \ldots, M[s+n]\leftarrow v$ <br /> $s\leftarrow s+n$ |
+
+    : Instruções da MVS alteradas para os tipos real e literal. {#tbl-real-literal-instrucoes}
+
+    As instruções `SOMA`, `SUBT`, `MULT`, `CMMA`, `CMME` e `CMIG` passam a operar também sobre valores reais e, no caso de `SOMA`, `CMMA`, `CMME` e `CMIG`, sobre cadeias de caracteres: `SOMA` concatena duas cadeias, e as comparações seguem a ordem alfabética.
+
+5.  Utilize os seguintes padrões de tradução:
+
+    -   declaração de variáveis: as variáveis do tipo literal recebem a cadeia vazia como valor inicial, por meio de `AMEM n ""`; as demais são reservadas por `AMEM n`, como antes;
+    -   constantes: `CRCT 2.5` para uma constante real e `CRCT "texto"` para uma constante literal;
+    -   `leia x`: `LEIA real`, `LEIA literal` ou `LEIA`, de acordo com o tipo de `x`, seguida de `ARZG endereço`;
+    -   `escreva (expressão-1 expressão-2 ... expressão-n)`: tradução das `n` expressões, na ordem em que aparecem, seguida de `ESCR n`, ou apenas de `ESCR` quando $n = 1$.
+
+    Para gerar a instrução `ESCR n`, a regra `lista_expressoes` pode contar as expressões por meio do seu valor semântico, como no trecho a seguir. Cada expressão deixa o seu tipo na pilha semântica, que é desempilhado após a verificação de que ele pode ser escrito.
+
+    ```{.yacc}
+    escrita
+        : T_ESCREVA T_ABRE lista_expressoes T_FECHA
+            {
+              if ($3 > 1)
+                  fprintf(yyout, "\tESCR\t%d\n", $3);
+              else
+                  fprintf(yyout, "\tESCR\n");
+            }
+        ;
+
+    lista_expressoes
+        : lista_expressoes expressao
+            { desempilha('t'); $$ = $1 + 1; }
+        | expressao
+            { desempilha('t'); $$ = 1; }
+        ;
+    ```
+
+### Exemplo de tradução
+
+O programa a seguir lê o nome, as duas notas e o número de faltas de um aluno, calcula a média e escreve a situação do aluno.
+
+```{.simples}
+programa boletim
+   literal nome situacao
+   real n1 n2 media
+   inteiro faltas
+inicio
+   leia nome
+   leia n1
+   leia n2
+   leia faltas
+   media <- (n1 + n2) / 2
+   se nao (media < 6) e (faltas < 15) entao
+      situacao <- "aprovado"
+   senao
+      situacao <- "reprovado"
+   fimse
+   escreva (nome " foi " situacao)
+   escreva ("Media: " media " - Faltas: " faltas)
+fimprograma
+```
+
+::: {.content-visible when-format="html:js"}
+No jswi, os valores de uma escrita são separados por espaço, sem os parênteses externos. O mesmo programa, nessa forma, pode ser executado a seguir.
+
+```{.simples .executavel}
+programa boletim
+   literal nome situacao
+   real n1 n2 media
+   inteiro faltas
+inicio
+   leia nome
+   leia n1
+   leia n2
+   leia faltas
+   media <- (n1 + n2) / 2
+   se nao (media < 6) e (faltas < 15) entao
+      situacao <- "aprovado"
+   senao
+      situacao <- "reprovado"
+   fimse
+   escreva nome " foi " situacao
+   escreva "Media: " media " - Faltas: " faltas
+fimprograma
+```
+:::
+
+Sua tradução para a MVS é:
+
+```{.mvs}
+	INPP
+	AMEM	2 ""
+	AMEM	4
+	LEIA	literal
+	ARZG	0
+	LEIA	real
+	ARZG	2
+	LEIA	real
+	ARZG	3
+	LEIA
+	ARZG	5
+	CRVG	2
+	CRVG	3
+	SOMA
+	CRCT	2
+	DIVR
+	ARZG	4
+	CRVG	4
+	CRCT	6
+	CMME
+	NEGA
+	CRVG	5
+	CRCT	15
+	CMME
+	CONJ
+	DSVF	L1
+	CRCT	"aprovado"
+	ARZG	1
+	DSVS	L2
+L1	NADA
+	CRCT	"reprovado"
+	ARZG	1
+L2	NADA
+	CRVG	0
+	CRCT	" foi "
+	CRVG	1
+	ESCR	3
+	CRCT	"Media: "
+	CRVG	4
+	CRCT	" - Faltas: "
+	CRVG	5
+	ESCR	4
+	DMEM	6
+	FIMP
+```
+
+Observe que as variáveis literais `nome` e `situacao` são reservadas com o valor inicial `""` e as demais com `0`, que a divisão `(n1 + n2) / 2` é traduzida por `DIVR` e que cada comando `escreva` empilha todos os seus valores antes de um único `ESCR n`. Para a entrada `Maria`, `7.5`, `8.0` e `4`, a execução produz a saída:
+
+```{.text}
+Maria foi aprovado
+Media: 7.75 - Faltas: 4
 ```
 
 ### Requisitos de entrega
 
-O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`. O interpretador da MVS deve ser estendido com as instruções `ARZV` e `CRVV`.
+O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`. O interpretador da MVS deve ser estendido para armazenar valores dos quatro tipos básicos e com as instruções da @tbl-real-literal-instrucoes.
 
 ## Projeto: registro e verificação de tipos
 
@@ -376,20 +612,20 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
 
     ```{.simples .executavel}
     programa registro1
-    def                       //  Representacao      Memoria
-      inteiro a               //   y               +-------+
-      logico b                //  +---------+    0 |       | x
-    fimdef c                  //  | x       |      +-------+
-                              //  | +-----+ |    1 |       | a  | x  | y
-    def                       //  | |   a | |      +-------+    |    |
-      registro c x            //  | +-----+ |    2 |       | b  |    |
-      inteiro y               //  | |   b | |      +-------+         |
-    fimdef d                  //  | +-----+ |    3 |       | y       |
-                              //  | y       |      +-------+
-    inteiro x                 //  | +-----+ |    4 |       | z
-    registro d y              //  | |     | |      +-------+
-    logico z                  //  | +-----+ |    5 |       |
-                              //  +---------+       (...)
+    def                   //  Representacao      Memoria
+      inteiro a           //   y               +-------+
+      logico b            //  +---------+    0 |       | x
+    fimdef c              //  | x       |      +-------+
+                          //  | +-----+ |    1 |       | a  | x  | y
+    def                   //  | |   a | |      +-------+    |    |
+      registro c x        //  | +-----+ |    2 |       | b  |    |
+      inteiro y           //  | |   b | |      +-------+         |
+    fimdef d              //  | +-----+ |    3 |       | y       |
+                          //  | y       |      +-------+
+    inteiro x             //  | +-----+ |    4 |       | z
+    registro d y          //  | |     | |      +-------+
+    logico z              //  | +-----+ |    5 |       |
+                          //  +---------+       (...)
     inicio
     fimprograma
     ```
@@ -403,15 +639,15 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
     Para o programa do item anterior, a tabela de símbolos deve conter os seguintes valores:
 
     ```{.text}
-            ID | END | TIP | TAM | POS | CAMPOS
-    ===============================================================
-       inteiro |  -1 | INT |   1 |   0 |
-        logico |  -1 | LOG |   1 |   1 |
-             c |  -1 | REG |   2 |   2 | (a,INT,0,0,1) => (b,LOG,1,1,1)
-             d |  -1 | REG |   3 |   3 | (x,REG,2,0,2) => (y,INT,0,2,1)
-             x |   0 | INT |   1 |   0 |
-             y |   1 | REG |   3 |   3 | (x,REG,2,0,2) => (y,INT,0,2,1)
-             z |   4 | LOG |   1 |   1 |
+         ID | END | TIP | TAM | POS | CAMPOS
+    ============================================================
+    inteiro |  -1 | INT |   1 |   0 |
+     logico |  -1 | LOG |   1 |   1 |
+          c |  -1 | REG |   2 |   2 | (a,INT,0,0,1) => (b,LOG,1,1,1)
+          d |  -1 | REG |   3 |   3 | (x,REG,2,0,2) => (y,INT,0,2,1)
+          x |   0 | INT |   1 |   0 |
+          y |   1 | REG |   3 |   3 | (x,REG,2,0,2) => (y,INT,0,2,1)
+          z |   4 | LOG |   1 |   1 |
     ```
 
     Nessa representação, `(x,REG,2,0,2)` indica o campo de nome `x`, do tipo registro, cuja definição está na posição `2` da tabela de símbolos, com deslocamento `0` a partir do endereço inicial do registro e tamanho de `2` posições de memória. Observe que:
@@ -1003,7 +1239,7 @@ O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Make
 
 ## Considerações finais
 
-Os projetos deste capítulo exercitam, em situações concretas, os principais conceitos estudados ao longo do livro. A construção da árvore sintática separa a análise da síntese e permite percorrer o programa várias vezes. Os vetores e os registros exigem que a tabela de símbolos represente tipos estruturados e que o compilador calcule endereços a partir de um endereço base e de deslocamentos. As funções com retorno no estilo C aprofundam o uso dos registros de ativação e da convenção de chamada. A geração de código para MIPS, por fim, mostra como o modelo de máquina de pilha da MVS pode ser mapeado para uma arquitetura real.
+Os projetos deste capítulo exercitam, em situações concretas, os principais conceitos estudados ao longo do livro. A construção da árvore sintática separa a análise da síntese e permite percorrer o programa várias vezes. Os vetores e os registros exigem que a tabela de símbolos represente tipos estruturados e que o compilador calcule endereços a partir de um endereço base e de deslocamentos, enquanto os tipos real e literal ampliam as regras de verificação de tipos e exigem conversões entre os tipos numéricos. As funções com retorno no estilo C aprofundam o uso dos registros de ativação e da convenção de chamada. A geração de código para MIPS, por fim, mostra como o modelo de máquina de pilha da MVS pode ser mapeado para uma arquitetura real.
 
 Cada projeto pode ser desenvolvido de forma independente, mas eles também podem ser combinados: por exemplo, a geração de código para MIPS a partir da árvore sintática, ou a inclusão de vetores e registros como parâmetros de funções. Essas combinações aproximam o compilador da linguagem Simples dos compiladores de linguagens reais e constituem um bom ponto de partida para o estudo de temas mais avançados, como as representações intermediárias e a otimização de código [@aho; @louden].
 
@@ -1013,14 +1249,16 @@ Cada projeto pode ser desenvolvido de forma independente, mas eles também podem
 
 2.  Escreva o trecho da rotina `geracod` que traduz um nó de seleção (`se ... entao ... senao ... fimse`), seguindo o padrão utilizado para o nó de repetição.
 
-3.  Para as declarações `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, escreva a tradução de `A[i+1] <- A[i] * 2` para a MVS, utilizando as instruções `ARZV` e `CRVV`.
+3.  Para as declarações `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, escreva a tradução de `A[i+1] <- A[i] * 2` para a MVS, utilizando as instruções `CREG`, `CRVI` e `ARMI` e os temporários da @tbl-vetor-simbolos.
 
 4.  Uma matriz declarada como `inteiro M[3][4]` pode ser armazenado linha por linha na memória. Escreva a expressão que calcula o endereço do elemento `M[i][j]` a partir do endereço base e proponha a tradução de uma atribuição a esse elemento.
 
-5.  Para os tipos registro `c` e `d` definidos no projeto de registros, calcule o endereço de memória do campo `y.x.b` e escreva a tradução de `escreva y.x.b`.
+5.  Para as declarações `real x` e `inteiro n`, verifique se cada comando a seguir é válido, segundo a @tbl-real-literal-tipos, e escreva a tradução para a MVS dos comandos válidos: `x <- n / 2`, `n <- x * 2`, `n <- n div 2` e `escreva ("x = " x " e n = " n)`.
 
-6.  No exemplo 4 do projeto de função com retorno, mostre a evolução da pilha da MVS durante a execução de `fatorial(2)`, identificando o valor de retorno, os parâmetros e os endereços de retorno de cada ativação.
+6.  Para os tipos registro `c` e `d` definidos no projeto de registros, calcule o endereço de memória do campo `y.x.b` e escreva a tradução de `escreva y.x.b`.
 
-7.  Traduza manualmente para MIPS o comando `se a > b entao escreva a senao escreva b fimse` e teste o código no simulador MARS.
+7.  No exemplo 4 do projeto de função com retorno, mostre a evolução da pilha da MVS durante a execução de `fatorial(2)`, identificando o valor de retorno, os parâmetros e os endereços de retorno de cada ativação.
 
-8.  Proponha um projeto de extensão que combine dois dos projetos deste capítulo. Descreva o objetivo, as modificações necessárias no compilador e um exemplo de tradução esperada.
+8.  Traduza manualmente para MIPS o comando `se a > b entao escreva a senao escreva b fimse` e teste o código no simulador MARS.
+
+9.  Proponha um projeto de extensão que combine dois dos projetos deste capítulo. Descreva o objetivo, as modificações necessárias no compilador e um exemplo de tradução esperada.
