@@ -1510,14 +1510,14 @@ Modifique o programa inicial para experimentar operações aritméticas, entrada
 
 ```{.c}
 /*--------------------------------------------------------
- *      Simulador da Maquina Virtual Simples (MVS)                            
+ *      Simulador da Maquina Virtual Simples (MVS)
  *--------------------------------------------------------*/
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
 /*--------------------------------------------------------
- * Conjunto de instrucoes mnemonicas da MVS                    
+ * Conjunto de instrucoes mnemonicas da MVS
  *--------------------------------------------------------*/
 #define TOTALINST 31
 char *inst[TOTALINST] = {
@@ -1590,7 +1590,7 @@ enum codinst
 };
 
 /*--------------------------------------------------------
- * Regioes do ambiente de execucao da MVS                    
+ * Regioes do ambiente de execucao da MVS
  *--------------------------------------------------------*/
 struct prog
 {
@@ -1602,7 +1602,7 @@ int
     M[500]; /* Pilha M - Dados do programa */
 
 /*--------------------------------------------------------
- * Rotinas da MVS                   
+ * Rotinas da MVS
  *--------------------------------------------------------*/
 int busca_instrucao(char *);
 int carrega_programa(char *, int *);
@@ -1611,7 +1611,7 @@ void executa_programa(int);
 
 /*--------------------------------------------------------
  * Funcao principal.
- * Carrega o codigo passado em linha de comando e executa          
+ * Carrega o codigo passado em linha de comando e executa
  *--------------------------------------------------------*/
 int main(int argc, char *argv[])
 {
@@ -1693,9 +1693,9 @@ void instrucao (char *linha, int *rot, int *inst, int *op) {
 }
 
 /*--------------------------------------------------------
- * Carrega o programa MVS. 
+ * Carrega o programa MVS.
  * Recebe o nome do arquivo com o programa para MVS e
- * retorna o numero de linhas do programa. 
+ * retorna o numero de linhas do programa.
  *--------------------------------------------------------*/
 int carrega_programa(char *s, int *nro)
 {
@@ -1741,14 +1741,15 @@ void mostra_programa(int nro)
             sprintf(o_str, "%d", P[i].o);
         else
             strcpy(o_str, "   ");
-        printf("%3d:[%-3s  %4s  %3s]\n", i, r_str, inst[P[i].i], o_str);
+        printf("%3d:[%-3s  %4s  %3s]\n",
+               i, r_str, inst[P[i].i], o_str);
     }
 }
 
 /*--------------------------------------------------------
  * Funcao que executa o programa MVS
  * A partir do vetor P (programa) preenchido, executa uma
- * a uma as instrucoes do programa.                      
+ * a uma as instrucoes do programa.
  *--------------------------------------------------------*/
 void executa_programa(int debug)
 {

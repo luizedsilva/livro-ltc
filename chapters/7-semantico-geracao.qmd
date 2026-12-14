@@ -1163,7 +1163,8 @@ selecao
         { 
             int t = desempilha('t');
             if (t != LOG)
-                yyerror("Incompatibilidade de tipo na condição da seleção");
+                yyerror("Incompatibilidade de tipo na "
+                        "condição da seleção");
             fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
             empilha(rotulo, 'r'); 
         } 
@@ -1209,7 +1210,8 @@ repeticao
         { 
             int t = desempilha('t');
             if (t != LOG)
-                yyerror("Incompatibilidade de tipo na condição do enquanto");
+                yyerror("Incompatibilidade de tipo na "
+                        "condição do enquanto");
             fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
             empilha(rotulo, 'r');
         }
@@ -1339,7 +1341,8 @@ int topotab = -1;
 void inseresimbolo(tiptab elem)
 {
     int i;
-    for (i = topotab; i >= 0 && strcmp(elem.nome, tabsimb[i].nome) != 0; i--)
+    for (i = topotab;
+         i >= 0 && strcmp(elem.nome, tabsimb[i].nome) != 0; i--)
         ;
     if (i != -1)
     {
@@ -1351,7 +1354,8 @@ void inseresimbolo(tiptab elem)
 int buscasimbolo(char *nome)
 {
     int i;
-    for (i = topotab; i >= 0 && strcmp(nome, tabsimb[i].nome) != 0; i--)
+    for (i = topotab;
+         i >= 0 && strcmp(nome, tabsimb[i].nome) != 0; i--)
         ;
     if (i == -1)
     {
@@ -1434,7 +1438,8 @@ NAO               { return T_NAO; }
 
 .                 { 
                       char msg[100];
-                      sprintf(msg, "  símbolo %s desconhecido!", yytext);
+                      sprintf(msg, "  símbolo %s desconhecido!",
+                              yytext);
                       yyerror(msg); 
                   }
 %%
@@ -1609,7 +1614,8 @@ repeticao
         { 
             int t = desempilha('t');
             if (t != LOG)
-                yyerror("Incompatibilidade de tipo na condição do enquanto");
+                yyerror("Incompatibilidade de tipo na "
+                        "condição do enquanto");
             fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
             empilha(rotulo, 'r');
         }
@@ -1628,7 +1634,8 @@ selecao
         { 
             int t = desempilha('t');
             if (t != LOG)
-                yyerror("Incompatibilidade de tipo na condição da seleção");
+                yyerror("Incompatibilidade de tipo na "
+                        "condição da seleção");
             fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
             empilha(rotulo, 'r'); 
         } 

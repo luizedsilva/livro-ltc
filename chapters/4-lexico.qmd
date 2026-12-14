@@ -1250,7 +1250,8 @@ int main()
     char entrada[20];
     do
     {
-        printf("Cadeia de entrada (usando o alfabeto: %s): ", alfabeto);
+        printf("Cadeia de entrada (usando o alfabeto: %s): ",
+               alfabeto);
         scanf("%19s", entrada);
         if (entrada[0] != '.')
         {
@@ -2970,7 +2971,7 @@ Alguns caracteres têm um significado especial nas expressões regulares escrita
 |        $\$$        | Fim da linha                                 |
 |       $a|b$       | Alternativa "a ou b"                         |
 |      $(ab)+$       | Uma ou mais cópias de ab (agrupamento)       |
-|      $"a+b"$       | Literal "a+b"                                |
+|      `"a+b"`       | Literal "a+b"                                |
 |      $[abc]$       | Classe de caracteres. Nesse caso, a, b ou c. |
 
 : Metacaracteres de Lex
