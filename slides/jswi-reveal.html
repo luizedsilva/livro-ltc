@@ -1,0 +1,49 @@
+<style>
+/* O reveal.js ajusta o slide à tela com transform: scale(k), mas o CodeMirror
+   não leva essa escala em conta ao posicionar o cursor e a seleção. Dentro do
+   editor a escala é desfeita (scale(1/k)), e as medidas são multiplicadas por
+   k, para que o editor tenha o mesmo tamanho na tela. --k vem do script. */
+.reveal .jsimples-editor { position: relative; overflow: hidden; }
+.reveal .jsimples-editor > .CodeMirror {
+  position: absolute !important; left: 0; top: 0;
+  transform: scale(calc(1 / var(--k, 1))); transform-origin: 0 0;
+  width: calc(100% * var(--k, 1)) !important;
+  height: calc(100% * var(--k, 1)) !important;
+  font-size: calc(18px * var(--k, 1)) !important;
+}
+.reveal .jsimples-editor .CodeMirror-linenumber {
+  padding: 0 calc(3px * var(--k, 1)) 0 calc(5px * var(--k, 1));
+  min-width: calc(20px * var(--k, 1));
+}
+.reveal .jsimples-editor .CodeMirror-lines { padding: calc(4px * var(--k, 1)) 0; }
+.reveal .jsimples-editor .CodeMirror pre.CodeMirror-line,
+.reveal .jsimples-editor .CodeMirror pre.CodeMirror-line-like { padding: 0 calc(4px * var(--k, 1)); }
+.reveal .jsimples-editor .CodeMirror-cursor { border-left-width: calc(1px * var(--k, 1)); }
+</style>
+<script>
+// O CodeMirror não se desenha num slide escondido: ao mostrar um slide, os
+// editores do jswi que ele contém são redesenhados.
+(function () {
+  function escala() {
+    document.querySelector(".reveal").style.setProperty("--k", Reveal.getScale());
+  }
+  function atualiza(slide) {
+    if (!slide) return;
+    setTimeout(function () {
+      slide.querySelectorAll(".CodeMirror").forEach(function (e) {
+        if (e.CodeMirror) e.CodeMirror.refresh();
+      });
+    }, 0);
+  }
+  // espera o reveal.js ficar pronto (ele é iniciado depois deste script)
+  function liga() {
+    if (!window.Reveal || !Reveal.isReady || !Reveal.isReady()) return setTimeout(liga, 100);
+    Reveal.on("slidechanged", function (ev) { atualiza(ev.currentSlide); });
+    Reveal.on("fragmentshown", function () { atualiza(Reveal.getCurrentSlide()); });
+    Reveal.on("resize", function () { escala(); atualiza(Reveal.getCurrentSlide()); });
+    escala();
+    atualiza(Reveal.getCurrentSlide());
+  }
+  document.addEventListener("DOMContentLoaded", liga);
+})();
+</script>

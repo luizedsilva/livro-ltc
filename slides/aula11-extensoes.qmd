@@ -1,0 +1,799 @@
+---
+title: "Projetos de extensão do compilador"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 11"
+---
+
+## Objetivos da aula
+
+- Construir a **árvore sintática** e gerar código por **percurso** nela
+- Acrescentar **vetores** e **registros**: endereço base e **deslocamento**
+- Incluir os tipos **real** e **literal**, com **verificação** e **conversão** de tipos
+- Compilar **funções com retorno** no estilo C, com o comando `retorne`
+- Gerar código para uma máquina real: **MIPS**
+- Rever o curso: da **hierarquia de linguagens** às **fases do compilador**
+
+::: {.nota}
+Material completo: [Capítulo 9 do livro](https://luizedsilva.github.io/livro-tlc/chapters/9-extensoes.html)
+:::
+
+## Seis projetos de extensão
+
+| Projeto | Conceitos envolvidos | Saída |
+|:--------|:---------------------|:------|
+| Árvore sintática | árvore, percurso recursivo, Graphviz | `.dot`, `.svg`, `.mvs` |
+| Vetor | endereço base e deslocamento, acesso indireto | `.mvs` |
+| Real e literal | novos tipos, conversão, lista de expressões | `.mvs` |
+| Registro | tipos do usuário, lista de campos, deslocamentos | `.mvs` |
+| Função com retorno | registro de ativação, `retorne`, parâmetros | `.mvs` |
+| MIPS | arquitetura RISC, simulação de pilha, cadeias | `.asm` |
+
+. . .
+
+- Todos partem do compilador da **terceira parte**: `lexico.l`, `sintatico.y` e `utils.c`; são **independentes**.
+- Um `Makefile` gera o executável `simples`: `./simples nomeprograma[.simples]`.
+- Os **exemplos de tradução** são os **casos de teste**.
+
+::: {.nota}
+O **jswi** já implementa vetores, registros e os tipos real e literal: a aba **Código MVS** permite comparar a tradução. A função com retorno (`fn`, `retorne`) não está no jswi.
+:::
+
+# Árvore sintática e geração de código {background-color="#2b2d31"}
+
+## Objetivo: separar análise e síntese
+
+Etapa 1: as ações semânticas **constroem a árvore sintática**. Etapa 2: o código da MVS é gerado por um **percurso** nela; a árvore pode ser percorrida **várias vezes**.
+
+:::: {.columns}
+::: {.column width="30%"}
+```simples
+programa dobro
+   inteiro n
+inicio
+   leia n
+   escreva (2 * n)
+fimprograma
+```
+:::
+::: {.column width="70%"}
+![](images/arvore-dobro.png){height="300px"}
+:::
+::::
+
+::: {.nota}
+Declarações e comandos são **nós encadeados** (`lista variaveis`, `lista comandos`); cada comando ou operador é um nó cujos **filhos** são seus operandos.
+:::
+
+## Árvore n-ária: `filho` e `irmao`
+
+:::: {.columns}
+::: {.column width="55%"}
+```c
+typedef struct no *ptno;
+
+struct no {
+    int tipo;
+    int valor;
+    ptno filho, irmao;
+};
+
+void adicionaFilho(ptno pai, ptno filho) {
+    if (filho) {
+        filho->irmao = pai->filho;
+        pai->filho = filho;
+    }
+}
+```
+:::
+::: {.column width="45%"}
+- `filho`: **primeiro** filho do nó.
+- `irmao`: **próximo** irmão.
+- `criaNo(tipo, valor)` aloca um nó com ponteiros nulos.
+
+`adicionaFilho` insere **no início** da lista: os filhos devem ser adicionados **da direita para a esquerda**.
+:::
+::::
+
+## Geração de código: a rotina `geracod`
+
+:::: {.columns}
+::: {.column width="55%"}
+```c
+void geracod(ptno p) {
+    if (p == NULL) return;
+    ptno p1, p2, p3;
+    switch (p->tipo) {
+        /* (...) */
+        case REP:
+            p1 = p->filho;  p2 = p1->irmao;
+            printf("L%d\tNADA\n", ++ROTULO);
+            empilha(ROTULO);
+            geracod(p1);
+            printf("\tDSVF\tL%d\n", ++ROTULO);
+            empilha(ROTULO);
+            geracod(p2);
+            aux = desempilha();
+            printf("\tDSVS\tL%d\n", desempilha());
+            printf("L%d\tNADA\n", aux);
+            break;
+```
+:::
+::: {.column width="45%"}
+- **Recursiva**: emite as instruções do nó e chama `geracod` nos **filhos**.
+- Nó `REP`: filhos são a **expressão** e a **lista de comandos**.
+- Rótulos e desvios `DSVF`/`DSVS` como no esquema da **repetição**.
+:::
+::::
+
+## O nó `PRG` e a entrega
+
+- `PRG` tem três filhos: o **nome** (sem tradução), as **declarações** (`DVR`) e os **comandos** (`LCM`).
+- `geracod(DVR)` conta as variáveis em `NUM_VAR`: emite `AMEM` antes do corpo e `DMEM` antes de `FIMP`.
+- Etapa adicional: um **segundo percurso** para a **verificação de tipos**, antes da geração de código.
+
+. . .
+
+::: {.callout-note}
+## Entrega
+Além de `lexico.l`, `sintatico.y` e `utils.c`: `tree.h` e `tree.c`. O comando `./simples nomeprograma` gera `.dot`, `.svg` e `.mvs`. O `.dot` descreve a árvore para o **Graphviz**: `dot -Tsvg dobro.dot -o dobro.svg`.
+:::
+
+# Vetor e verificação de tipos {background-color="#2b2d31"}
+
+## Vetor: estrutura homogênea
+
+:::: {.columns}
+::: {.column width="60%"}
+- Conjunto de variáveis do **mesmo tipo**, em posições **contíguas**.
+- O nome do vetor está associado ao **endereço base**.
+- `vetor[i]`: endereço base + **deslocamento** de `i` posições.
+
+```simples
+inteiro A[10] i j
+logico B[5]
+leia A[x+1]
+A[i] <- 10
+soma <- 10 * A[i+1]
+```
+:::
+::: {.column width="40%"}
+![](images/vetor-memoria.png){width="100%"}
+:::
+::::
+
+## Tabela de símbolos com vetores
+
+:::: {.columns}
+::: {.column width="55%"}
+| id | end | tip | cat | tam |
+|:--:|:---:|:---:|:---:|:---:|
+| `A` | 0 | INT | VET | 10 |
+| `i` | 10 | INT | VAR | 1 |
+| `j` | 11 | INT | VAR | 1 |
+| `B` | 12 | LOG | VET | 5 |
+| `x`, `y` | 17, 18 | INT | VAR | 1 |
+| `@endereço` | 19 | INT | TMP | 1 |
+| `@elemento` | 20 | INT | TMP | 1 |
+:::
+::: {.column width="45%"}
+- Novos campos: **categoria** (`cat`) e **tamanho** (`tam`).
+- Após a última variável, dois **temporários** guardam endereços calculados na execução.
+- Dois, porque em `A[i] <- A[j]` o endereço do destino deve ser **preservado** enquanto o de `A[j]` é calculado.
+:::
+::::
+
+## Acesso indireto na MVS
+
+Nenhuma instrução nova: as mesmas da passagem **por referência**.
+
+| Instrução | Significado | Microcódigo |
+|:----------|:------------|:------------|
+| `CREG n` | carrega endereço global | $s\leftarrow s+1$; $M[s]\leftarrow n$ |
+| `CRVI n` | carrega valor indireto | $s\leftarrow s+1$; $M[s]\leftarrow M[M[d+n]]$ |
+| `ARMI n` | armazena valor indireto | $M[M[d+n]]\leftarrow M[s]$; $s\leftarrow s-1$ |
+
+. . .
+
+Tradução de `nome[expressão]`:
+
+1. **endereço do elemento**: `CREG` endereço base, expressão de índice, `SOMA`;
+2. guarda o endereço num **temporário** `t`: `ARZG t`;
+3. acessa **indiretamente**: `CRVI` para carregar, `ARMI` para armazenar.
+
+## Padrões de tradução
+
+Com `t1` = `@endereço` e `t2` = `@elemento`:
+
+| Comando | Tradução |
+|:--------|:---------|
+| `leia nome[e]` | `CREG base`, *e*, `SOMA`, `ARZG t1`, `LEIA`, `ARMI t1+1` |
+| `nome[e1] <- e2` | `CREG base`, *e1*, `SOMA`, `ARZG t1`, *e2*, `ARMI t1+1` |
+| `nome[e]` numa expressão | `CREG base`, *e*, `SOMA`, `ARZG t2`, `CRVI t2+1` |
+
+. . .
+
+::: {.callout-important}
+## Por que `t + 1`?
+`CRVI` e `ARMI` acessam $M[M[d+n]]$ e, no programa principal, `d` vale $-1$ (inicializado por `INPP`).
+:::
+
+## Exemplo: `testavetor`
+
+```{.simples .executavel .alto}
+programa testavetor
+   inteiro vetor[4]
+   inteiro i
+inicio
+   i <- 0
+   enquanto i < 4 faca
+      vetor[i] <- (i + 1) * 10
+      i <- i + 1
+   fimenquanto
+   i <- 4
+   enquanto nao (i < 1) faca
+      escreva vetor[4 - i]
+      i <- i - 1
+   fimenquanto
+fimprograma
+```
+
+## Tradução esperada (trechos)
+
+`vetor` e `i` ocupam `0` a `4`; os temporários, `5` e `6`: `AMEM 7`.
+
+:::: {.columns}
+::: {.column width="50%"}
+`vetor[i] <- (i + 1) * 10`
+
+```mvs
+	CREG	0
+	CRVG	4
+	SOMA
+	ARZG	5
+	CRVG	4
+	CRCT	1
+	SOMA
+	CRCT	10
+	MULT
+	ARMI	6
+```
+:::
+::: {.column width="50%"}
+`escreva vetor[4 - i]`
+
+```mvs
+	CREG	0
+	CRCT	4
+	CRVG	4
+	SUBT
+	SOMA
+	ARZG	6
+	CRVI	7
+	ESCR
+```
+:::
+::::
+
+::: {.nota}
+**Verificação de tipos**: atribuição compatível com a variável; expressão **lógica** na seleção e na repetição; índice **inteiro**. O código roda na MVS **sem alterar** o interpretador.
+:::
+
+# Tipos real e literal e escrita de vários valores {background-color="#2b2d31"}
+
+## Dois novos tipos básicos
+
+- `real`: números com ponto decimal, como `3.14` e `0.5`;
+- `literal`: cadeias entre aspas duplas, como `"Media: "`, sem quebra de linha.
+
+. . .
+
+- O compilador determina o **tipo do resultado** de cada operação, faz a **conversão** de inteiro para real e rejeita combinações inválidas.
+- Duas divisões: `div` (**inteira**) e `/` (**real**, resultado sempre real).
+- Na MVS, cada posição de `M` guarda um valor **completo** de qualquer tipo básico: toda variável ocupa **uma** posição.
+- No léxico: `real`, `literal`, `/` e as constantes `T_NUMREAL` (antes dos inteiros) e `T_CADEIA`. Na tabela de símbolos: tipos `REA` e `LIT`.
+
+## Escrita de vários valores
+
+:::: {.columns}
+::: {.column width="55%"}
+```yacc
+escrita
+    : T_ESCREVA T_ABRE lista_expressoes T_FECHA
+        { if ($3 > 1)
+              fprintf(yyout, "\tESCR\t%d\n", $3);
+          else
+              fprintf(yyout, "\tESCR\n"); }
+    ;
+lista_expressoes
+    : lista_expressoes expressao
+        { desempilha('t'); $$ = $1 + 1; }
+    | expressao
+        { desempilha('t'); $$ = 1; }
+    ;
+```
+:::
+::: {.column width="45%"}
+`escreva ("Media: " media " - Faltas: " faltas)`
+
+- Expressões **separadas por espaço**.
+- Sem ambiguidade: o único operador unário, `nao`, sempre **inicia** um termo. Sem conflitos no Bison.
+- Valores na mesma linha, **sem separadores**; os espaços fazem parte dos literais.
+- O valor semântico **conta** as expressões para gerar `ESCR n`.
+:::
+::::
+
+## Verificação de tipos
+
+| Operação | Operandos | Resultado | Instrução |
+|:---------|:----------|:----------|:----------|
+| `+`, `-`, `*` | inteiro e inteiro | inteiro | `SOMA`, `SUBT`, `MULT` |
+| `+`, `-`, `*` | numéricos, ao menos um real | real | `SOMA`, `SUBT`, `MULT` |
+| `+` | literal e literal | literal (concatenação) | `SOMA` |
+| `div` | inteiro e inteiro | inteiro | `DIVI` |
+| `/` | numéricos | real | `DIVR` |
+| `>`, `<`, `=` | numéricos, ou mesmo tipo | lógico | `CMMA`, `CMME`, `CMIG` |
+| `e`, `ou` | lógico e lógico | lógico | `CONJ`, `DISJ` |
+
+::: {.nota}
+Atribuição e leitura: tipos iguais, com uma exceção: inteiro → real é aceito; real → inteiro é **rejeitado**. `<` e `>` aceitam dois literais, mas `=` aceita quaisquer dois operandos do mesmo tipo.
+:::
+
+## Instruções da MVS estendida
+
+| Instrução | Significado |
+|:----------|:------------|
+| `CRCT k` | carrega constante inteira, real, lógica ou literal |
+| `DIVR` | divisão real |
+| `LEIA t` | lê um valor do tipo `t` (`real`, `literal`, `logico`; sem argumento, inteiro) |
+| `ESCR n` | escreve os `n` valores do topo, na ordem empilhada, e muda de linha |
+| `AMEM n v` | reserva `n` posições com o valor inicial `v` (padrão `0`) |
+
+. . .
+
+Padrões de tradução: literais reservados com `AMEM n ""`; `CRCT 2.5`, `CRCT "texto"`; `leia x` vira `LEIA real`, `LEIA literal` ou `LEIA`, e `ARZG`; `escreva (e1 ... en)` vira as `n` expressões e `ESCR n`.
+
+::: {.nota}
+`SOMA`, `SUBT`, `MULT` e as comparações operam também sobre **reais**; `SOMA` **concatena** cadeias e as comparações seguem a **ordem alfabética**.
+:::
+
+## Exemplo: `boletim` (na forma do jswi)
+
+```{.simples .executavel .alto}
+programa boletim
+   literal nome situacao
+   real n1 n2 media
+   inteiro faltas
+inicio
+   leia nome
+   leia n1
+   leia n2
+   leia faltas
+   media <- (n1 + n2) / 2
+   se nao (media < 6) e (faltas < 15) entao
+      situacao <- "aprovado"
+   senao
+      situacao <- "reprovado"
+   fimse
+   escreva nome " foi " situacao
+   escreva "Media: " media " - Faltas: " faltas
+fimprograma
+```
+
+## Tradução esperada (trechos)
+
+:::: {.columns}
+::: {.column width="33%"}
+```mvs
+	INPP
+	AMEM	2 ""
+	AMEM	4
+	LEIA	literal
+	ARZG	0
+	LEIA	real
+	ARZG	2
+```
+:::
+::: {.column width="33%"}
+```mvs
+	CRVG	2
+	CRVG	3
+	SOMA
+	CRCT	2
+	DIVR
+	ARZG	4
+```
+:::
+::: {.column width="34%"}
+```mvs
+	CRCT	"Media: "
+	CRVG	4
+	CRCT	" - Faltas: "
+	CRVG	5
+	ESCR	4
+```
+:::
+::::
+
+- Literais iniciam com `""`; a divisão `/` vira `DIVR`; cada `escreva` empilha **todos** os valores antes de um único `ESCR n`.
+- No livro, o projeto escreve `escreva ("Media: " media ...)`; no jswi, sem os parênteses externos.
+
+::: {.nota}
+Entrada `Maria`, `7.5`, `8.0`, `4` → `Maria foi aprovado` / `Media: 7.75 - Faltas: 4`
+:::
+
+# Registro e verificação de tipos {background-color="#2b2d31"}
+
+## Registro: estrutura heterogênea
+
+- Conjunto de **campos**, que podem ter **tipos diferentes**; um campo pode ser outro registro.
+- Acesso: `nome-registro.nome-campo`.
+- Campos em posições **contíguas** a partir do **endereço base**; cada campo tem um **deslocamento**.
+
+. . .
+
+Novas construções:
+
+- definição de tipo: `def ... fimdef nome-do-tipo`
+- declaração: `registro nome-do-tipo variáveis`
+- a atribuição entre registros do mesmo tipo **copia todos os campos**
+
+## Exemplo: `registro1`
+
+```{.simples .executavel .alto}
+programa registro1
+def                   //  Representacao      Memoria
+  inteiro a           //   y               +-------+
+  logico b            //  +---------+    0 |       | x
+fimdef c              //  | x       |      +-------+
+                      //  | +-----+ |    1 |       | a  | x  | y
+def                   //  | |   a | |      +-------+    |    |
+  registro c x        //  | +-----+ |    2 |       | b  |    |
+  inteiro y           //  | |   b | |      +-------+         |
+fimdef d              //  | +-----+ |    3 |       | y       |
+                      //  | y       |      +-------+
+inteiro x             //  | +-----+ |    4 |       | z
+registro d y          //  | |     | |      +-------+
+logico z              //  | +-----+ |    5 |       |
+                      //  +---------+       (...)
+inicio
+fimprograma
+```
+
+## Lista encadeada de campos
+
+![](images/registro-lista-campos.png){height="210px" fig-align="center"}
+
+Cada campo guarda: `nome`; `tipo` (INT, LOG ou REG); `pos`, a posição da definição do tipo na tabela; `desl`, o **deslocamento**; `tam`, o **tamanho**; e `prox`.
+
+- Os tipos **predefinidos** (`inteiro`, `logico`) são cadastrados previamente na tabela.
+- **Tipos** não têm endereço (`END = -1`); só as **variáveis**.
+- Os campos **não** são variáveis da tabela: aparecem só nas listas de campos.
+
+## Exemplo: `registro9`
+
+```{.simples .executavel .alto entrada="3 7"}
+programa registro9
+     def
+         inteiro a
+         inteiro b
+     fimdef c
+     inteiro a
+     inteiro b
+     registro c x y
+ inicio
+     leia a
+     leia b
+     y.a <- a
+     y.b <- b
+     x <- y
+     enquanto x.a < x.b faca
+           escreva x.a
+           x.a <- x.a + 1
+     fimenquanto
+fimprograma
+```
+
+## Tradução esperada (trechos)
+
+:::: {.columns}
+::: {.column width="55%"}
+| id | end | tip | tam |
+|:--:|:---:|:---:|:---:|
+| `a` | 0 | INT | 1 |
+| `b` | 1 | INT | 1 |
+| `x` | 2 | REG | 2 |
+| `y` | 4 | REG | 2 |
+
+Cada acesso `x.a`, `y.b`... vira o **endereço** base + deslocamento: `x.a` → `2`, `y.b` → `5`.
+:::
+::: {.column width="45%"}
+`y.a <- a`, `y.b <- b`, `x <- y`
+
+```mvs
+	CRVG	0
+	ARZG	4
+	CRVG	1
+	ARZG	5
+	CRVG	5
+	CRVG	4
+	ARZG	2
+	ARZG	3
+```
+
+`x <- y` carrega os dois campos de `y` e os armazena nos de `x`.
+:::
+::::
+
+# Função com retorno {background-color="#2b2d31"}
+
+## Funções no estilo C
+
+Em Pascal (`func`), o resultado vai para uma **variável com o nome da função**; em C, `return` pode aparecer em qualquer ponto: **vários pontos de saída**. Aqui: `fn ... fimfn` e `retorne`.
+
+:::: {.columns}
+::: {.column width="45%"}
+```simples
+fn inteiro maior(inteiro A inteiro B)
+inicio
+    se A > B
+        entao retorne A
+        senao retorne B
+    fimse
+fimfn
+```
+:::
+::: {.column width="55%"}
+- `retorne` só no **corpo de uma função**.
+- Parâmetros apenas **por valor**.
+- O nome é seguido **imediatamente** de `(`: o léxico distingue **chamada** de **variável**.
+- Verificar o **tipo** da função e o **número** e os **tipos** dos argumentos.
+:::
+::::
+
+. . .
+
+Cada `retorne expressão` traduz a expressão, guarda o valor no **resultado** (`ARZL`), desaloca as locais (`DMEM`), se houver, e encerra a função (`RTSP`).
+
+## Exemplo 1: dois pontos de saída
+
+:::: {.columns}
+::: {.column width="50%"}
+```simples
+programa teste1
+fn inteiro maior(inteiro a inteiro b)
+inicio
+   se a > b
+      entao retorne a
+      senao retorne b
+   fimse
+fimfn
+inicio
+    escreva maior(10 20)
+fimprograma
+```
+:::
+::: {.column width="25%"}
+```mvs
+	INPP
+	DSVS	L0
+L1	ENSP
+	CRVL	-4
+	CRVL	-3
+	CMMA
+	DSVF	L2
+	CRVL	-4
+	ARZL	-5
+	RTSP	2
+	DSVS	L3
+L2	NADA
+```
+:::
+::: {.column width="25%"}
+```mvs
+	CRVL	-3
+	ARZL	-5
+	RTSP	2
+L3	NADA
+L0	NADA
+	AMEM	1
+	CRCT	10
+	CRCT	20
+	SVCP
+	DSVS	L1
+	ESCR
+	FIMP
+```
+:::
+::::
+
+::: {.nota}
+Convenção de chamada da Aula 10: `AMEM 1` reserva o resultado, os argumentos são empilhados e `SVCP` + `DSVS` desviam para a função, que começa com `ENSP`.
+:::
+
+# Geração de código para MIPS {background-color="#2b2d31"}
+
+## A arquitetura MIPS
+
+:::: {.columns}
+::: {.column width="50%"}
+Arquitetura **RISC**, dos anos 1980:
+
+- instruções de **32 bits**, poucos formatos;
+- ***pipeline*** de cinco estágios;
+- **32 registradores** de 32 bits;
+- modelo ***load/store***: aritmética só entre registradores.
+:::
+::: {.column width="50%"}
+| Registrador | Uso |
+|:------------|:----|
+| `$zero` | sempre 0 |
+| `$v0`, `$v1` | retorno; código do serviço |
+| `$a0`–`$a3` | argumentos |
+| `$t0`–`$t9` | temporários |
+| `$sp`, `$fp` | topo da pilha; base do registro |
+| `HI`, `LO` | resultados de `mult` e `div` |
+:::
+::::
+
+::: {.nota}
+`syscall` executa o serviço indicado em `$v0`: `1` escreve o inteiro de `$a0`; `4` escreve a cadeia de endereço `$a0`; `5` lê um inteiro em `$v0`; `10` encerra o programa.
+:::
+
+## Simulando a máquina de pilha
+
+Em vez de alocar registradores, simula-se a **pilha da MVS**: `$a0` é o **acumulador**, `$t1` o temporário.
+
+| Operação | MIPS |
+|:---------|:-----|
+| Empilha | `sw $a0, 0($sp)` ; `addiu $sp, $sp, -4` |
+| Desempilha | `lw $t1, 4($sp)` ; `addiu $sp, $sp, 4` |
+
+. . .
+
+```text
+geracod("e1 OP e2"):
+    geracod(e1)
+    empilha $a0
+    geracod(e2)
+    desempilha em $t1
+    $a0 <- $t1 OP $a0
+```
+
+## Da MVS ao MIPS
+
+| MVS | MIPS |
+|:----|:-----|
+| `CRVG x` / `CRCT 10` / `ARZG x` | `lw $a0, x` / `li $a0, 10` / `sw $a0, x` |
+| `SOMA` / `SUBT` | `add $a0, $t1, $a0` / `sub $a0, $t1, $a0` |
+| `MULT` / `DIVI` | `mult $t1, $a0` ou `div $t1, $a0`; `mflo $a0` |
+| `CMMA` / `CMME` | `slt $a0, $a0, $t1` / `slt $a0, $t1, $a0` |
+| `DSVF L1` / `DSVS L1` | `beqz $a0, L1` / `j L1` |
+| `LEIA` + `ARZG x` | `li $v0, 5`; `syscall`; `sw $v0, x` |
+| `ESCR` (inteiro) | `li $v0, 1`; `syscall` |
+
+::: {.nota}
+`CMIG`, `NEGA`, `CONJ` e `DISJ` usam desvios (`beq`, `beqz`, `bnez`) e dois rótulos. Variáveis vão na seção `.data` com `.word`; cadeias, com `.asciiz`.
+:::
+
+## O `dobro` em MIPS
+
+:::: {.columns}
+::: {.column width="33%"}
+```simples
+programa dobro
+   inteiro n
+inicio
+   leia n
+   escreva (2 * n)
+fimprograma
+```
+:::
+::: {.column width="33%"}
+```text
+.text
+        .globl main
+main:   nop
+        li $v0, 5
+        syscall
+        sw $v0, n
+        li $a0, 2
+        sw $a0, 0($sp)
+        addiu $sp, $sp, -4
+        lw $a0, n
+        lw $t1, 4($sp)
+        addiu $sp, $sp, 4
+        mult $t1, $a0
+        mflo $a0
+```
+:::
+::: {.column width="34%"}
+```text
+        li $v0, 1
+        syscall
+        la $a0, ent
+        li $v0, 4
+        syscall
+fim:    nop
+        li $v0, 10
+        li $a0, 0
+        syscall
+.data
+        n: .word 1
+        esp: .asciiz " "
+        ent: .asciiz "\n"
+```
+:::
+::::
+
+::: {.nota}
+Cadeias literais, como `escreva "fatorial = "`, ficam em `.data` com rótulos próprios (`const0: .asciiz "fatorial = "`) e são escritas com `la $a0, const0`, `li $v0, 4`, `syscall`. Teste no simulador **MARS**: `java -jar Mars4_5.jar fatorial.asm`.
+:::
+
+# Síntese do curso {background-color="#2b2d31"}
+
+## O projeto, passo a passo
+
+| Parte | Capítulo | Componente construído | Ferramenta |
+|:-----:|:--------:|:----------------------|:-----------|
+| 1 | 4 | Analisador léxico | Flex |
+| 2 | 5 | Analisador sintático | Bison |
+| — | 6 | Interpretador da MVS | C |
+| 3 | 7 | Análise semântica e geração de código | Bison e C |
+| 4 | 8 | Funções, procedimentos e parâmetros | Bison, C e MVS estendida |
+| Extensões | 9 | Árvore, vetor, registro, função, MIPS | Bison, C, Graphviz, MARS |
+
+## A hierarquia de linguagens e máquinas
+
+:::: {.columns}
+::: {.column width="55%"}
+| Classe | Reconhecedor | Memória |
+|:-------|:-------------|:--------|
+| Regulares | AFD e AFN | estado corrente |
+| Livres de contexto | autômato com pilha | uma pilha |
+| Decidíveis | MT que sempre para | fita ilimitada |
+| Turing-reconhecíveis | MT | fita ilimitada |
+
+Cada inclusão é **própria**: $\{0^n1^n\}$, $\{a^nb^nc^n\}$ e $A_{MT}$ separam as classes.
+:::
+::: {.column width="45%"}
+![](images/hierarquia-linguagens.png){width="100%"}
+:::
+::::
+
+## Da teoria ao compilador: `a <- a + 1`
+
+:::: {.columns}
+::: {.column width="62%"}
+1. **Léxica** (Flex, autômatos finitos): identificador, atribuição, identificador, soma, número.
+2. **Sintática** (Bison, gramática livre de contexto): é uma atribuição; o aninhamento exige **pilha**.
+3. **Semântica** (tabela de símbolos): `a` declarada? tipos compatíveis?
+4. **Geração de código**: instruções da MVS.
+5. **Execução**: a MVS soma na pilha e armazena em `a`.
+:::
+::: {.column width="38%"}
+```mvs
+CRVG  0
+CRCT  1
+SOMA
+ARZG  0
+```
+
+Cada etapa usa o **modelo mais simples** capaz de realizar sua tarefa.
+:::
+::::
+
+::: {.nota}
+Pelo **problema da parada**, nenhum compilador garante, para todo programa, que ele termina: só **análises aproximadas**. Adiante: representações intermediárias, otimização, alocação de registradores; linguagens sensíveis ao contexto e complexidade.
+:::
+
+## Para refletir
+
+1. Escreva o trecho de `geracod` que traduz um nó de **seleção**, no padrão do nó de repetição.
+2. Com `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, traduza `A[i+1] <- A[i] * 2` com `CREG`, `CRVI` e `ARMI`.
+3. Como calcular o endereço de `M[i][j]` em uma matriz `inteiro M[3][4]` armazenada linha por linha?
+4. Com `real x` e `inteiro n`, quais são válidos: `x <- n / 2`, `n <- x * 2`, `n <- n div 2`?
+5. Para os registros `c` e `d` de `registro1`, qual o endereço de `y.x.b`? Traduza `escreva y.x.b`.
+6. Por que a declaração prévia de variáveis é verificada pela **tabela de símbolos**, e não pela gramática?
+
+::: {.nota}
+Exercícios completos no fim dos capítulos [9](https://luizedsilva.github.io/livro-tlc/chapters/9-extensoes.html#exercícios) e [10](https://luizedsilva.github.io/livro-tlc/chapters/10-sumario.html#exercícios).
+:::

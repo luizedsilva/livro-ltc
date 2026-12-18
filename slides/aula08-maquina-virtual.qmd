@@ -1,0 +1,646 @@
+---
+title: "A Máquina Virtual Simples"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 8"
+---
+
+## Objetivos da aula
+
+- Relacionar a **máquina de Turing**, a **máquina virtual** e o **hardware real**
+- Conhecer a organização da **MVS**: memória de programa, pilha de dados e registradores
+- Estudar o **conjunto de instruções** da MVS
+- Traduzir **expressões**, **atribuições**, **seleções**, **repetições** e **E/S** para a MVS
+- Executar programas no **simulador** e ler o **interpretador** em C
+
+::: {.nota}
+Material completo: [Capítulo 6 do livro](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html)
+:::
+
+# Da máquina de Turing à máquina virtual {background-color="#2b2d31"}
+
+## Três níveis de abstração
+
+![](images/maquinas.png){height="300px" fig-align="center"}
+
+- **Máquina de Turing**: modelo teórico; diz **o que** pode ser computado.
+- **Máquina virtual**: modelo de execução para o compilador; mostra **como** o programa é executado.
+- **Hardware real**: executa de fato as instruções.
+
+## Por que uma máquina virtual?
+
+- O compilador traduz o programa-fonte em código para uma **máquina-alvo**.
+- Arquiteturas reais têm **muitos detalhes**: estudar compilação direto nelas é custoso.
+- Alternativa didática: uma máquina **abstrata e simples**.
+
+$$
+\text{Programa-fonte} \longrightarrow \text{Compilador} \longrightarrow \text{Código-alvo}
+$$
+
+. . .
+
+- **MVS**: Máquina Virtual Simples, baseada na **MEPA** (Máquina de Execução Pascal), de Tomás Kowaltowski.
+- Separa **a tradução** (o compilador) da **execução** (um interpretador da MVS).
+
+# Organização da MVS {background-color="#2b2d31"}
+
+## Memórias e registradores
+
+:::: {.columns}
+::: {.column width="50%"}
+- **Memória de programa $P$**: as instruções.
+- **Memória de dados $M$**: uma **pilha** com os valores manipulados.
+- Ambas são vetores indexados a partir de **zero**.
+
+Três registradores: $i$, $s$ e $d$.
+:::
+::: {.column width="50%"}
+![](images/ambiente-mvs.png){width="100%"}
+:::
+::::
+
+::: {.nota}
+Sem regiões separadas para globais, pilha e *heap*: a MVS não tem alocação dinâmica.
+:::
+
+## Os registradores
+
+- **$i$ (instrução)**: endereço da próxima instrução, $P[i]$.
+  - normalmente incrementado; os **desvios** o alteram.
+- **$s$ (topo da pilha)**: posição do topo, $M[s]$.
+  - pilha vazia: $s=-1$; empilhar incrementa $s$, consumir decrementa.
+- **$d$ (base)**: endereço-base para variáveis.
+  - papel principal nos **subprogramas**: base do registro de ativação (Aula 10).
+
+. . .
+
+**Estado da máquina**: $C = (P,M,i,s,d)$. Cada instrução transforma $C$ em outra configuração, como as configurações instantâneas da MT.
+
+# Conjunto de instruções {background-color="#2b2d31"}
+
+## Pilha e memória
+
+| Instrução | Significado | Efeito |
+|---|---|---|
+| `CRCT k` | carrega a constante `k` | $s \leftarrow s+1;\ M[s] \leftarrow k$ |
+| `CRVG n` | carrega o valor de `M[n]` | $s \leftarrow s+1;\ M[s] \leftarrow M[n]$ |
+| `ARZG n` | armazena o topo em `M[n]` | $M[n] \leftarrow M[s];\ s \leftarrow s-1$ |
+| `AMEM n` | reserva `n` posições | $s \leftarrow s+n$ |
+| `DMEM n` | libera `n` posições | $s \leftarrow s-n$ |
+
+. . .
+
+`CRCT`, `CRVG` e `ARZG` bastam para carregar constantes, consultar e atualizar variáveis.
+
+## Aritméticas
+
+Operam sobre os **dois valores do topo**; o resultado fica no lugar do primeiro operando.
+
+| Instrução | Operação |
+|---|---|
+| `SOMA` | $M[s-1] \leftarrow M[s-1] + M[s];\ s \leftarrow s-1$ |
+| `SUBT` | $M[s-1] \leftarrow M[s-1] - M[s];\ s \leftarrow s-1$ |
+| `MULT` | $M[s-1] \leftarrow M[s-1] \times M[s];\ s \leftarrow s-1$ |
+| `DIVI` | $M[s-1] \leftarrow M[s-1] \div M[s];\ s \leftarrow s-1$ |
+
+. . .
+
+Subtração e divisão **não são comutativas**: a ordem de empilhamento segue a expressão original.
+
+## Relacionais e lógicas
+
+Verdadeiro é `1`; falso é `0`.
+
+| Instrução | Significado |
+|---|---|
+| `CMMA` | $M[s-1] > M[s]$? |
+| `CMME` | $M[s-1] < M[s]$? |
+| `CMIG` | $M[s-1] = M[s]$? |
+| `CONJ` / `DISJ` | conjunção / disjunção dos dois valores do topo |
+| `NEGA` | $M[s] \leftarrow 1-M[s]$ |
+
+O resultado ocupa $M[s-1]$ e o topo diminui (exceto `NEGA`, que usa só o topo).
+
+## Desvio, entrada/saída e controle
+
+| Instrução | Significado |
+|---|---|
+| `DSVS p` | desvia sempre: $i \leftarrow p$ |
+| `DSVF p` | desvia para `p` se o topo for **falso**; consome o topo |
+| `NADA` | não faz nada: destino de **rótulos** (`L1`, `L2`…) |
+| `LEIA` | lê um valor e o empilha |
+| `ESCR` | escreve o topo e o remove |
+| `INPP` | inicia: $s \leftarrow -1;\ i \leftarrow 1;\ d \leftarrow -1$ |
+| `FIMP` | finaliza a execução |
+
+::: {.nota}
+E/S como instruções nativas é uma simplificação: em máquinas reais são **chamadas de sistema**.
+:::
+
+# Tradução das construções {background-color="#2b2d31"}
+
+## Expressões aritméticas
+
+A avaliação em pilha segue a **Notação Polonesa Reversa** (NPR): o operador vem **depois** dos operandos.
+
+:::: {.columns}
+::: {.column width="40%"}
+$B \times (A+30)-A$
+
+com `A` em `1`, `B` em `3`, $A=10$, $B=2$:
+
+```mvs
+CRVG  3
+CRVG  1
+CRCT  30
+SOMA
+MULT
+CRVG  1
+SUBT
+```
+:::
+::: {.column width="60%"}
+1. `CRVG 3` empilha `B` (2)
+2. `CRVG 1` empilha `A` (10)
+3. `CRCT 30` empilha 30
+4. `SOMA`: 10 + 30 = 40
+5. `MULT`: 2 × 40 = 80
+6. `CRVG 1` empilha `A` (10)
+7. `SUBT`: 80 − 10 = **70**
+:::
+::::
+
+## A pilha durante a avaliação
+
+![](images/mvs-expressao.png){width="95%" fig-align="center"}
+
+. . .
+
+Não há uma instrução por expressão: o compilador **combina** operações elementares, e a pilha guarda os **resultados intermediários**.
+
+## Atribuição
+
+:::: {.columns}
+::: {.column width="45%"}
+```simples
+A <- A + B
+```
+
+com `A` em `10` e `B` em `12`:
+
+```mvs
+CRVG  10
+CRVG  12
+SOMA
+ARZG  10
+```
+:::
+::: {.column width="55%"}
+**Padrão de tradução:**
+
+1. Gerar o código da **expressão** do lado direito.
+2. O resultado fica no **topo** da pilha.
+3. `ARZG` armazena no endereço da **variável** do lado esquerdo.
+
+Vale para expressões de complexidade **arbitrária**.
+:::
+::::
+
+## Seleção: o esquema
+
+:::: {.columns}
+::: {.column width="45%"}
+```text
+se E entao
+    C1
+senao
+    C2
+fimse
+```
+
+- `DSVF L1`: condição falsa, vai para o **senão**.
+- `DSVS L2`: ao fim de `C1`, **pula** o senão.
+- `L2`: ponto comum após a seleção.
+:::
+::: {.column width="55%"}
+![](images/selecao.png){height="400px"}
+:::
+::::
+
+## Seleção: exemplo
+
+:::: {.columns}
+::: {.column width="45%"}
+```simples
+A <- V
+se A
+  entao A <- F
+  senao A <- V
+fimse
+```
+
+`A` em `M[0]`; `V` = 1, `F` = 0.
+
+- `A` verdadeira: atribui `0` e salta para `L2`.
+- `A` falsa: desvia para `L1` e atribui `1`.
+:::
+::: {.column width="55%"}
+```mvs
+    CRCT  1
+    ARZG  0
+    CRVG  0
+    DSVF  L1
+    CRCT  0
+    ARZG  0
+    DSVS  L2
+L1  NADA
+    CRCT  1
+    ARZG  0
+L2  NADA
+```
+:::
+::::
+
+## Repetição: o esquema
+
+:::: {.columns}
+::: {.column width="45%"}
+```text
+enquanto E faca
+    C
+fimenquanto
+```
+
+- `L1`: início do **teste**, avaliado antes de cada execução do corpo.
+- `DSVF L2`: condição falsa, **sai** do laço.
+- `DSVS L1`: depois do corpo, **volta** ao teste.
+:::
+::: {.column width="55%"}
+![](images/repeticao.png){height="340px"}
+:::
+::::
+
+## Repetição: exemplo
+
+:::: {.columns}
+::: {.column width="45%"}
+```simples
+x <- 1
+enquanto x < 10 faca
+    x <- 2 * x
+fimenquanto
+```
+
+- `CMME` dá `1` se `x < 10`.
+- Valores de `x`: $1 \rightarrow 2 \rightarrow 4 \rightarrow 8 \rightarrow 16$.
+- Com `x = 16`, o teste falha e o laço termina.
+:::
+::: {.column width="55%"}
+```mvs
+    CRCT  1
+    ARZG  0
+L1  NADA
+    CRVG  0
+    CRCT  10
+    CMME
+    DSVF  L2
+    CRCT  2
+    CRVG  0
+    MULT
+    ARZG  0
+    DSVS  L1
+L2  NADA
+```
+:::
+::::
+
+## Entrada e saída
+
+:::: {.columns}
+::: {.column width="40%"}
+```simples
+leia A
+leia B
+escreva A + B
+```
+
+`A` em `M[0]`, `B` em `M[1]`.
+:::
+::: {.column width="60%"}
+```mvs
+    LEIA
+    ARZG  0
+    LEIA
+    ARZG  1
+    CRVG  0
+    CRVG  1
+    SOMA
+    ESCR
+```
+:::
+::::
+
+. . .
+
+- `LEIA` empilha o valor lido; `ARZG` o guarda na variável.
+- `ESCR` mostra o topo (a soma) e o remove.
+
+# Programa completo {background-color="#2b2d31"}
+
+## Moldura de um programa
+
+Todo programa MVS:
+
+1. começa com `INPP`: $s=-1$, $i=1$, $d=-1$;
+2. reserva as variáveis globais com `AMEM n`;
+3. executa o código dos comandos;
+4. libera as variáveis com `DMEM n`;
+5. termina com `FIMP`.
+
+. . .
+
+No exemplo a seguir: `i` em `M[0]`, `j` em `M[1]` e dois laços **aninhados** (`L1`/`L2` externo, `L3`/`L4` interno).
+
+## Dois laços aninhados
+
+```{.simples .executavel .alto}
+programa repete
+  inteiro i j
+inicio
+  i <- 1
+  enquanto i < 10 faca
+    j <- 1
+    enquanto j < 10 faca
+      escreva (i + j)
+      j <- j + 1
+    fimenquanto
+    i <- i + 1
+  fimenquanto
+fimprograma
+```
+
+## A tradução
+
+:::: {.columns}
+::: {.column width="33%"}
+```mvs
+    INPP
+    AMEM  2
+    CRCT  1
+    ARZG  0
+L1  NADA
+    CRVG  0
+    CRCT  10
+    CMME
+    DSVF  L2
+    CRCT  1
+    ARZG  1
+L3  NADA
+```
+:::
+::: {.column width="33%"}
+```mvs
+    CRVG  1
+    CRCT  10
+    CMME
+    DSVF  L4
+    CRVG  0
+    CRVG  1
+    SOMA
+    ESCR
+    CRVG  1
+    CRCT  1
+    SOMA
+    ARZG  1
+```
+:::
+::: {.column width="33%"}
+```mvs
+    DSVS  L3
+L4  NADA
+    CRVG  0
+    CRCT  1
+    SOMA
+    ARZG  0
+    DSVS  L1
+L2  NADA
+    DMEM  2
+    FIMP
+```
+:::
+::::
+
+## O que o exemplo reúne
+
+- **Pilha**: constantes e valores intermediários.
+- **Variáveis**: leitura (`CRVG`) e armazenamento (`ARZG`).
+- **Aritmética** e **comparação** (`SOMA`, `CMME`).
+- **Desvios condicionais** (`DSVF`) e **incondicionais** (`DSVS`).
+
+. . .
+
+::: {.callout-note}
+## No jswi
+A aba **Código MVS** mostra a tradução gerada pelo compilador; a aba **Depuração MVS** executa instrução a instrução, com registradores e pilha.
+:::
+
+# O simulador da MVS {background-color="#2b2d31"}
+
+## Usando o simulador
+
+- Instruções **sem rótulo** começam com tabulação (ou espaços).
+- **Rótulos** no início da linha, seguidos de tabulação e da instrução (aceita também `L1:`).
+- Rótulo sem operação: `NADA`.
+
+. . .
+
+- Mostra a **pilha**, a instrução atual, as **entradas** de `LEIA` e o **terminal** de `ESCR`.
+- `i` indica a próxima instrução; `s` é o próprio topo ($-1$ com a pilha vazia).
+- Também executa as instruções de **subprogramas** (registrador `d`).
+
+. . .
+
+Antes de cada passo, **preveja** o efeito da instrução e compare.
+
+## Simulador da MVS
+
+::: {#sim-mvs .simulacao sim="mvs" titulo="Máquina Virtual Simples (MVS)" url="https://luizedsilva.github.io/simtlc/mvs/" height="600"}
+```
+	INPP
+	CRCT	10
+	CRCT	20
+	SOMA
+	ESCR
+	FIMP
+```
+:::
+
+# O interpretador da MVS {background-color="#2b2d31"}
+
+## Estrutura do `mvs.c`
+
+:::: {.columns}
+::: {.column width="55%"}
+```c
+struct prog
+{
+    int r, i, o;
+} P[500]; /* Regiao do Programa */
+int L[50];  /* Posicao dos rotulos */
+int M[500]; /* Pilha M - Dados */
+```
+:::
+::: {.column width="45%"}
+- `P[k]`: **rótulo** `r`, código da **instrução** `i` e **operando** `o`.
+- `L[n]`: endereço do rótulo `Ln` em `P`.
+- `M`: a pilha de dados.
+:::
+::::
+
+. . .
+
+- `carrega_programa` lê o arquivo `.mvs`, codifica cada mnemônico (`busca_instrucao`) e preenche `P` e `L`.
+- `executa_programa` é o **laço principal**: um `switch` sobre `P[i].i`.
+
+## O laço principal
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+while (1)
+{
+    switch (P[i].i)
+    {
+    case CRCT:
+        s++;
+        M[s] = P[i].o;
+        i++;
+        break;
+    case CRVG:
+        s++;
+        M[s] = M[P[i].o];
+        i++;
+        break;
+```
+:::
+::: {.column width="50%"}
+```c
+    case ARZG:
+        M[P[i].o] = M[s];
+        s--;
+        i++;
+        break;
+    case SOMA:
+        M[s - 1] = M[s - 1] + M[s];
+        s--;
+        i++;
+        break;
+    /* ... demais instrucoes */
+    }
+}
+```
+:::
+::::
+
+Cada `case` implementa **exatamente** a semântica da tabela de instruções.
+
+## Comparação e desvios
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+case CMME:
+    if (M[s - 1] < M[s])
+        M[s - 1] = 1;
+    else
+        M[s - 1] = 0;
+    s--;
+    i++;
+    break;
+case DSVS:
+    i = L[P[i].o];
+    break;
+```
+:::
+::: {.column width="50%"}
+```c
+case DSVF:
+    if (M[s] == 0)
+        i = L[P[i].o];
+    else
+        i++;
+    s--;
+    break;
+case NADA:
+    i++;
+    break;
+```
+:::
+::::
+
+Os desvios **não incrementam** `i`: buscam o endereço do rótulo em `L`.
+
+## Entrada, saída e controle
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+case LEIA:
+    s++;
+    printf("? ");
+    fgets(numstr, 5, stdin);
+    M[s] = atoi(numstr);
+    i++;
+    break;
+case ESCR:
+    printf("Saida = %d\n", M[s]);
+    s--;
+    i++;
+    break;
+```
+:::
+::: {.column width="50%"}
+```c
+case INPP:
+    s = -1;
+    i++;
+    d = -1;
+    break;
+case AMEM:
+    s = s + P[i].o;
+    i++;
+    break;
+case FIMP:
+    printf("\n\n");
+    return;
+```
+:::
+::::
+
+::: {.nota}
+Código completo, com as instruções de subprogramas, no [livro](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html#sec-codigo-mvs).
+:::
+
+## Máquina de Turing × MVS
+
+| | Máquina de Turing | MVS |
+|---|---|---|
+| **Memória** | fita ilimitada | programa $P$ + pilha de dados $M$ |
+| **Controle** | estados e $\delta$ | registradores $i$, $s$, $d$ e instruções |
+| **Configuração** | $\langle u,q,av\rangle$ | $(P,M,i,s,d)$ |
+| **Finalidade** | **o que** pode ser computado | **como** o compilador prepara a execução |
+
+. . .
+
+Nos dois casos, um programa é uma **sequência de transformações de estado**.
+
+## Para refletir
+
+1. Traduza `(a + b) * (c - 2)` para a MVS (`a`, `b`, `c` em `0`, `1`, `2`) e mostre a pilha após cada instrução, com $a=3$, $b=4$, $c=5$.
+2. Por que a ordem dos operandos importa em `SUBT` e `DIVI`, mas não em `SOMA`?
+3. No esquema da seleção, o que aconteceria sem o `DSVS L2` ao fim do ramo `entao`?
+4. Escreva em Simples um laço `enquanto` que soma os números de 1 a `n` e traduza-o para a MVS, com os rótulos dos desvios.
+5. Escreva em Simples um programa que leia $n$ e escreva $1+2+\cdots+n$; traduza-o para a MVS e execute no simulador.
+6. Compare a máquina de Turing e a MVS quanto à memória, ao controle e à finalidade.
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 6](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html#exercícios).
+:::

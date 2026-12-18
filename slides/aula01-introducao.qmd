@@ -1,0 +1,397 @@
+---
+title: "Introdução à teoria de linguagens e aos compiladores"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 1"
+---
+
+## Objetivos da aula
+
+- Situar as três áreas da **teoria da computação**: complexidade, computabilidade e autômatos
+- Relacionar a **hierarquia de autômatos** às fases de um compilador
+- Distinguir **compilador** e **interpretador**
+- Conhecer as **fases da compilação** e a **tabela de símbolos**
+- Apresentar as ferramentas **Flex** e **Bison** e o projeto do livro: **Simples** e **MVS**
+
+::: {.nota}
+Material completo: [Capítulo 1](https://luizedsilva.github.io/livro-tlc/chapters/1-introducao.html)
+e [Capítulo 2](https://luizedsilva.github.io/livro-tlc/chapters/2-compilador.html) do livro
+:::
+
+## Três perguntas fundamentais
+
+:::: {.columns}
+::: {.column width="55%"}
+- Quais problemas **podem** ser resolvidos por um computador?
+- Quais problemas **não podem** ser resolvidos por nenhum algoritmo?
+- Quais **recursos** são necessários para resolver um problema computável?
+
+
+Essas perguntas conduzem à **computabilidade**, à **complexidade** e aos **autômatos**.
+:::
+::: {.column width="45%"}
+![](images/introducao.png){width="100%"}
+:::
+::::
+
+# Teoria da complexidade {background-color="#2b2d31"}
+
+## Problemas fáceis e difíceis
+
+:::: {.columns}
+::: {.column width="35%"}
+![](imagens-aulas/bubble-sort.png){height="280px"}
+
+**Ordenar um vetor** é fácil: milhões de elementos em segundos.
+:::
+::: {.column width="65%"}
+![](imagens-aulas/timetabling.jpg){width="65%"}
+
+**Montar o horário de aulas** é difícil: professores, salas, turmas e conflitos fazem as combinações crescerem **exponencialmente**.
+:::
+::::
+
+## Medindo o custo: notação assintótica
+
+A complexidade mede **tempo** (número de operações) e **espaço** (memória) em função do tamanho $n$ da entrada.
+
+| Ordem | Exemplo | Crescimento |
+|:-----:|---------|-------------|
+| $O(1)$ | acesso a um elemento do vetor | constante |
+| $O(\log n)$ | busca binária | muito lento |
+| $O(n)$ | busca sequencial | linear |
+| $O(n^2)$ | ordenação pelo método da bolha | quadrático |
+| $O(2^n)$, $O(n!)$ | testar todas as combinações | **intratável** |
+
+. . .
+
+Para $n = 50$: $n^2 = 2500$, mas $2^n \approx 10^{15}$.
+
+## E quando o problema é difícil?
+
+- **Simplificar** o problema: menos restrições, parte dos dados.
+- Aceitar uma solução **boa, mas não ótima**: algoritmos aproximativos.
+- Usar **heurísticas** e técnicas probabilísticas: algoritmos genéticos, colônia de formigas, *simulated annealing*, busca tabu.
+
+. . .
+
+::: {.callout-note}
+## A dificuldade também é útil
+A **criptografia** (RSA, curvas elípticas) depende de problemas difíceis: multiplicar dois primos grandes é rápido; **fatorar** o produto é inviável.
+:::
+
+# Teoria da computabilidade {background-color="#2b2d31"}
+
+## Hilbert e o problema da decisão
+
+:::: {.columns}
+::: {.column width="30%"}
+![](imagens-aulas/hilbert.jpg){height="380px"}
+:::
+::: {.column width="70%"}
+- **Programa de Hilbert**: formalizar a matemática num sistema **consistente**, **completo** e **decidível**.
+- **1900**: os **23 problemas** de Hilbert, em Paris.
+- Anos 1920: o ***Entscheidungsproblem*** (Hilbert e Ackermann).
+
+
+> Existe um procedimento geral que decida automaticamente se qualquer afirmação matemática é demonstrável?
+
+Para responder, era preciso definir **o que é um algoritmo**.
+:::
+::::
+
+## Turing, 1936
+
+:::: {.columns}
+::: {.column width="25%"}
+![](imagens-aulas/turing.jpg){height="320px"}
+:::
+::: {.column width="75%"}
+- A **máquina de Turing**: fita infinita, cabeçote de leitura e escrita, número finito de regras.
+- **Tese de Church-Turing**: todo algoritmo pode ser executado por uma máquina de Turing.
+
+
+- O **problema da parada** não tem solução algorítmica: não há programa que decida se **qualquer** programa termina.
+- Logo, o *Entscheidungsproblem* tem **resposta negativa**.
+
+::: {.nota}
+Nasce a teoria da computabilidade: problemas **computáveis** e **não computáveis** (Aula 7).
+:::
+:::
+::::
+
+## Computabilidade × complexidade
+
+| | Computabilidade | Complexidade |
+|---|---|---|
+| **Pergunta** | Existe um algoritmo? | A que custo? |
+| **Resultado** | computável ou não | classes de problemas |
+| **Exemplo** | problema da parada | horário de aulas |
+
+. . .
+
+Para o compilador: a computabilidade diz **o que ele pode verificar**; a complexidade, **quanto custa** cada análise.
+
+# Teoria dos autômatos {background-color="#2b2d31"}
+
+## Autômatos: máquinas abstratas
+
+Um **autômato** lê uma sequência de símbolos, muda de **estado** segundo regras fixas e **aceita** ou **rejeita** a entrada.
+
+. . .
+
+- **Autômato finito**: só o estado atual como memória.
+  - busca de padrões, validação de entradas, protocolos, circuitos
+  - **análise léxica** dos compiladores
+- **Autômato com pilha**: estados + uma **pilha**.
+  - estruturas aninhadas: parênteses, blocos, expressões
+  - **análise sintática** dos compiladores
+- **Máquina de Turing**: fita ilimitada; o modelo mais geral.
+
+## A hierarquia dos modelos
+
+| Modelo | Memória | Linguagens | No compilador |
+|--------|---------|-----------|---------------|
+| Autômato finito | estado atual | **regulares** | análise léxica |
+| Autômato com pilha | pilha | **livres de contexto** | análise sintática |
+| Máquina de Turing | fita ilimitada | **Turing-reconhecíveis** | modelo geral |
+
+. . .
+
+Mais memória → mais poder computacional. É a **hierarquia de Chomsky**, que guia o percurso do curso.
+
+# Compiladores {background-color="#2b2d31"}
+
+## Linguagens de programação e tradutores
+
+- Primeiro, **código de máquina** e **linguagens de montagem** (*assembly*): presas ao processador.
+- Anos 1950: **FORTRAN**, depois **ALGOL 60**: linguagens de **alto nível**.
+
+. . .
+
+Um **tradutor** recebe um **programa-fonte** e produz um **programa-alvo** equivalente.
+
+![](images/compiler-process.png){width="55%" fig-align="center"}
+
+## Compilação e interpretação
+
+- **Compilador**: traduz o programa **antes** da execução (*tradução offline*).
+
+$$
+\text{Fonte} \xrightarrow{\text{compilação}} \text{Alvo} \xrightarrow{\text{execução}} \text{Resultado}
+$$
+
+- **Interpretador**: analisa e executa ao mesmo tempo (*tradução online*).
+
+$$
+\text{Fonte} \xrightarrow{\text{interpretação}} \text{Execução}
+$$
+
+. . .
+
+Na prática, as estratégias se combinam: **máquinas virtuais**, *bytecode* e compiladores ***Just-In-Time*** (JIT).
+
+## Três aspectos de uma linguagem
+
+- **Sintático**: a **forma**. A sequência de símbolos é uma construção válida?
+- **Semântico**: o **significado**. Variável declarada? Tipos compatíveis?
+- **Pragmático**: a **integração** com a máquina: memória, instruções, sistema operacional.
+
+. . .
+
+No livro, o pragmático é simplificado de propósito:
+
+- a linguagem **Simples** é o programa-fonte;
+- a **Máquina Virtual Simples (MVS)** é a máquina-alvo.
+
+## As fases da compilação
+
+:::: {.columns}
+::: {.column width="55%"}
+![](images/fases.png){width="100%"}
+:::
+::: {.column width="45%"}
+**Análise** (reconhece e verifica):
+
+1. léxica
+2. sintática
+3. semântica
+
+**Síntese** (produz o alvo):
+
+4. código intermediário
+5. otimização
+6. geração de código
+:::
+::::
+
+::: {.nota}
+Tabela de símbolos e tratamento de erros atendem a **todas** as fases.
+:::
+
+## Análise léxica
+
+O *scanner* agrupa caracteres em **lexemas** e produz **tokens**; descarta espaços e comentários.
+
+:::: {.columns}
+::: {.column width="40%"}
+```pascal
+program exemplo;
+var A, B: byte;
+begin
+    A := B + 0.5;
+end.
+```
+:::
+::: {.column width="60%"}
+| Lexema | Token | Descrição |
+|:------:|-------|-----------|
+| `program` | T_PROGRAM | palavra reservada |
+| `exemplo` | T_IDENTIF | identificador |
+| `;` | T_PTOVIRG | ponto e vírgula |
+| `:=` | T_ATRIB | atribuição |
+| `0.5` | T_NUMERO | número |
+:::
+::::
+
+. . .
+
+**Lexema** é o texto concreto (`A`, `B`); **token** é a categoria (T_IDENTIF).
+
+## Tabela de símbolos
+
+Guarda as entidades com nome: variáveis, constantes, tipos, procedimentos, parâmetros.
+
+:::: {.columns}
+::: {.column width="40%"}
+| Nome | Tipo | Endereço |
+|:----:|:----:|---------:|
+| `A` | `byte` | 0 |
+| `B` | `byte` | 1 |
+:::
+::: {.column width="60%"}
+- **inserção** ao encontrar uma declaração;
+- **consulta** a cada uso do identificador;
+- muitas vezes uma **tabela *hash***;
+- deve respeitar as regras de **escopo**.
+:::
+::::
+
+## Análise sintática
+
+O *parser* verifica se a sequência de tokens segue a **gramática** e revela sua estrutura em uma **árvore sintática**.
+
+:::: {.columns}
+::: {.column width="30%"}
+![](images/program.png){width="100%"}
+:::
+::: {.column width="70%"}
+![](images/syntaxtree.png){height="380px"}
+:::
+::::
+
+::: {.nota}
+A **árvore sintática abstrata** (AST) descarta os detalhes que as fases seguintes não usam.
+:::
+
+## Análise semântica
+
+`A := B + C;` pode estar bem formada e, ainda assim, **sem sentido**.
+
+1. **Compatibilidade de tipos** em operações e atribuições
+2. **Declaração** antes do uso
+3. **Escopo** e visibilidade
+4. **Uso coerente** com a declaração (vetor não é registro)
+5. **Referências** a entidades acessíveis
+
+. . .
+
+Léxico **identifica** os nomes, sintático **estrutura**, semântico **verifica o uso**: todos pela tabela de símbolos.
+
+## Tratamento de erros
+
+| Fase | Exemplo de erro |
+|------|-----------------|
+| léxica | caractere `@`, fora do alfabeto |
+| sintática | `a <- + 3`: falta um operando |
+| semântica | variável não declarada; tipos incompatíveis |
+
+. . .
+
+- **Parar** no primeiro erro: simples.
+- **Recuperar-se** e continuar: mais mensagens em uma compilação.
+  - **modo de pânico**: descarta tokens até um *token* de sincronização (`;`, palavra reservada).
+
+## Código intermediário e otimização
+
+:::: {.columns}
+::: {.column width="50%"}
+**Quádruplas** para `A := (B + C) * (D + E)`:
+
+| Op | Arg 1 | Arg 2 | Res |
+|:--:|:-----:|:-----:|:---:|
+| `+` | `B` | `C` | `T1` |
+| `+` | `D` | `E` | `T2` |
+| `*` | `T1` | `T2` | `A` |
+:::
+::: {.column width="50%"}
+**Subexpressões comuns**:
+
+```pascal
+C := (A + B) * (A + B);
+```
+vira
+```text
+T1 := A + B
+C  := T1 * T1
+```
+:::
+::::
+
+. . .
+
+Outras: eliminar **saltos desnecessários**, mover **código invariante** para fora do laço, otimizações **dependentes da máquina**.
+
+## Geração de código
+
+- **Seleção de instruções** da máquina-alvo
+- Uso dos **registradores** e cálculo de **endereços**
+- Saída: código-objeto, código de máquina ou *bytecode*
+
+. . .
+
+A separação **análise / síntese** permite mudar a máquina-alvo sem refazer a análise.
+
+No livro: Simples → **MVS** e, como extensão, Simples → **MIPS** (Aula 11).
+
+## Ferramentas: Flex e Bison
+
+| Ferramenta | Gera | Especificação | Teoria |
+|-----------|------|---------------|--------|
+| **Flex** | analisador léxico | expressões regulares | autômatos finitos |
+| **Bison** | analisador sintático | gramática + ações | autômatos com pilha |
+
+. . .
+
+O Flex fornece os tokens ao Bison, que coordena as **ações semânticas**: é a **tradução dirigida por sintaxe**, usada no compilador do livro.
+
+## O percurso do curso
+
+| Aula | Teoria | Compilador |
+|:----:|--------|-----------|
+| 3–4 | linguagens regulares, autômatos finitos | análise léxica (Flex) |
+| 5–6 | linguagens livres de contexto, autômatos com pilha | análise sintática (Bison) |
+| 7–8 | máquina de Turing, decidibilidade | máquina virtual MVS |
+| 9–10 | tradução dirigida por sintaxe | semântica, geração de código, subprogramas |
+| 11 | | projetos de extensão |
+
+## Para refletir
+
+1. Qual a diferença entre as perguntas da **computabilidade** e da **complexidade**?
+2. Um algoritmo $O(2^n)$ resolve $n = 30$ em 1 s. Quanto leva para $n = 40$?
+3. Por que a análise léxica cabe em um **autômato finito** e a sintática exige **pilha**?
+4. Diferencie **compilador** e **interpretador**. Como Java combina os dois?
+5. Em que fase cada erro é detectado: caractere `@`; `a <- + 3`; variável não declarada?
+6. Que formalismo fundamenta o **Flex**? E o **Bison**?
+
+::: {.nota}
+Exercícios completos no fim dos capítulos [1](https://luizedsilva.github.io/livro-tlc/chapters/1-introducao.html#exercícios) e [2](https://luizedsilva.github.io/livro-tlc/chapters/2-compilador.html#exercícios).
+:::

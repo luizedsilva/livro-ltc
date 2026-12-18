@@ -1,0 +1,614 @@
+---
+title: "Linguagens livres de contexto"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 5"
+---
+
+## Objetivos da aula
+
+- Definir **gramáticas livres de contexto**, **derivações** e **árvores de derivação**
+- Projetar GLCs e reconhecer gramáticas **ambíguas**
+- Converter uma gramática para a **forma normal de Chomsky** e aplicar o algoritmo **CYK**
+- Definir o **autômato com pilha** e sua **equivalência** com as GLCs
+- Provar que uma linguagem **não é livre de contexto** com o **lema do bombeamento**
+
+::: {.nota}
+Material completo: [Capítulo 5 do livro](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html)
+:::
+
+## Além das linguagens regulares
+
+$$
+L = \{0^n1^n \mid n \geq 0\}
+$$
+
+- O número de `0` deve ser **igual** ao de `1`, nessa ordem.
+- Um **autômato finito** não guarda uma contagem arbitrária: não reconhece $L$.
+
+. . .
+
+| Formalismo | Papel |
+|------------|-------|
+| **Gramática livre de contexto** (GLC) | **gera** as cadeias |
+| **Autômato com pilha** (AP) | **reconhece** as cadeias |
+
+As GLCs descrevem a **sintaxe** das linguagens de programação: são a base dos **analisadores sintáticos**.
+
+# Gramáticas livres de contexto {background-color="#2b2d31"}
+
+## Produções e derivações
+
+:::: {.columns}
+::: {.column width="35%"}
+$$
+\begin{aligned}
+A &\rightarrow aAc\\
+A &\rightarrow B\\
+B &\rightarrow b
+\end{aligned}
+$$
+:::
+::: {.column width="65%"}
+- $A$ e $B$ são **variáveis**; $a$, $b$, $c$ são **terminais**.
+- $A$ é a **variável inicial**.
+- $A \rightarrow aAc$ põe um `a` à esquerda e um `c` à direita.
+:::
+::::
+
+. . .
+
+Uma **derivação** é a sequência de substituições que gera a cadeia:
+
+$$
+A \Rightarrow aAc \Rightarrow aaAcc \Rightarrow aaaAccc \Rightarrow aaaBccc \Rightarrow aaabccc
+$$
+
+$\Rightarrow$ é um passo de derivação; $\Rightarrow^*$, zero ou mais passos.
+
+## Árvore de derivação
+
+:::: {.columns}
+::: {.column width="35%"}
+![](images/arvore_derivacao.png){height="400px"}
+:::
+::: {.column width="65%"}
+- A **raiz** é a variável inicial.
+- Os **filhos** de um nó são os símbolos do lado direito da produção usada.
+- As **folhas**, lidas da esquerda para a direita, formam a cadeia gerada.
+
+::: {.nota}
+A árvore mostra a **estrutura hierárquica** da sentença: é a base das etapas seguintes do compilador.
+:::
+:::
+::::
+
+## Definição formal
+
+::: {.definicao}
+**Definição.** Uma **gramática livre de contexto** é uma 4-upla $G=(V,\Sigma,R,S)$, em que:
+
+- $V$ é um conjunto finito de **variáveis**;
+- $\Sigma$ é um conjunto finito de **terminais**, disjunto de $V$;
+- $R$ é um conjunto de **produções** $X \rightarrow w$, com $X \in V$ e $w \in (V\cup\Sigma)^*$;
+- $S \in V$ é a variável **inicial**.
+:::
+
+. . .
+
+- **Livre de contexto**: o lado esquerdo tem **uma única variável**, substituída sem olhar o que está ao redor.
+- A **linguagem gerada** por $G$:
+
+$$
+L(G)=\{w\in\Sigma^* \mid S\overset{*}{\Rightarrow}w\}
+$$
+
+## GLCs e linguagens de programação
+
+$$
+G=(\{C,E,I,O\},\{a,b,+,*,(,),:=,;\},R,C)
+$$
+
+:::: {.columns}
+::: {.column width="45%"}
+$$
+\begin{aligned}
+C &\rightarrow I:=E \mid C;C\\
+E &\rightarrow I \mid EOE \mid (E)\\
+O &\rightarrow + \mid *\\
+I &\rightarrow a \mid b
+\end{aligned}
+$$
+:::
+::: {.column width="55%"}
+- $C$: comandos; $E$: expressões; $O$: operadores; $I$: identificadores.
+- $E\rightarrow EOE$ combina duas expressões por um operador.
+- $E\rightarrow(E)$ delimita uma expressão por parênteses.
+:::
+::::
+
+. . .
+
+A **recursão** descreve estruturas **aninhadas**: expressões, condicionais, chamadas de funções, blocos.
+
+## Outro exemplo: estruturas aninhadas
+
+$$
+G_3=(\{S\},\{a,b\},R,S) \qquad S \rightarrow aSb \mid SS \mid \varepsilon
+$$
+
+- Gera, por exemplo, $abab$, $aaabbb$, $aababb$.
+- $S\rightarrow aSb$: envolve uma estrutura com `a` e `b`.
+- $S\rightarrow SS$: **concatena** duas estruturas.
+- $S\rightarrow\varepsilon$: caso básico.
+
+. . .
+
+Lendo `a` como "(" e `b` como ")": a linguagem dos **parênteses corretamente aninhados**.
+
+# Projeto de gramáticas {background-color="#2b2d31"}
+
+## Dividir para conquistar
+
+Não há receita única. Uma estratégia: **decompor** a linguagem em partes mais simples.
+
+$$
+L=\{0^n1^n\mid n\geq0\} \cup \{1^n0^n\mid n\geq0\}
+$$
+
+. . .
+
+:::: {.columns}
+::: {.column width="50%"}
+Uma gramática para cada parte:
+
+$$
+\begin{aligned}
+S_1 &\rightarrow 0S_11\mid\varepsilon\\
+S_2 &\rightarrow 1S_20\mid\varepsilon
+\end{aligned}
+$$
+:::
+::: {.column width="50%"}
+E a variável inicial escolhe uma delas:
+
+$$
+S\rightarrow S_1\mid S_2
+$$
+:::
+::::
+
+## Outras estratégias
+
+**Linguagem regular**: parta do AFD.
+
+- Uma variável $R_i$ para cada estado $q_i$.
+- Para $\delta(q_i,a)=q_j$, a produção $R_i\rightarrow aR_j$.
+- Para cada estado final $q_i$, a produção $R_i\rightarrow\varepsilon$.
+- A variável do estado inicial é a variável inicial.
+
+. . .
+
+**Símbolos dependentes**: produções da forma
+
+$$
+R\rightarrow uRv
+$$
+
+acrescentam símbolos **relacionados** à esquerda e à direita, como em $0^n1^n$.
+
+# Ambiguidade {background-color="#2b2d31"}
+
+## Gramáticas ambíguas
+
+::: {.definicao}
+**Definição.** Uma GLC é **ambígua** quando alguma sentença tem **mais de uma árvore de derivação**.
+:::
+
+$E\rightarrow E+E\mid E*E\mid(E)\mid t$ e a cadeia $t+t+t$:
+
+![](images/ambiguidade.png){width="60%" fig-align="center"}
+
+## Por que a ambiguidade importa
+
+As duas árvores de $t+t+t$ correspondem a agrupamentos diferentes:
+
+$$
+(t+t)+t \qquad\qquad t+(t+t)
+$$
+
+. . .
+
+- Em uma linguagem de programação, a sentença teria **duas interpretações**.
+- É preciso fixar uma estrutura **única**:
+  - **precedência** dos operadores ($*$ antes de $+$);
+  - **associatividade** (agrupar à esquerda ou à direita).
+
+::: {.nota}
+Na Aula 6, o Bison resolve a ambiguidade com declarações de precedência e associatividade.
+:::
+
+# Forma normal de Chomsky {background-color="#2b2d31"}
+
+## A forma normal de Chomsky (FNC)
+
+::: {.definicao}
+**Definição.** Uma GLC está na **forma normal de Chomsky** quando todas as suas produções têm a forma
+
+$$
+A\rightarrow BC \qquad\text{ou}\qquad A\rightarrow a,
+$$
+
+em que $A$, $B$, $C$ são variáveis e $a$ é terminal. Permite-se ainda $S\rightarrow\varepsilon$, se $S$ é a variável inicial.
+:::
+
+. . .
+
+::: {.teorema}
+**Teorema.** Toda gramática livre de contexto pode ser transformada em uma gramática equivalente na forma normal de Chomsky.
+:::
+
+A estrutura restrita (duas variáveis ou um terminal) é a que o algoritmo **CYK** exige.
+
+## Transformação para a FNC (1)
+
+1. **Nova variável inicial**: $S_0\rightarrow S$. Assim, $S_0$ não aparece no lado direito.
+
+. . .
+
+2. **Remover as produções $\varepsilon$**: se $A$ é anulável, acrescente as versões sem $A$.
+
+$$
+R\rightarrow uAv \quad\Longrightarrow\quad R\rightarrow uAv \mid uv
+$$
+
+Com várias ocorrências de variáveis anuláveis, consideram-se **todas as combinações** de remoção.
+
+. . .
+
+3. **Remover as produções unitárias** $A\rightarrow B$: se $B\rightarrow u$, a produção passa para $A$, isto é, $A\rightarrow u$.
+
+## Transformação para a FNC (2)
+
+4. **Quebrar lados direitos longos** com novas variáveis:
+
+:::: {.columns}
+::: {.column width="45%"}
+$$
+A\rightarrow u_1u_2u_3\ldots u_k
+$$
+:::
+::: {.column width="55%"}
+$$
+\begin{aligned}
+A&\rightarrow u_1A_1\\
+A_1&\rightarrow u_2A_2\\
+&\ \vdots\\
+A_{k-2}&\rightarrow u_{k-1}u_k
+\end{aligned}
+$$
+:::
+::::
+
+. . .
+
+5. **Substituir terminais** nas produções de tamanho dois: para o terminal $a$, crie $U\rightarrow a$ e use $U$ no lugar de $a$.
+
+Ao final, todas as produções obedecem às restrições da FNC.
+
+# Algoritmo CYK {background-color="#2b2d31"}
+
+## Cocke-Younger-Kasami
+
+- Decide se uma cadeia $I=a_1a_2\ldots a_n$ pertence à linguagem de uma gramática **em FNC**.
+- Análise **de baixo para cima** com **programação dinâmica**.
+
+. . .
+
+Tabela booleana $P[n,n,r]$, para $r$ variáveis:
+
+$$
+P[l,s,A] = \text{verdadeiro} \iff A \text{ gera a subcadeia de comprimento } l \text{ iniciada em } s
+$$
+
+Uma tabela `back` (*backpointers*) guarda as divisões usadas e permite **reconstruir as árvores**.
+
+## Preenchimento da tabela
+
+- **Comprimento 1**: para cada produção $R_v\rightarrow a_s$, faça $P[1,s,v]=\text{verdadeiro}$.
+- **Comprimento $l$**: para cada início $s$, cada divisão $p$ e cada produção $R_a\rightarrow R_bR_c$:
+
+$$
+P[p,s,b]\land P[l-p,s+p,c] \;\Longrightarrow\; P[l,s,a]=\text{verdadeiro}
+$$
+
+. . .
+
+- A cadeia **pertence** à linguagem se $P[n,1,1]$ é verdadeiro (variável inicial gera a cadeia toda).
+- Complexidade: $O(n^3|G|)$.
+
+::: {.nota}
+Cada subcadeia é analisada **uma única vez**: é a programação dinâmica que evita recálculos.
+:::
+
+## Simulador do algoritmo CYK
+
+::: {#sim-cyk .simulacao sim="cyk" cadeia="baaba" titulo="Algoritmo de Cocke-Younger-Kasami (CYK)" url="https://luizedsilva.github.io/simtlc/cyk/" height="600"}
+```
+S -> AB | BC
+A -> BA | a
+B -> CC | b
+C -> AB | a
+```
+:::
+
+# Autômato com pilha {background-color="#2b2d31"}
+
+## Autômato finito + pilha
+
+:::: {.columns}
+::: {.column width="40%"}
+![](imagens-aulas/aula05-ap.png){width="100%"}
+:::
+::: {.column width="60%"}
+- Um **AFN** com uma memória extra: a **pilha** (*LIFO*).
+- Numa transição: lê a entrada, consulta o **topo** e **empilha** ou **desempilha**.
+- A pilha cresce sem limite: memória **potencialmente ilimitada**.
+- Reconhece exatamente as **linguagens livres de contexto**.
+:::
+::::
+
+. . .
+
+::: {.callout-important}
+## Diferente dos autômatos finitos
+O AP **determinístico** **não** tem o mesmo poder do AP **não determinístico**.
+:::
+
+## Definição formal
+
+::: {.definicao}
+**Definição.** Um **autômato com pilha** é uma 6-upla $M=(Q,\Sigma,\Gamma,\delta,q_0,F)$, em que $Q$ é o conjunto finito de **estados**, $\Sigma$ o **alfabeto de entrada**, $\Gamma$ o **alfabeto da pilha**, $\delta$ a **função de transição**, $q_0\in Q$ o **estado inicial** e $F\subseteq Q$ o conjunto de **estados finais**.
+:::
+
+$$
+\delta: Q\times\Sigma_\varepsilon\times\Gamma_\varepsilon \rightarrow \mathcal{P}(Q\times\Gamma_\varepsilon)
+$$
+
+- $\Sigma_\varepsilon=\Sigma\cup\{\varepsilon\}$: a transição pode **não consumir** a entrada.
+- $\Gamma_\varepsilon=\Gamma\cup\{\varepsilon\}$: pode **não consultar** ou **não empilhar**.
+
+## Notação das transições
+
+$$
+a,b\rightarrow c
+$$
+
+Lê $a$ da entrada, verifica $b$ no **topo** da pilha e **substitui** $b$ por $c$.
+
+. . .
+
+| Caso | Significado |
+|:----:|-------------|
+| $a=\varepsilon$ | não consome símbolo da entrada |
+| $b=\varepsilon$ | não desempilha nada |
+| $c=\varepsilon$ | não empilha nada |
+
+::: {.nota}
+Também se escreve $a,b;c$. O diagrama mostra, de uma vez, a leitura da entrada e as operações sobre a pilha.
+:::
+
+## Exemplo: $0^n1^n$
+
+![](images/0n1n.png){width="80%" fig-align="center"}
+
+1. Empilha o marcador de fundo `$`.
+2. Para cada `0` lido, empilha um `0`.
+3. Para cada `1` lido, desempilha um `0`.
+4. Encontrando `$` no topo, aceita: as quantidades eram iguais.
+
+## A função de transição de $M_1$
+
+$Q = \{q_1, q_2, q_3, q_4\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, \$\}$, $F = \{q_1, q_4\}$:
+
+| Entrada |  | **0** |  |  | **1** |  |  | $\varepsilon$ |  |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| Pilha | $0$ | $\$$ | $\varepsilon$ | $0$ | $\$$ | $\varepsilon$ | $0$ | $\$$ | $\varepsilon$ |
+| $q_1$ |  |  |  |  |  |  |  |  | $\{(q_2,\$)\}$ |
+| $q_2$ |  |  | $\{(q_2,0)\}$ | $\{(q_3,\varepsilon)\}$ |  |  |  |  |  |
+| $q_3$ |  |  |  | $\{(q_3,\varepsilon)\}$ |  |  |  | $\{(q_4,\varepsilon)\}$ |  |
+| $q_4$ |  |  |  |  |  |  |  |  |  |
+
+. . .
+
+A pilha faz o papel da **contagem**: o autômato compara duas quantidades arbitrárias sem guardar $n$.
+
+## Outros autômatos com pilha
+
+:::: {.columns}
+::: {.column width="50%"}
+$\{a^ib^jc^k\mid i=j \text{ ou } i=k\}$
+
+![](images/aibjck.png){width="100%"}
+
+O **não determinismo** escolhe qual igualdade verificar.
+:::
+::: {.column width="50%"}
+$\{ww^R\mid w\in\{0,1\}^*\}$
+
+![](images/wwr.png){width="100%"}
+
+Empilha $w$ e compara com $w^R$; **adivinha** onde está o meio.
+:::
+::::
+
+# Equivalência entre GLC e AP {background-color="#2b2d31"}
+
+## Gerar e reconhecer
+
+::: {.teorema}
+**Teorema.** Uma linguagem é livre de contexto se, e somente se, algum autômato com pilha a reconhece.
+:::
+
+. . .
+
+- A **gramática** descreve como as cadeias são **geradas**: produções e derivações.
+- O **autômato** descreve como são **reconhecidas**: estados, transições e pilha.
+- A prova tem duas direções:
+
+$$
+\text{GLC}\longrightarrow\text{AP} \qquad\qquad \text{AP}\longrightarrow\text{GLC}
+$$
+
+## De GLC para AP: a ideia
+
+![](images/modelo-glc-ap.png){height="300px" fig-align="center"}
+
+- Empilha a variável inicial; a pilha guarda a **parte da derivação** ainda por reconhecer.
+- **Variável no topo**: troca-a pelo lado direito de uma produção, sem consumir entrada.
+- **Terminal no topo**: compara com a entrada; se iguais, consome e desempilha.
+
+## De GLC para AP: exemplo
+
+:::: {.columns}
+::: {.column width="40%"}
+$$
+\begin{aligned}
+S &\rightarrow aXb\mid c\\
+X &\rightarrow aX\mid\varepsilon
+\end{aligned}
+$$
+
+- **Laço** em $q_{\text{laço}}$: terminais ($a,a\rightarrow\varepsilon$) e produções de um símbolo ($\varepsilon,S\rightarrow c$).
+- $q_{\text{laço}} \rightarrow q_4 \rightarrow q_{\text{laço}}$: $X\rightarrow aX$.
+- $q_{\text{laço}} \rightarrow q_2 \rightarrow q_3 \rightarrow q_{\text{laço}}$: $S\rightarrow aXb$.
+:::
+::: {.column width="60%"}
+![](images/glc-ap.png){height="420px"}
+:::
+::::
+
+## De AP para GLC
+
+Dado $M=(Q,\Sigma,\Gamma,\delta,q_0,\{q_{\mathrm{aceita}}\})$, para cada par de estados $p,q$:
+
+$$
+A_{pq} \text{ gera as cadeias que levam } M \text{ de } p \text{ a } q \text{ (pilha igual no início e no fim)}
+$$
+
+. . .
+
+- Variável inicial: $A_{q_0,q_{\mathrm{aceita}}}$.
+- $A_{pq}\rightarrow aA_{rs}b$: empilha ao sair de $p$ e desempilha o mesmo símbolo ao chegar em $q$.
+- $A_{pq}\rightarrow A_{pr}A_{rq}$: a computação passa por $r$ com a pilha na mesma altura.
+- $A_{pp}\rightarrow\varepsilon$: computação vazia.
+
+::: {.nota}
+A construção é mais trabalhosa que GLC → AP, mas completa a prova da equivalência.
+:::
+
+## As duas regras, na altura da pilha
+
+:::: {.columns}
+::: {.column width="50%"}
+$A_{pq}\rightarrow aA_{rs}b$
+
+![](imagens-aulas/aula05-ap-glc-regra1.png){width="100%"}
+
+A pilha só volta à altura inicial **no fim**.
+:::
+::: {.column width="50%"}
+$A_{pq}\rightarrow A_{pr}A_{rq}$
+
+![](imagens-aulas/aula05-ap-glc-regra2.png){width="100%"}
+
+A pilha volta à altura inicial **no meio**, no estado $r$.
+:::
+::::
+
+# Linguagens não livres de contexto {background-color="#2b2d31"}
+
+## O limite de uma pilha
+
+$$
+L=\{a^ib^ic^i\mid i>0\}
+$$
+
+Mesma quantidade de `a`, `b` e `c`: **três** contagens, e uma única pilha não as compara.
+
+. . .
+
+::: {.teorema}
+**Lema do bombeamento para LLC.** Se $A$ é livre de contexto, existe $p\geq1$ tal que toda $s\in A$ com $|s|\geq p$ pode ser dividida em $s=uvxyz$ com:
+
+1. $|vy|>0$;
+2. $|vxy|\leq p$;
+3. $uv^ixy^iz\in A$, para todo $i\geq0$.
+:::
+
+## Como usar o lema
+
+- $v$ e $y$ são **bombeados juntos**, numa janela $vxy$ de tamanho no máximo $p$.
+- Serve para provar que uma linguagem **não** é livre de contexto:
+
+. . .
+
+1. Suponha, por contradição, que $L$ é livre de contexto.
+2. Tome o comprimento de bombeamento $p$.
+3. Escolha uma cadeia $s\in L$ com $|s|\geq p$.
+4. Mostre que **toda** divisão $s=uvxyz$ viola alguma condição.
+
+. . .
+
+::: {.callout-warning}
+## Condição necessária, não suficiente
+Satisfazer o lema **não prova** que a linguagem é livre de contexto.
+:::
+
+## Prova: $\{a^ib^ic^i\}$ não é livre de contexto
+
+Suponha que seja e tome $s=a^pb^pc^p \in L$:
+
+$$
+\underbrace{aa\cdots a}_{p}\;
+\underbrace{bb\cdots b}_{p}\;
+\underbrace{cc\cdots c}_{p}
+$$
+
+. . .
+
+Como $|vxy|\leq p$, a janela $vxy$ **não alcança os três blocos**:
+
+$$
+vxy=a^j, \quad a^jb^k, \quad b^j, \quad b^jc^k \quad\text{ou}\quad c^j
+$$
+
+## Prova: conclusão
+
+Bombeando com $i=2$, obtemos $uv^2xy^2z$:
+
+- cresce a quantidade de símbolos de **um ou dois** blocos;
+- o bloco que $vxy$ não toca **não muda**.
+
+. . .
+
+A cadeia deixa de ter a forma $a^ib^ic^i$: contradiz a condição 3.
+
+$$
+\boxed{\{a^ib^ic^i\mid i>0\}\text{ não é livre de contexto}}
+$$
+
+. . .
+
+Uma pilha basta para **duas** quantidades relacionadas; **três** já não cabem.
+
+## Para refletir
+
+1. Para $S\rightarrow aSb\mid\varepsilon$, descreva $L(G)$ e dê a derivação mais à esquerda e a árvore de $aaabbb$.
+2. Construa GLCs para os palíndromos sobre $\{a,b\}$ e para $\{a^ib^j\mid 0\leq i\leq j\}$.
+3. Mostre que $E\rightarrow E+E\mid E*E\mid(E)\mid\mathtt{id}$ é ambígua com $\mathtt{id}+\mathtt{id}*\mathtt{id}$.
+4. Converta para a FNC: $S\rightarrow ASA\mid aB$, $A\rightarrow B\mid S$, $B\rightarrow b\mid\varepsilon$.
+5. Construa um AP para $\{wcw^R\mid w\in\{a,b\}^*\}$. Por que os palíndromos exigem não determinismo?
+6. Prove que $\{a^ib^jc^k\mid 0\leq i\leq j\leq k\}$ não é livre de contexto.
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 5](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html#exercícios).
+:::

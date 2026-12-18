@@ -1,0 +1,684 @@
+---
+title: "Fundamentos matemáticos"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 2"
+---
+
+## Objetivos da aula
+
+- Revisar **conjuntos**, suas operações e o **conjunto das partes**
+- Distinguir conjuntos de **sequências** e construir **produtos cartesianos**
+- Definir **funções**, **predicados** e **relações de equivalência**
+- Conhecer o vocabulário dos **grafos**, direcionados ou não
+- Manipular expressões da **lógica booleana**
+- Reconhecer os principais **tipos de prova**: direta, construção, contradição e indução
+
+::: {.nota}
+Material completo: [Capítulo 3 do livro](https://luizedsilva.github.io/livro-tlc/chapters/3-fundamentos.html)
+:::
+
+## Por que revisar matemática?
+
+:::: {.columns}
+::: {.column width="55%"}
+A teoria descreve seus objetos com **precisão matemática**:
+
+- um **alfabeto** é um conjunto finito de símbolos;
+- uma **cadeia** é uma sequência de símbolos;
+- uma **linguagem** é um conjunto de cadeias;
+- um **autômato** é uma upla de conjuntos e funções.
+
+Além de definir, vamos **demonstrar** propriedades desses modelos.
+:::
+::: {.column width="45%"}
+![](images/fundamentos.png){width="100%"}
+:::
+::::
+
+# Conjuntos {background-color="#2b2d31"}
+
+## Conjuntos e elementos
+
+::: {.definicao}
+**Definição.** Um **conjunto** é uma coleção de objetos tratados como uma única entidade. Os objetos são os **elementos** do conjunto.
+:::
+
+- Por **enumeração**: $A = \{2, 4, 12\}$
+- Por uma **propriedade**: $\text{pares} = \{n \mid n = 2m,\; m \in \mathbb{N}\}$
+- **Pertinência**: $7 \in \{1, 7, 34\}$ e $5 \notin \{1, 7, 34\}$
+
+. . .
+
+Na teoria: $a \in \Sigma$ diz que o símbolo $a$ pertence ao alfabeto $\Sigma$.
+
+## Subconjuntos e cardinalidade
+
+- $A \subseteq B$: todo elemento de $A$ está em $B$ (**subconjunto**).
+- $A \subsetneq B$: além disso, algum elemento de $B$ não está em $A$ (**subconjunto próprio**).
+- **Cardinalidade** $|A|$: número de elementos. $|\{1,2,3\}| = 3$, $|\emptyset| = 0$.
+
+. . .
+
+- **Ordem** e **repetição** não importam: $\{1,2,3\} = \{3,2,1\}$ e $\{1\} = \{1,1\}$.
+  - Se a repetição importa: **multiconjunto**.
+- Conjuntos **finitos** e **infinitos**: $\mathbb{N} = \{0,1,2,\ldots\}$, $\mathbb{Z} = \{\ldots,-1,0,1,\ldots\}$.
+
+## União e interseção
+
+Com $A = \{1,2,3\}$ e $B = \{3,4,5\}$:
+
+:::: {.columns}
+::: {.column width="50%"}
+![](images/uniao.png){height="220px" fig-align="center"}
+
+$$A \cup B = \{x \mid x \in A \textrm{ ou } x \in B\}$$
+
+$A \cup B = \{1,2,3,4,5\}$
+:::
+::: {.column width="50%"}
+![](images/intersecao.png){height="220px" fig-align="center"}
+
+$$A \cap B = \{x \mid x \in A \textrm{ e } x \in B\}$$
+
+$A \cap B = \{3\}$
+:::
+::::
+
+## Diferença e complemento
+
+:::: {.columns}
+::: {.column width="50%"}
+![](images/diferenca.png){height="220px" fig-align="center"}
+
+$$A - B = \{x \mid x \in A \textrm{ e } x \notin B\}$$
+
+$\{1,2,3,4\} - \{3,4,5\} = \{1,2\}$. Também se escreve $A \setminus B$.
+:::
+::: {.column width="50%"}
+![](images/complemento.png){height="220px" fig-align="center"}
+
+$$\overline{A} = U - A = \{x \in U \mid x \notin A\}$$
+
+$U = \{1,\ldots,5\}$, $A = \{1,2,3\}$: $\overline{A} = \{4,5\}$.
+:::
+::::
+
+## Conjunto das partes
+
+Conjuntos podem ser **elementos** de outros conjuntos.
+
+::: {.definicao}
+**Definição.** O **conjunto das partes** (ou **conjunto potência**) de $A$, $\mathcal{P}(A)$, é o conjunto de todos os subconjuntos de $A$.
+:::
+
+$$
+A = \{0,1\} \quad\Rightarrow\quad \mathcal{P}(A) = \{\emptyset, \{0\}, \{1\}, \{0,1\}\}
+$$
+
+. . .
+
+::: {.nota}
+Os estados de um autômato, seus símbolos e transições são conjuntos; as operações de conjuntos reaparecem como **operações sobre linguagens**.
+:::
+
+# Sequências e uplas {background-color="#2b2d31"}
+
+## Sequências e uplas
+
+::: {.definicao}
+**Definição.** Uma **sequência** é uma lista de objetos em que a **ordem** importa. Uma sequência finita de $k$ elementos é uma **$k$-upla**.
+:::
+
+- Notação com parênteses: $(1, 4, 20)$
+- A ordem distingue: $(1,4,20) \neq (4,1,20)$
+- $(2,1,3)$ é uma 3-upla; $(1,2)$ é uma 2-upla (**par ordenado**)
+
+. . .
+
+Uma **cadeia** será uma sequência finita de símbolos de um alfabeto (Aula 3).
+
+## Produto cartesiano
+
+$A \times B$ é o conjunto dos pares ordenados $(a, b)$ com $a \in A$ e $b \in B$.
+
+$$
+A = \{1,2\},\; B = \{x,y,z\}: \quad
+A \times B = \{(1,x),(1,y),(1,z),(2,x),(2,y),(2,z)\}
+$$
+
+. . .
+
+- Para $k$ conjuntos: $A_1 \times \cdots \times A_k$ é o conjunto das $k$-uplas $(a_1,\ldots,a_k)$ com $a_i \in A_i$.
+- Abreviação: $\underbrace{A \times A \times \cdots \times A}_{k\text{ vezes}} = A^k$
+- $\mathbb{N}^2 = \mathbb{N} \times \mathbb{N} = \{(0,0),(0,1),\ldots,(1,0),(1,1),\ldots\}$
+
+# Funções e relações {background-color="#2b2d31"}
+
+## Funções
+
+::: {.definicao}
+**Definição.** Uma **função** $f: D \rightarrow C$ associa a **cada** elemento $a$ do **domínio** $D$ **exatamente um** elemento $f(a) = b$ do **contradomínio** $C$.
+:::
+
+- Também chamada de **mapeamento**.
+- $add: \mathbb{Z} \times \mathbb{Z} \rightarrow \mathbb{Z}$, $add(x,y) = x + y$: função **binária**.
+- $f: A_1 \times \cdots \times A_k \rightarrow B$ recebe uma $k$-upla de **argumentos**.
+
+. . .
+
+| Tipo | Condição |
+|------|----------|
+| **injetora** | elementos diferentes têm imagens diferentes |
+| **sobrejetora** | todo elemento de $C$ é imagem de algum elemento de $D$ |
+| **bijetora** | injetora e sobrejetora |
+
+## Funções como tabelas
+
+$f: \mathbb{Z}_5 \rightarrow \mathbb{Z}_5$, com $f(x) = (x + 1) \bmod 5$ e $\mathbb{Z}_5 = \{0,1,2,3,4\}$:
+
+|  $x$   |  0  |  1  |  2  |  3  |  4  |
+|:------:|:---:|:---:|:---:|:---:|:---:|
+| $f(x)$ |  1  |  2  |  3  |  4  |  0  |
+
+. . .
+
+- Uma função pode ser dada por **expressão**, **tabela**, **diagrama** ou **programa**.
+- A **tabela de transição** de um autômato é uma função em forma de tabela:
+
+$$
+\delta: Q \times \Sigma \rightarrow Q
+$$
+
+## Predicados
+
+Um **predicado** (ou **propriedade**) é uma função cujo contradomínio é $\{\text{verdadeiro}, \text{falso}\}$.
+
+$$
+par(x) =
+\begin{cases}
+\text{verdadeiro}, & \text{se } x \bmod 2 = 0\\
+\text{falso}, & \text{caso contrário}
+\end{cases}
+$$
+
+. . .
+
+Uma linguagem $L \subseteq \Sigma^*$ é um predicado sobre cadeias:
+
+$$
+P_L(w) = \text{verdadeiro} \iff w \in L
+$$
+
+Um **reconhecedor** (autômato) responde: **a cadeia $w$ pertence a $L$?**
+
+## Relações de equivalência
+
+Uma **relação binária** sobre $A$ é um subconjunto $R \subseteq A \times A$; $xRy$ indica $(x,y) \in R$.
+
+::: {.definicao}
+**Definição.** $R$ é uma **relação de equivalência** quando é:
+
+- **reflexiva**: $\forall x \in A,\; xRx$
+- **simétrica**: $\forall x, y \in A,\; xRy \rightarrow yRx$
+- **transitiva**: $\forall x, y, z \in A,\; (xRy \land yRz) \rightarrow xRz$
+:::
+
+. . .
+
+- Exemplos: a **igualdade**; a **congruência módulo $n$** (mesmo resto na divisão por $n$).
+- A congruência agrupa infinitos inteiros em $n$ **classes de equivalência**.
+
+# Grafos {background-color="#2b2d31"}
+
+## Grafo não direcionado
+
+:::: {.columns}
+::: {.column width="70%"}
+Um **grafo** $G = (V, E)$ tem um conjunto $V$ de **vértices** (nós) e um conjunto $E$ de **arestas**.
+
+- Aresta: par **não ordenado** $\{a,b\} = \{b,a\}$.
+
+$$V = \{a,b,c,d,e\}$$
+
+$$
+E = \{\{a,b\},\{a,e\},\{b,c\},\{b,d\},\{c,d\},\{c,e\},\{d,e\}\}
+$$
+:::
+::: {.column width="30%"}
+![](images/g1.png){height="340px"}
+:::
+::::
+
+## Grau e grafos simples
+
+:::: {.columns}
+::: {.column width="70%"}
+- **Grau** $\deg(v)$: número de arestas incidentes em $v$.
+  - $\deg(a) = 2$ e $\deg(d) = 3$
+- **Laço**: aresta de um vértice a ele mesmo, $\{a,a\}$.
+- **Grafo simples**: sem laços e sem arestas múltiplas.
+- Com arestas múltiplas: **multigrafo**.
+
+::: {.nota}
+Diagramas de autômatos podem ter laços e várias transições entre os mesmos estados: não são, em geral, grafos simples.
+:::
+:::
+::: {.column width="30%"}
+![](images/g1.png){height="300px"}
+:::
+::::
+
+## Grafos como modelos e subgrafos
+
+:::: {.columns}
+::: {.column width="60%"}
+- Vértices = **entidades**; arestas = **conexões**: cidades e estradas, páginas e *links*.
+- Arestas podem ter **rótulos** (ou pesos): as transições de um autômato são rotuladas por símbolos.
+- **Subgrafo** $G = (V_G, E_G)$ de $H = (V_H, E_H)$:
+
+$$V_G \subseteq V_H \quad\text{e}\quad E_G \subseteq E_H$$
+
+Os vértices 1, 2 e 4, com suas arestas, formam um subgrafo.
+:::
+::: {.column width="20%"}
+![](images/g2.png){height="360px"}
+:::
+::: {.column width="20%"}
+![](images/g3.png){height="360px"}
+:::
+::::
+
+## Caminhos e ciclos
+
+:::: {.columns}
+::: {.column width="40%"}
+![](images/g4.png){height="260px" fig-align="center"}
+
+**Caminho** $(c,a,d,e)$: vértices consecutivos ligados por arestas. **Comprimento** 3.
+:::
+::: {.column width="40%"}
+![](images/g5.png){height="260px" fig-align="center"}
+
+**Ciclo** $(d,e,f,d)$: caminho que começa e termina no mesmo vértice.
+:::
+::: {.column width="20%"}
+- **Caminho simples**: não repete vértices.
+- **Ciclo simples**: só o primeiro e o último se repetem.
+:::
+::::
+
+## Conectividade e árvores
+
+:::: {.columns}
+::: {.column width="60%"}
+- **Conexo**: há caminho entre quaisquer dois vértices.
+- Um grafo desconexo tem várias **componentes conexas**.
+
+::: {.definicao}
+**Definição.** Uma **árvore** é um grafo não direcionado, **conexo** e **sem ciclos**.
+:::
+
+- Entre dois vértices há **exatamente um** caminho simples.
+- Com $n$ vértices, tem $n - 1$ arestas.
+- Ex.: sistemas de arquivos, **árvores de derivação**.
+:::
+::: {.column width="40%"}
+![](images/g6.png){width="100%"}
+:::
+::::
+
+## Grafos direcionados
+
+:::: {.columns}
+::: {.column width="62%"}
+- No **grafo direcionado** (digrafo), as arestas são **arcos** com origem e destino.
+- Arco: par **ordenado** $(u,v)$; em geral $(u,v) \neq (v,u)$.
+- $G = (V, E)$ com $E \subseteq V \times V$.
+- **Grau de entrada** $\deg^-(v)$: arcos que chegam a $v$.
+- **Grau de saída** $\deg^+(v)$: arcos que partem de $v$.
+
+Num **AFD**, cada estado tem exatamente uma transição de saída **por símbolo**.
+:::
+::: {.column width="38%"}
+![](images/g7.png){height="340px"}
+:::
+::::
+
+## Caminhos direcionados e conectividade forte
+
+- **Caminho direcionado**: percorre cada arco **no sentido** da seta.
+  - Com $(a,b), (b,c), (c,d)$: $(a,b,c,d)$ é um caminho direcionado.
+  - Se o arco for $(b,a)$, não se vai de $a$ a $b$.
+
+. . .
+
+- **Fortemente conexo**: para quaisquer $u$ e $v$, há caminho de $u$ para $v$ **e** de $v$ para $u$.
+- **Componentes fortemente conexas**: conjuntos máximos de vértices mutuamente alcançáveis.
+
+. . .
+
+::: {.nota}
+Processar uma cadeia num autômato é percorrer um **caminho direcionado** no grafo de estados.
+:::
+
+## Grafos e relações
+
+Uma relação binária $R \subseteq D \times D$ é um grafo direcionado $G = (D, E)$:
+
+$$
+E = \{(x, y) \mid xRy\}
+$$
+
+- Cada elemento de $D$ é um vértice; cada par da relação, um arco.
+- Ex.: $R = \{(x,y) \in \mathbb{Z} \times \mathbb{Z} \mid x < y\}$: arco de $x$ para $y$ sempre que $x < y$.
+
+. . .
+
+Propriedades da relação (reflexividade, simetria, transitividade) podem ser lidas na **estrutura do grafo** correspondente.
+
+# Lógica booleana {background-color="#2b2d31"}
+
+## Proposições e operadores
+
+Uma **proposição** é verdadeira ou falsa, não ambas. Valores: $\mathbb{B} = \{0, 1\}$.
+
+- "$2 + 3 = 5$" é verdadeira; "$2 + 3 = 6$" é falsa; $x > 5$ não é proposição.
+
+. . .
+
+| Operador | Notação | Verdadeiro quando |
+|----------|:-------:|-------------------|
+| **negação** | $\neg P$ | $P$ é falsa |
+| **conjunção** | $P \wedge Q$ | ambas são verdadeiras |
+| **disjunção** | $P \vee Q$ | pelo menos uma é verdadeira |
+| **ou-exclusivo** | $P \oplus Q$ | exatamente uma é verdadeira |
+| **implicação** | $P \rightarrow Q$ | não ocorre $P = 1$ e $Q = 0$ |
+| **bicondicional** | $P \leftrightarrow Q$ | $P$ e $Q$ têm o mesmo valor |
+
+## Tabela-verdade dos operadores
+
+| $P$ | $Q$ | $\neg P$ | $P\wedge Q$ | $P\vee Q$ | $P\oplus Q$ | $P\rightarrow Q$ | $P\leftrightarrow Q$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | 0 | 1 | 0 | 0 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 | 1 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| 1 | 1 | 0 | 1 | 1 | 0 | 1 | 1 |
+
+. . .
+
+::: {.callout-note}
+## Atenção à implicação
+Se a hipótese $P$ é falsa, $P \rightarrow Q$ é **verdadeira**, qualquer que seja $Q$. A implicação só é violada com hipótese verdadeira e conclusão falsa.
+:::
+
+## Expressões e tabelas-verdade {.smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+Com $n$ variáveis há $2^n$ atribuições. Para $P \wedge (Q \vee R)$:
+
+| $P$ | $Q$ | $R$ | $Q\vee R$ | $P\wedge(Q\vee R)$ |
+|:---:|:---:|:---:|:---:|:---:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 |
+| 0 | 1 | 0 | 1 | 0 |
+| 0 | 1 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 1 | 1 |
+| 1 | 1 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 1 |
+:::
+::: {.column width="45%"}
+Classificação de uma expressão:
+
+- **Tautologia**: verdadeira em todas as atribuições. Ex.: $P \vee \neg P$
+- **Contradição**: falsa em todas. Ex.: $P \wedge \neg P$
+- **Contingência**: nos demais casos. Ex.: $P \wedge (Q \vee R)$
+:::
+::::
+
+## Equivalências booleanas (1)
+
+$E_1 \equiv E_2$: mesmo valor para **todas** as atribuições (mesma coluna final na tabela-verdade).
+
+| Lei | Forma com $\wedge$ | Forma com $\vee$ |
+|:----|:-------------------|:-----------------|
+| Identidade | $P\wedge1\equiv P$ | $P\vee0\equiv P$ |
+| Dominação | $P\wedge0\equiv0$ | $P\vee1\equiv1$ |
+| Idempotência | $P\wedge P\equiv P$ | $P\vee P\equiv P$ |
+| Complemento | $P\wedge\neg P\equiv0$ | $P\vee\neg P\equiv1$ |
+| Dupla negação | $\neg(\neg P)\equiv P$ | |
+
+## Equivalências booleanas (2)
+
+| Lei | Forma com $\wedge$ | Forma com $\vee$ |
+|:----|:-------------------|:-----------------|
+| Comutatividade | $P\wedge Q\equiv Q\wedge P$ | $P\vee Q\equiv Q\vee P$ |
+| Associatividade | $(P\wedge Q)\wedge R\equiv P\wedge(Q\wedge R)$ | $(P\vee Q)\vee R\equiv P\vee(Q\vee R)$ |
+| Distributividade | $P\wedge(Q\vee R)\equiv(P\wedge Q)\vee(P\wedge R)$ | $P\vee(Q\wedge R)\equiv(P\vee Q)\wedge(P\vee R)$ |
+| **De Morgan** | $\neg(P\wedge Q)\equiv\neg P\vee\neg Q$ | $\neg(P\vee Q)\equiv\neg P\wedge\neg Q$ |
+
+. . .
+
+Diferente da aritmética: **cada** um de $\wedge$ e $\vee$ se distribui sobre o outro.
+
+## De Morgan e operadores derivados
+
+:::: {.columns}
+::: {.column width="45%"}
+Verificação por tabela-verdade:
+
+| $P$ | $Q$ | $\neg(P\wedge Q)$ | $\neg P\vee\neg Q$ |
+|:---:|:---:|:---:|:---:|
+| 0 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 1 |
+| 1 | 0 | 1 | 1 |
+| 1 | 1 | 0 | 0 |
+:::
+::: {.column width="55%"}
+Os demais operadores vêm de $\neg$, $\wedge$ e $\vee$:
+
+$$P \rightarrow Q \equiv \neg P \vee Q$$
+
+$$P \leftrightarrow Q \equiv (P \rightarrow Q) \wedge (Q \rightarrow P)$$
+
+$$P \oplus Q \equiv \neg(P \leftrightarrow Q)$$
+:::
+::::
+
+## Conjuntos completos e álgebra booleana
+
+- Um conjunto de operadores é **completo** se expressa **qualquer** função booleana.
+- $\{\neg, \wedge, \vee\}$ é completo; $\{\neg, \vee\}$ também:
+
+$$P \wedge Q \equiv \neg(\neg P \vee \neg Q)$$
+
+- **NAND**, $P \uparrow Q = \neg(P \wedge Q)$, é completo **sozinho**: circuitos com um só tipo de porta.
+
+. . .
+
+- $\wedge$, $\vee$, $\neg$, com $0$, $1$ e as leis acima formam a **álgebra booleana**.
+- $\wedge$ e $\vee$ lembram $\times$ e $+$, mas só na forma: $1 \vee 1 = 1$, enquanto $1 + 1 = 2$.
+
+# Definições, teoremas e provas {background-color="#2b2d31"}
+
+## Definições e enunciados
+
+- Uma **definição** fixa o significado de um conceito. Não se prova: é uma **convenção**.
+  - Ex.: grafo simples é um grafo sem laços nem arestas múltiplas.
+- Um **enunciado** afirma uma propriedade que pode ser analisada.
+- Uma **prova** é uma sequência de argumentos que estabelece a validade de um enunciado.
+
+. . .
+
+Forma comum: a **implicação** $P \rightarrow Q$.
+
+$$
+\underbrace{n \text{ é divisível por } 4}_{\text{hipótese}} \rightarrow \underbrace{n \text{ é par}}_{\text{conclusão}}
+$$
+
+Identificar hipótese e conclusão orienta a escolha do método de prova.
+
+## Teoremas, lemas, corolários e conjecturas
+
+| Termo | Papel |
+|-------|-------|
+| **teorema** | enunciado demonstrado; resultado importante da teoria |
+| **lema** | enunciado demonstrado, usado como **ferramenta** para outro resultado |
+| **corolário** | consequência direta de um resultado já demonstrado |
+| **conjectura** | enunciado com evidências, mas **ainda sem prova** |
+
+. . .
+
+$$
+\boxed{\text{Definições} \rightarrow \text{Proposições} \rightarrow \text{Lemas} \rightarrow \text{Teoremas} \rightarrow \text{Corolários}}
+$$
+
+Uma conjectura vira teorema com uma prova, ou cai com um **contraexemplo**.
+
+## Prova direta
+
+Das **hipóteses** à **conclusão**: $P \Rightarrow P_1 \Rightarrow \cdots \Rightarrow Q$. Exemplos como $2^2 = 4$, $4^2 = 16$ são **evidência**, não prova.
+
+::: {.teorema}
+**Teorema.** Para todo $n \in \mathbb{Z}$, se $n$ é par, então $n^2$ é par.
+:::
+
+Seja $n$ par **arbitrário**. Pela definição, $n = 2k$ para algum inteiro $k$. Então
+
+$$
+n^2 = (2k)^2 = 4k^2 = 2(2k^2)
+$$
+
+Como $2k^2$ é inteiro, $n^2$ é par. $\square$
+
+. . .
+
+::: {.nota}
+$\rightarrow$ é conectivo **dentro** da proposição; $\Rightarrow$ é da **demonstração**: cada passo deduzido do anterior.
+:::
+
+## Prova por construção
+
+Mostra que um objeto **existe** exibindo como **construí-lo**.
+
+::: {.teorema}
+**Teorema.** Para todo número par $n > 2$, existe um grafo **3-regular** (todos os vértices com grau 3) com $n$ vértices.
+:::
+
+. . .
+
+1. Vértices $V = \{0, 1, \ldots, n-1\}$.
+2. Ligue-os em **ciclo**: $0 - 1 - 2 - \cdots - (n-1) - 0$. Todos ficam com grau 2.
+3. Como $n$ é par, para $0 \le i < n/2$ acrescente a aresta $\{i,\, i + n/2\}$.
+4. Cada vértice ganha **exatamente uma** aresta: grau $2 + 1 = 3$. $\square$
+
+::: {.nota}
+Desenhe os casos $n = 4, 6, 8$ com os vértices ao redor de uma circunferência.
+:::
+
+## Prova por contradição
+
+Supõe-se que o enunciado é **falso** e chega-se a uma contradição: $\neg P \Rightarrow \text{contradição}$, logo $P$.
+
+:::: {.columns}
+::: {.column width="45%"}
+::: {.teorema}
+**Teorema.** $\sqrt{2}$ é irracional.
+:::
+
+Suponha $\sqrt{2} = \dfrac{m}{n}$, com a fração **irredutível**.
+
+Então $m$ e $n$ são pares: ambos têm o fator 2. **Contradição**. $\square$
+:::
+::: {.column width="55%"}
+$$
+\begin{aligned}
+2 &= \frac{m^2}{n^2} \;\Rightarrow\; m^2 = 2n^2 && m \text{ par}: m = 2k\\
+(2k)^2 &= 2n^2 \;\Rightarrow\; 4k^2 = 2n^2 &&\\
+n^2 &= 2k^2 && n \text{ par}
+\end{aligned}
+$$
+:::
+::::
+
+. . .
+
+Útil quando a **negação** tem estrutura mais fácil de analisar que o próprio resultado.
+
+## Prova por indução
+
+Para propriedades sobre números naturais. Como **dominós**:
+
+$$
+P(0) \quad\text{e}\quad \forall n \ge 0,\; P(n) \rightarrow P(n+1) \qquad\Longrightarrow\qquad \forall n \ge 0,\; P(n)
+$$
+
+. . .
+
+::: {.teorema}
+**Teorema.** Para todo $n \ge 0$, $\displaystyle\sum_{i=0}^{n} i = \frac{n(n+1)}{2}$.
+:::
+
+- **Passo base** ($n = 0$): $\sum_{i=0}^{0} i = 0$ e $\frac{0(0+1)}{2} = 0$.
+- **Hipótese de indução**: a fórmula vale para um $n$ **arbitrário**.
+
+## Indução: o passo indutivo
+
+Queremos $\displaystyle\sum_{i=0}^{n+1} i = \frac{(n+1)(n+2)}{2}$:
+
+$$
+\begin{aligned}
+\sum_{i=0}^{n+1} i &= \sum_{i=0}^{n} i + (n+1) \\
+&= \frac{n(n+1)}{2} + (n+1) && \text{(hipótese de indução)}\\
+&= (n+1)\left(\frac{n}{2} + 1\right) = \frac{(n+1)(n+2)}{2}
+\end{aligned}
+$$
+
+. . .
+
+Base e passo valem: a fórmula vale para todo $n \ge 0$. $\square$
+
+## Indução forte e escolha do método
+
+**Indução forte**: para provar $P(n+1)$, assume-se $\forall k \le n,\; P(k)$. É equivalente à indução usual; útil quando o caso seguinte depende de **vários** anteriores.
+
+. . .
+
+| Situação | Método |
+|----------|--------|
+| das hipóteses à conclusão por implicações simples | **direta** |
+| mostrar que um objeto **existe** | **construção** |
+| a negação leva a algo impossível | **contradição** |
+| casos indexados por números naturais | **indução** |
+
+Métodos podem se **combinar**: indução com construção em cada passo.
+
+## Contraexemplos e testes
+
+- **Contraexemplo**: satisfaz a hipótese, mas não a conclusão.
+- "Todo primo é ímpar": $2$ é primo e par. Afirmação **falsa**.
+- Um contraexemplo basta para refutar $\forall x \in A,\; P(x)$.
+
+. . .
+
+- A **ausência** de contraexemplos em testes finitos **não** é prova.
+- Um programa pode passar em milhões de testes e ainda estar errado.
+
+. . .
+
+::: {.nota}
+Numa prova, não use como hipótese o que se quer demonstrar (**raciocínio circular**) e justifique **cada** passo.
+:::
+
+## Para refletir
+
+1. Para $A = \{1,2,3,4\}$ e $B = \{3,4,5\}$, calcule $A \cup B$, $A - B$, $\mathcal{P}(B)$ e $|A \times B|$.
+2. Com $Q = \{q_0,q_1,q_2\}$ e $\Sigma = \{a,b\}$, quantas funções $\delta: Q \times \Sigma \rightarrow Q$ existem?
+3. $a\,R\,b$ se, e somente se, $a - b$ é par. $R$ é de equivalência? Quais as classes?
+4. Por que, em todo grafo, a soma dos graus é o dobro do número de arestas?
+5. $(p \rightarrow q) \leftrightarrow (\neg q \rightarrow \neg p)$ é tautologia, contradição ou contingência?
+6. Prove por indução que $1 + 3 + 5 + \cdots + (2n-1) = n^2$ para $n \ge 1$.
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 3](https://luizedsilva.github.io/livro-tlc/chapters/3-fundamentos.html#exercícios).
+:::

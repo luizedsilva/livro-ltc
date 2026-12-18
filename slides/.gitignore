@@ -1,0 +1,5 @@
+# saída gerada por: quarto render slides
+/_site/
+/.quarto/
+
+**/*.quarto_ipynb

@@ -1,0 +1,800 @@
+---
+title: "Ambiente de execução e subprogramas"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 10"
+---
+
+## Objetivos da aula
+
+- Entender o **ambiente de execução** e a **organização da memória**
+- Relacionar **pilha de execução** e **árvore de ativação**
+- Conhecer os campos do **registro de ativação** e os **elos** de controle e de acesso
+- Estender a **MVS** com instruções para chamada e retorno de subprogramas
+- Implementar a **parte 4 do projeto**: funções, procedimentos e passagem de parâmetros
+
+::: {.nota}
+Material completo: [Capítulo 8 do livro](https://luizedsilva.github.io/livro-tlc/chapters/8-execucao.html)
+:::
+
+# Ambientes de execução {background-color="#2b2d31"}
+
+## O ambiente de execução
+
+Gerar código não basta: é preciso um **compromisso** entre compilador, sistema operacional e arquitetura.
+
+O **ambiente de execução** (*runtime environment*) define:
+
+- a localização e a alocação do **código** e dos **dados**;
+- o acesso a variáveis **globais**, **locais** e **parâmetros**;
+- os mecanismos de **chamada e retorno** de rotinas;
+- a **passagem de parâmetros** e o **retorno de valores**;
+- a comunicação com o **sistema operacional** (entrada e saída).
+
+. . .
+
+Para uma função com dois parâmetros: **onde** ficam os parâmetros e o resultado, e **como** o controle volta ao ponto da chamada?
+
+## Organização da memória
+
+:::: {.columns}
+::: {.column width="30%"}
+![](images/organizacao-memoria.png){height="400px"}
+:::
+::: {.column width="70%"}
+- **Código**: as instruções do programa; estável na execução.
+- **Global/estática**: variáveis globais e estáticas; tamanho conhecido na compilação.
+- **Pilha**: os **registros de ativação** das chamadas.
+- ***Heap***: dados alocados durante a execução (`malloc`, `new`), liberados por `free`, `delete` ou **coleta de lixo**.
+
+::: {.nota}
+A disposição física e o sentido de crescimento dependem da plataforma.
+:::
+:::
+::::
+
+## Memória estática e dinâmica
+
+:::: {.columns}
+::: {.column width="40%"}
+```c
+int total;
+
+void calcula(int n) {
+    int parcial;
+    parcial = n * 2;
+}
+```
+:::
+::: {.column width="60%"}
+- `total`: duração **estática**.
+- `n` e `parcial`: pertencem a **cada ativação** de `calcula`.
+- Chamadas sucessivas ou recursivas **não compartilham** as locais.
+:::
+::::
+
+. . .
+
+- **Estática × dinâmica**: o **momento** e a **duração** da alocação.
+- **Pilha × *heap***: **regiões** e mecanismos de gerenciamento.
+- A pilha faz alocação **dinâmica**, embora o tamanho de cada registro possa ser calculado pelo compilador.
+
+# Pilha de execução {background-color="#2b2d31"}
+
+## Pilha de execução
+
+:::: {.columns}
+::: {.column width="35%"}
+```c
+void C() {
+    /* comandos de C */
+}
+
+void B() {
+    C();
+}
+
+int main() {
+    B();
+    return 0;
+}
+```
+:::
+::: {.column width="30%"}
+![](images/pilha-ativacao.png){width="100%"}
+:::
+::: {.column width="35%"}
+- Disciplina **LIFO**.
+- Cada chamada empilha um **registro de ativação**.
+- Ao terminar, o registro é **removido**.
+- Na **recursão**, cada chamada tem seus próprios parâmetros, locais e retorno.
+:::
+::::
+
+## Por que a pilha funciona?
+
+As chamadas **se aninham**: a rotina chamada termina antes que a chamadora continue.
+
+- As ativações começam na **ordem das chamadas**.
+- A ativação mais recente termina **primeiro**.
+- Os registros saem na **ordem inversa** da criação.
+
+. . .
+
+O registro no **topo** da pilha é sempre o da rotina **em execução**.
+
+::: {.nota}
+Vale para chamadas síncronas convencionais. Corrotinas, *continuations* e execução assíncrona exigem outros mecanismos.
+:::
+
+# Árvore de ativação {background-color="#2b2d31"}
+
+## Árvore de ativação
+
+- Cada **nó** é uma **ativação**: uma chamada específica, não o nome da rotina.
+- Se a ativação de $A$ chama $B$, então $B$ é **filha** de $A$.
+- Numa função recursiva, cada chamada é um **nó distinto**.
+
+. . .
+
+:::: {.columns}
+::: {.column width="55%"}
+```c
+void qSort(int m, int n, int level)
+{
+    /* ... imprime "Entra no qSort" */
+    if (m < n)
+    {
+        int i = partition(m, n);
+        qSort(m, i - 1, level+1);
+        qSort(i + 1, n, level+1);
+    }
+    /* ... imprime "Sai do qSort" */
+}
+```
+:::
+::: {.column width="45%"}
+`main` chama `qSort(0,10)`, que chama `partition` e, depois, **duas vezes** o próprio `qSort`.
+:::
+::::
+
+## Árvore do quicksort
+
+```text
+Entra no main()
+...Entra no qSort(0,10)
+......Entra no qSort(0,4)
+.........Entra no qSort(0,1)
+   ...
+```
+
+![](images/qsort1.png){height="300px" fig-align="center"}
+
+## Árvore e pilha
+
+- Sequência de **chamadas**: percurso em **pré-ordem** da árvore.
+- Sequência de **retornos**: percurso em **pós-ordem**.
+- **Ativações vivas**: o caminho da **raiz** até a rotina em execução, que fica no **topo** da pilha.
+
+. . .
+
+A árvore dá a visão **global** das chamadas; a pilha, o **estado ativo** num instante.
+
+## Até a chamada `qSort(3,2)`
+
+![](images/qsort2.png){height="400px" fig-align="center"}
+
+::: {.nota}
+Verde: ativações finalizadas. Azul: suspensas na pilha. Pontilhadas: ainda não ocorreram.
+:::
+
+## Simulador: árvore de ativação e pilha de execução
+
+::: {#sim-ativtree .simulacao sim="ativacao" programa="quicksort" titulo="Árvore de ativação e pilha de execução" url="https://luizedsilva.github.io/simtlc/ativacao/" height="400"}
+```
+95, 60, 10, 40, 30, 1, 20, 90, 70, 80, 50
+```
+:::
+
+# Registro de ativação {background-color="#2b2d31"}
+
+## Registro de ativação
+
+:::: {.columns}
+::: {.column width="42%"}
+![](images/registro-ativacao-conceitual.png){width="100%"}
+:::
+::: {.column width="58%"}
+- **Parâmetros** recebidos na chamada
+- **Variáveis locais** e **temporários**
+- **Estado da máquina** a preservar
+- **Endereço de retorno**
+- **Elo de controle**: o registro do **chamador**
+- **Elo de acesso**: dados de **escopos lexicais externos**
+- Espaço para o **resultado**
+:::
+::::
+
+::: {.nota}
+Nem todo registro tem todos os campos: depende da linguagem, da arquitetura e da convenção de chamada.
+:::
+
+## Deslocamentos e elos
+
+- Cada ativação tem **seu próprio registro**; o **código** é compartilhado.
+- Os dados locais são acessados por **deslocamentos** a partir de uma base: o deslocamento é o **mesmo** em todas as chamadas.
+
+. . .
+
+| | Elo de controle | Elo de acesso |
+|---|---|---|
+| **Relação** | dinâmica: quem **chamou** | lexical: onde foi **declarada** |
+| **Uso** | restaurar o chamador no retorno | acessar variáveis de escopos envolventes |
+| **Quando** | sempre, com pilha | rotinas **aninhadas** |
+
+::: {.nota}
+Com todas as rotinas num único nível e sem acesso a escopos externos, o elo de acesso é **desnecessário**.
+:::
+
+# Registro de ativação na MVS {background-color="#2b2d31"}
+
+## O registro de ativação da MVS
+
+:::: {.columns}
+::: {.column width="38%"}
+![](images/registro-ativacao-mvs.png){height="420px"}
+:::
+::: {.column width="62%"}
+1. Reserva para o **valor de retorno** $V_r$ (só em funções).
+2. Os $n$ **argumentos**: $P_1, \dots, P_n$.
+3. O **endereço de retorno** $i+2$.
+4. O valor anterior do registrador **`d`**.
+5. `d` passa a apontar para o novo registro.
+6. As $m$ **locais** e os $k$ **temporários**.
+
+No retorno: `d` anterior em `M[d-1]`, endereço de retorno em `M[d-2]`; remover **$n+2$** posições deixa $V_r$ no **topo**.
+:::
+::::
+
+## Novas instruções: acesso à memória
+
+| Instrução | Descrição | Microcódigo |
+|:---|:---|:---|
+| `CRVL n` | carrega valor local | $s \leftarrow s + 1;\ M[s] \leftarrow M[d + n]$ |
+| `ARZL n` | armazena valor local | $M[d + n] \leftarrow M[s];\ s \leftarrow s - 1$ |
+| `CREL n` | carrega endereço local | $s \leftarrow s + 1;\ M[s] \leftarrow d + n$ |
+| `CREG n` | carrega endereço global | $s \leftarrow s + 1;\ M[s] \leftarrow n$ |
+| `CRVI n` | carrega valor indireto | $s \leftarrow s + 1;\ M[s] \leftarrow M[M[d + n]]$ |
+| `ARMI n` | armazena valor indireto | $M[M[d + n]] \leftarrow M[s];\ s \leftarrow s - 1$ |
+
+. . .
+
+- Locais: relativas ao registrador **`d`**, base do registro corrente.
+- **Endereços** (`CREL`, `CREG`) e acesso **indireto** (`CRVI`, `ARMI`): passagem **por referência**.
+
+## Novas instruções: chamada e retorno
+
+| Instrução | Descrição | Microcódigo |
+|:---|:---|:---|
+| `SVCP` | salva contador do programa | $s \leftarrow s + 1;\ M[s] \leftarrow i + 2$ |
+| `ENSP` | entrada em subprograma | $s \leftarrow s + 1;\ M[s] \leftarrow d;\ d \leftarrow s + 1$ |
+| `RTSP n` | retorno de subprograma | $d \leftarrow M[s];\ i \leftarrow M[s-1];\ s \leftarrow s - (n + 2)$ |
+
+. . .
+
+- `SVCP` guarda $i+2$: a instrução seguinte é o **desvio** para a rotina.
+- `ENSP` salva o `d` do chamador e cria o **novo contexto**.
+- `RTSP n` restaura `d`, volta ao chamador e remove os $n$ **parâmetros** e as **2** posições de controle.
+
+## Funcionamento de uma chamada
+
+1. **Preparação dos parâmetros**: argumentos avaliados e postos na pilha.
+2. **Endereço de retorno**: `SVCP`.
+3. **Desvio** para a rotina: `DSVS`.
+4. **Novo registro de ativação**: `ENSP`.
+5. **Execução**: parâmetros e locais por **deslocamentos** relativos a `d`.
+6. **Retorno**: `RTSP n` restaura o contexto e libera o espaço.
+
+. . .
+
+Como cada chamada tem seu registro, a mesma rotina pode ser chamada **durante a própria execução**: **recursão**.
+
+# Projeto, parte 4: funções e procedimentos {background-color="#2b2d31"}
+
+## Funções e procedimentos
+
+:::: {.columns}
+::: {.column width="50%"}
+```simples
+func inteiro soma(inteiro a inteiro b)
+inicio
+    soma <- a + b
+fimfunc
+```
+
+**Função**: devolve um valor; o tipo vem após `func`; o resultado é **atribuído ao nome** da função.
+:::
+::: {.column width="50%"}
+```simples
+proc imprime(inteiro valor)
+inicio
+    escreva valor
+fimproc
+```
+
+**Procedimento**: executa uma ação; não devolve valor para expressões.
+:::
+::::
+
+. . .
+
+Novos elementos: declarações, **parâmetros formais**, tipos de retorno, chamadas e **argumentos efetivos**.
+
+## Parâmetros formais e argumentos efetivos
+
+- **Parâmetros formais**: declarados na rotina (`a` e `b`).
+- **Argumentos efetivos**: fornecidos na chamada.
+
+```simples
+resultado <- soma(10 20)
+```
+
+. . .
+
+O compilador verifica, pela **tabela de símbolos**:
+
+1. a **quantidade** de argumentos: `soma(10)` é erro;
+2. a **compatibilidade de tipos**: `soma(10 V)` é erro;
+3. a **ordem**: cada argumento com seu parâmetro.
+
+## Passagem por valor e por referência
+
+:::: {.columns}
+::: {.column width="40%"}
+```simples
+proc incrementa(inteiro x)
+inicio
+    x <- x + 1
+fimproc
+```
+
+```simples
+proc incrementa(ref inteiro x)
+inicio
+    x <- x + 1
+fimproc
+```
+:::
+::: {.column width="60%"}
+Com `a <- 5` e `incrementa(a)`:
+
+| | Por valor | Por referência |
+|---|---|---|
+| **Transmite** | cópia do valor | endereço da variável |
+| **Altera `a`?** | não: `a = 5` | sim: `a = 6` |
+| **Uso** | fornecer dados | consultar e modificar dados do chamador |
+
+Por referência, o argumento deve ser uma **variável**, não uma constante ou expressão.
+:::
+::::
+
+## Gramática: declaração de rotinas
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+programa
+  : cabecalho variaveis rotinas
+    T_INICIO lista_comandos T_FIM
+
+rotinas
+  : /* vazia */
+  | lista_rotinas;
+
+lista_rotinas
+  : lista_rotinas rotina
+  | rotina;
+
+rotina : funcao | procedimento;
+```
+:::
+::: {.column width="50%"}
+```yacc
+funcao
+  : T_FUNC tipo T_IDENTIF
+    T_ABRE lista_parametros T_FECHA
+    variaveis
+    T_INICIO lista_comandos T_FIMFUNC;
+
+lista_parametros
+  : /* vazia */
+  | lista_parametros parametro;
+
+parametro : mecanismo tipo T_IDENTIF;
+mecanismo : /* vazia */ | T_REF;
+```
+:::
+::::
+
+::: {.nota}
+`procedimento` é igual a `funcao`, sem o `tipo`, com `T_PROC` e `T_FIMPROC`.
+:::
+
+## Gramática: chamadas
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+comando
+  : entrada_saida
+  | repeticao
+  | selecao
+  | atribuicao
+  | chamada_procedimento
+  ;
+
+chamada_procedimento
+  : T_IDENTIF T_ABRE argumentos T_FECHA;
+```
+:::
+::: {.column width="50%"}
+```yacc
+termo
+  : T_IDENTIF
+  | T_IDENTIF T_ABRE argumentos T_FECHA;
+
+argumentos
+  : /* vazia */
+  | lista_argumentos ;
+
+lista_argumentos
+  : lista_argumentos expressao
+  | expressao
+  ;
+```
+:::
+::::
+
+**Procedimentos** são chamados como **comandos**; **funções**, dentro de **expressões**.
+
+## Escopo e tabela de símbolos
+
+Para cada símbolo, a tabela passa a guardar:
+
+- **nome**, **tipo** e **endereço** (deslocamento relativo para locais e parâmetros);
+- **escopo**: global (`G`) ou local (`L`);
+- **categoria**: variável, parâmetro, procedimento ou função;
+- para rotinas: **rótulo** de entrada, **número de parâmetros** e a lista com **tipo e mecanismo** de cada um;
+- para parâmetros: o **mecanismo**, por valor ou por referência.
+
+. . .
+
+Ao entrar na rotina, abre-se o **escopo local**; no `fimfunc`/`fimproc`, parâmetros e locais são **removidos** e a rotina **permanece** no escopo global.
+
+## Gerando código para as chamadas
+
+Para `resultado <- soma(10 20)`:
+
+1. avaliar os **argumentos**, na ordem da linguagem;
+2. disponibilizá-los aos **parâmetros formais**;
+3. **preservar** o ponto de retorno e **transferir** o controle;
+4. executar o corpo e **devolver** o resultado ao chamador.
+
+. . .
+
+- No chamador: `SVCP` e `DSVS`; na rotina: `ENSP` na entrada e `RTSP` no fim.
+- Um `DSVS L0` no início **salta o corpo das rotinas**: a execução começa pelo programa principal.
+
+## Exemplo 1: procedimento com parâmetros por valor
+
+```{.simples .executavel}
+programa parametros
+  proc somatudo(inteiro a
+                 inteiro b
+                 inteiro c
+                 inteiro d)
+  inicio
+    escreva (a + b + c + d)
+  fimproc
+
+inicio
+  somatudo(10 3 4 8)
+fimprograma
+```
+
+## Exemplo 1: tabela de símbolos
+
+![](images/exemplo1.png){width="70%" fig-align="center"}
+
+- `somatudo`: rótulo `L1`, `npar = 4`, `lpar` com `(i,v)` para cada parâmetro.
+- No `fimproc`, os parâmetros saem; o procedimento **fica** no escopo global.
+
+## Exemplo 1: código gerado
+
+:::: {.columns}
+::: {.column width="25%"}
+```mvs
+	INPP
+	DSVS	L0
+L1	ENSP
+	CRVL	-6
+	CRVL	-5
+	SOMA
+	CRVL	-4
+	SOMA
+	CRVL	-3
+	SOMA
+	ESCR
+	RTSP	4
+```
+:::
+::: {.column width="25%"}
+```mvs
+L0	NADA
+	CRCT	10
+	CRCT	3
+	CRCT	4
+	CRCT	8
+	SVCP
+	DSVS	L1
+	FIMP
+```
+:::
+::: {.column width="50%"}
+- `DSVS L0` evita executar o corpo do procedimento.
+- `L1 ENSP`: entrada do procedimento.
+- Os parâmetros `a`, `b`, `c`, `d` estão nos deslocamentos **`-6`, `-5`, `-4`, `-3`**.
+- `RTSP 4`: retorna e remove os **4** parâmetros.
+- No principal: empilha os argumentos, `SVCP` e `DSVS L1`.
+:::
+::::
+
+## Exemplo 1: o registro de ativação na MVS
+
+:::: {.columns}
+::: {.column width="60%"}
+![](images/registro-mvs1.png){height="400px"}
+:::
+::: {.column width="40%"}
+Imediatamente antes da primeira instrução de `somatudo`:
+
+- os argumentos `10`, `3`, `4`, `8`;
+- o endereço de retorno `19`;
+- o contexto anterior `d' = -1`.
+:::
+::::
+
+## Exemplo 2: passagem por referência e recursão
+
+```{.simples .executavel .alto}
+programa rotina
+  inteiro x y
+
+  proc p(ref inteiro s)
+    inteiro z
+  inicio
+    se s < 2
+       entao y <- 1
+       senao z <- s - 1
+             p(z)
+             y <- y * s
+    fimse
+  fimproc
+
+inicio
+   x <- 4
+   p(x)
+   escreva x
+   escreva y
+fimprograma
+```
+
+## Exemplo 2: tabela de símbolos
+
+![](images/exemplo2.png){height="360px" fig-align="center"}
+
+- `s`: parâmetro `ref`, deslocamento `-3`; `z`: local, deslocamento `0`.
+- `p`: rótulo `L1`, `npar = 1`, `lpar = (i,r)`.
+
+## Exemplo 2: código gerado
+
+:::: {.columns}
+::: {.column width="25%"}
+```mvs
+	INPP
+	AMEM	2
+	DSVS	L0
+L1	ENSP
+	AMEM	1
+	CRVI	-3
+	CRCT	2
+	CMME
+	DSVF	L2
+	CRCT	1
+	ARZG	1
+	DSVS	L3
+L2	NADA
+```
+:::
+::: {.column width="25%"}
+```mvs
+	CRVI	-3
+	CRCT	1
+	SUBT
+	ARZL	0
+	CREL	0
+	SVCP
+	DSVS	L1
+	CRVG	1
+	CRVI	-3
+	MULT
+	ARZG	1
+L3	NADA
+	DMEM	1
+```
+:::
+::: {.column width="25%"}
+```mvs
+	RTSP	1
+L0	NADA
+	CRCT	4
+	ARZG	0
+	CREG	0
+	SVCP
+	DSVS	L1
+	CRVG	0
+	ESCR
+	CRVG	1
+	ESCR
+	DMEM	2
+	FIMP
+```
+:::
+::: {.column width="25%"}
+- `CRVI -3`: lê `s` **indiretamente**.
+- `ARZL 0`: grava a local `z`.
+- `CREL 0`: passa o **endereço** de `z`.
+- `CREG 0`: passa o **endereço** de `x`.
+:::
+::::
+
+## Exemplo 2: a execução
+
+O procedimento calcula em `y` o **fatorial** do valor recebido em `s`.
+
+1. `x <- 4` e `p(x)`: `s` é uma referência a `x`.
+2. `s = 4`: `z <- 3` e `p(z)`; depois `s = 3`, `z <- 2`; depois `s = 2`, `z <- 1`.
+3. `s = 1`: como `s < 2`, `y <- 1`.
+4. Nos retornos, cada ativação faz `y <- y * s` com **seu próprio** `s`: $y = 2$, $y = 6$, $y = 24$.
+
+. . .
+
+Saída: `4` e `24`. Cada chamada recursiva recebe a referência à `z` **da ativação anterior**.
+
+## Exemplo 3: função recursiva
+
+```{.simples .executavel .alto entrada="2"}
+programa fatorial
+  inteiro x
+
+  func inteiro fat(inteiro n)
+  inicio
+     se n > 0
+        entao fat <- fat(n - 1) * n
+        senao fat <- 1
+     fimse
+  fimfunc
+
+inicio
+   leia x
+   escreva fat(x)
+fimprograma
+```
+
+## Exemplo 3: código gerado
+
+:::: {.columns}
+::: {.column width="22%"}
+```mvs
+	INPP
+	AMEM	1
+	DSVS	L0
+L1	ENSP
+	CRVL	-3
+	CRCT	0
+	CMMA
+	DSVF	L2
+	AMEM	1
+	CRVL	-3
+	CRCT	1
+```
+:::
+::: {.column width="22%"}
+```mvs
+	SUBT
+	SVCP
+	DSVS	L1
+	CRVL	-3
+	MULT
+	ARZL	-4
+	DSVS	L3
+L2	NADA
+	CRCT	1
+	ARZL	-4
+L3	NADA
+```
+:::
+::: {.column width="22%"}
+```mvs
+	RTSP	1
+L0	NADA
+	LEIA
+	ARZG	0
+	AMEM	1
+	CRVG	0
+	SVCP
+	DSVS	L1
+	ESCR
+	DMEM	1
+	FIMP
+```
+:::
+::: {.column width="34%"}
+- `AMEM 1` antes da chamada: espaço para o **resultado**.
+- O parâmetro `n` em **`-3`**; o resultado em **`-4`**.
+- `ARZL -4`: `fat <- ...`.
+- Depois do `RTSP 1`, o resultado fica no **topo**, consumido por `ESCR`.
+:::
+::::
+
+## Exemplo 3: a pilha da MVS em `fat(0)`
+
+:::: {.columns}
+::: {.column width="45%"}
+![](images/registro-mvs2.png){height="420px"}
+:::
+::: {.column width="55%"}
+Com `x = 2`: `fat(2)`, `fat(1)` e `fat(0)` estão na pilha.
+
+- Chamada inicial: retorno para a instrução **`30`**, no principal.
+- Chamadas recursivas: retorno para a instrução **`14`**, no corpo da função.
+- Os deslocamentos `-3` e `-4` permitem executar **o mesmo código** em todos os níveis da recursão.
+:::
+::::
+
+## Atividades propostas
+
+Amplie o compilador **incrementalmente**:
+
+| # | Atividade |
+|:-:|---|
+| 1 | Procedimentos **sem parâmetros**: declaração, chamada e retorno |
+| 2 | Funções com **retorno inteiro**, usadas em expressões |
+| 3 | **Verificação de argumentos**: quantidade e tipos |
+| 4 | Passagem **por valor** |
+| 5 | Passagem **por referência** |
+| 6 | **Variáveis locais** e escopos |
+| 7 | **Recursão**: por exemplo, o fatorial |
+
+## Simulador do compilador
+
+O **JSimples** reúne as etapas do compilador da linguagem Simples num só ambiente: edite um programa, compile-o e observe o código MVS e a execução.
+
+. . .
+
+[Abrir o JSimples](https://luizedsilva.github.io/jsimples/)
+
+::: {.nota}
+O livro apresenta também o JSimples v2, com execução passo a passo, e um conversor de Simples para MIPS.
+:::
+
+## Para refletir
+
+1. Diferencie alocação **estática**, em **pilha** e no ***heap***.
+2. Desenhe a árvore de ativação de `fib(4)`. Quantos registros ficam, no máximo, ao mesmo tempo na pilha?
+3. Para que servem o **elo de controle** e o **elo de acesso**? A linguagem Simples precisa do elo de acesso?
+4. Compare um procedimento `troca` com parâmetros **por valor** e **por referência**.
+5. Por que a **recursão** exige registros de ativação em pilha, e não áreas estáticas para cada rotina?
+6. Como a tabela de símbolos muda ao compilar uma função: o que entra no início e o que sai no `fimfunc`?
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 8](https://luizedsilva.github.io/livro-tlc/chapters/8-execucao.html#exercícios).
+:::

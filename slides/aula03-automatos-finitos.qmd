@@ -1,0 +1,673 @@
+---
+title: "Cadeias, linguagens e autômatos finitos"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 3"
+---
+
+## Objetivos da aula
+
+- Definir **alfabeto**, **cadeia** e **linguagem** e suas operações
+- Descrever a computação de um **autômato finito** por **configurações instantâneas**
+- Definir formalmente o **AFD** e a função de transição estendida $\hat{\delta}$
+- Provar o **fechamento** das linguagens regulares sob união e complemento
+- Minimizar um AFD pelo método da **tabela de pares**
+- Converter um **AFN** em **AFD** usando o **$\varepsilon$-fecho**
+
+::: {.nota}
+Material completo: [Capítulo 4 do livro](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html)
+:::
+
+## Das cadeias à análise léxica
+
+:::: {.columns}
+::: {.column width="50%"}
+![](images/lexico.png){width="100%"}
+:::
+::: {.column width="50%"}
+- Textos, identificadores, números e programas são **sequências de símbolos**.
+- O **analisador léxico** agrupa os caracteres do programa em ***tokens***.
+- Os padrões dos *tokens* são **linguagens regulares**, reconhecidas por **autômatos finitos**.
+:::
+::::
+
+# Cadeias e linguagens {background-color="#2b2d31"}
+
+## Alfabetos e cadeias
+
+Um **alfabeto** é um conjunto **finito e não vazio** de **símbolos**, indicado por $\Sigma$ ou $\Gamma$.
+
+- $\Sigma_1=\{0,1\}$ (binário)
+- $\Sigma_2=\{a,b,c,\ldots,z\}$ (letras minúsculas)
+- $\Gamma=\{a,b,c,0,1\}$
+
+. . .
+
+Uma **cadeia** (ou **palavra**) sobre $\Sigma$ é uma **sequência finita** de símbolos de $\Sigma$:
+
+$$
+w=w_1w_2\cdots w_n,\qquad w_i\in\Sigma
+$$
+
+- $001001$ é uma cadeia sobre $\Sigma_1$; $computacao$, sobre $\Sigma_2$.
+- A **ordem importa**: $abc\neq bac$.
+- Um símbolo é **indivisível**: com $\Sigma=\{0,1\}$, $01$ é uma cadeia, não um símbolo.
+
+## Comprimento e cadeia vazia
+
+- O **comprimento** $|w|$ é o número de símbolos de $w$: $|01001|=5$.
+- Mesmo comprimento não significa igualdade: $|010|=|101|=3$, mas $010\neq101$.
+
+. . .
+
+- A **cadeia vazia** $\varepsilon$ não tem símbolos: $|\varepsilon|=0$.
+- Algumas referências usam $\lambda$.
+- $\varepsilon$ é uma cadeia sobre **qualquer** alfabeto.
+
+## Operações sobre cadeias
+
+| Operação | Definição | Exemplo |
+|----------|-----------|---------|
+| **Concatenação** | $xy=x_1\cdots x_ny_1\cdots y_m$ | $x=abc$, $y=def$: $xy=abcdef$ |
+| **Potência** | $w^k=\underbrace{ww\cdots w}_{k}$, $w^0=\varepsilon$ | $(ab)^3=ababab$ |
+| **Reverso** | $w^R=w_nw_{n-1}\cdots w_1$ | $(00101)^R=10100$ |
+
+. . .
+
+- A concatenação é **associativa**, $(xy)z=x(yz)$, mas **não comutativa**: $yx=defabc$.
+- $\varepsilon$ é o **elemento neutro**: $w\varepsilon=\varepsilon w=w$.
+- Um **palíndromo** é igual ao seu reverso: $aba$, $radar$.
+
+## Prefixos, sufixos e subcadeias
+
+| Conceito | Condição | Exemplo com $w=abc$ |
+|----------|----------|---------------------|
+| $x$ é **prefixo** de $w$ | $w=xy$ | $\varepsilon,\ a,\ ab,\ abc$ |
+| $x$ é **sufixo** de $w$ | $w=yx$ | $\varepsilon,\ c,\ bc,\ abc$ |
+| $x$ é **subcadeia** de $w$ | $w=uxv$ | $b$, $bc$, $ab$, ... |
+
+. . .
+
+- $edu$ é subcadeia de $luizeduardo$.
+- Todo prefixo e todo sufixo são subcadeias: basta $u=\varepsilon$ ou $v=\varepsilon$.
+
+## Conjuntos de cadeias
+
+- $\Sigma^n$: cadeias de comprimento $n$. $\Sigma^0=\{\varepsilon\}$, $\Sigma^1=\Sigma$.
+- Se $|\Sigma|=k$, então $|\Sigma^n|=k^n$: há $2^3=8$ cadeias binárias de comprimento 3.
+
+. . .
+
+- **Todas as cadeias** sobre $\Sigma$:
+
+$$
+\Sigma^*=\bigcup_{n\geq0}\Sigma^n=\{\varepsilon,0,1,00,01,10,11,000,\ldots\}
+$$
+
+- **Cadeias não vazias**: $\Sigma^+=\bigcup_{n\geq1}\Sigma^n$, logo $\Sigma^*=\Sigma^+\cup\{\varepsilon\}$.
+- $\Sigma^*$ é **infinito**, mas cada cadeia é **finita**.
+
+## Ordem lexicográfica e ordem canônica
+
+- **Lexicográfica** (de dicionário): compara o primeiro símbolo em que as cadeias diferem.
+  - $0<00<000<\cdots$: a cadeia $1$ **nunca** seria alcançada numa enumeração.
+
+. . .
+
+- **Canônica** (*shortlex*): primeiro pelo **comprimento**, depois lexicograficamente.
+
+$$
+\varepsilon,\ 0,\ 1,\ 00,\ 01,\ 10,\ 11,\ 000,\ 001,\ 010,\ldots
+$$
+
+::: {.nota}
+A ordem canônica é a usada para **enumerar** $\Sigma^*$ em Computação.
+:::
+
+## Linguagens
+
+::: {.definicao}
+**Definição.** Uma **linguagem** sobre $\Sigma$ é qualquer conjunto de cadeias de $\Sigma^*$: $L\subseteq\Sigma^*$.
+:::
+
+- **Finita**: $L=\{0,1,00,11\}$.
+- **Infinita**: $L=\{w\in\{0,1\}^*\mid w\text{ contém pelo menos um }1\}$.
+- $L=\{0^n1^n\mid n\geq0\}=\{\varepsilon,01,0011,000111,\ldots\}$.
+
+. . .
+
+- A **linguagem vazia** $\emptyset$ não tem cadeias: $\emptyset\neq\{\varepsilon\}$.
+- Problema central: decidir se $w\in L$, um problema de **pertinência** a um conjunto.
+
+## Operações sobre linguagens
+
+Como linguagens são conjuntos: **união** $L_1\cup L_2$, **interseção** $L_1\cap L_2$, **diferença** $L_1\setminus L_2$ e **complemento** $\overline{L}=\Sigma^*\setminus L$.
+
+. . .
+
+**Concatenação**: $L_1L_2=\{xy\mid x\in L_1,\ y\in L_2\}$
+
+- $\{a,b\}\{0,1\}=\{a0,a1,b0,b1\}$
+- associativa, mas **não comutativa**
+- $L\{\varepsilon\}=\{\varepsilon\}L=L$ e $L\emptyset=\emptyset L=\emptyset$
+
+## Potência e fecho de Kleene
+
+- **Potência**: $L^0=\{\varepsilon\}$ e $L^n=\underbrace{LL\cdots L}_{n}$.
+  - $\{a,b\}^2=\{aa,ab,ba,bb\}$
+
+. . .
+
+- **Fecho de Kleene** (estrela): $L^*=\bigcup_{n\geq0}L^n$
+- **Fechamento positivo**: $L^+=\bigcup_{n\geq1}L^n$, logo $L^*=L^+\cup\{\varepsilon\}$.
+
+. . .
+
+Com $L=\Sigma$, o fecho de Kleene é exatamente $\Sigma^*$: daí a notação.
+
+::: {.nota}
+União, concatenação e fecho de Kleene são as **operações regulares**.
+:::
+
+## Representação de linguagens
+
+Uma mesma linguagem pode ter várias descrições:
+
+$$
+L=\{w\in\{0,1\}^*\mid |w|\text{ é par}\}=\{00,01,10,11\}^*
+$$
+
+. . .
+
+Formas de descrever uma linguagem:
+
+- **lista** de cadeias (só para linguagens finitas);
+- **propriedade** das cadeias;
+- **expressão regular**, **autômato** ou **gramática**.
+
+# Autômatos finitos {background-color="#2b2d31"}
+
+## Uma máquina com memória finita
+
+:::: {.columns}
+::: {.column width="45%"}
+![](images/afd1.png){width="100%"}
+:::
+::: {.column width="55%"}
+- Lê a cadeia **símbolo a símbolo** e muda de **estado**.
+- **Estados**: círculos; **transições**: setas rotuladas.
+- **Estado inicial**: seta sem origem ($q_0$).
+- **Estado final** (de aceitação): círculo duplo ($q_1$).
+- Ao fim da leitura: **aceita** ou **rejeita**.
+:::
+::::
+
+## Configuração instantânea
+
+Uma **configuração instantânea** $[q,w]$ registra o **estado atual** $q$ e a parte $w$ da cadeia **ainda não lida**.
+
+. . .
+
+A relação $\vdash$ descreve um passo: se há transição de $q_0$ para $q_1$ com $a$,
+
+$$
+[q_0,aw]\vdash[q_1,w]
+$$
+
+. . .
+
+Computação de $w=001$ no autômato anterior:
+
+$$
+[q_0,001]\vdash[q_0,01]\vdash[q_0,1]\vdash[q_1,\varepsilon]
+$$
+
+Cada passo consome **exatamente um símbolo**.
+
+## Aceitação e linguagem reconhecida
+
+- $\vdash^*$: **zero ou mais** passos (fecho reflexivo e transitivo de $\vdash$).
+- $w$ é **aceita** se $[q_0,w]\vdash^*[f,\varepsilon]$ com $f$ **final**.
+- Passar por um estado final no meio **não basta**: é preciso **terminar** a leitura nele.
+
+. . .
+
+$$
+L(M)=\{w\in\Sigma^*\mid[q_0,w]\vdash^*[f,\varepsilon],\ f\in F\}
+$$
+
+::: {.definicao}
+**Definição.** Uma linguagem é **regular** quando existe um autômato finito que a reconhece.
+:::
+
+# Autômatos finitos determinísticos {background-color="#2b2d31"}
+
+## Definição formal
+
+::: {.definicao}
+**Definição.** Um **Autômato Finito Determinístico (AFD)** é uma 5-upla $M=(Q,\Sigma,\delta,q_0,F)$, em que
+
+- $Q$ é um conjunto finito de **estados**;
+- $\Sigma$ é o **alfabeto de entrada**;
+- $\delta:Q\times\Sigma\rightarrow Q$ é a **função de transição**;
+- $q_0\in Q$ é o **estado inicial**;
+- $F\subseteq Q$ é o conjunto de **estados finais**.
+:::
+
+. . .
+
+**Determinístico**: para cada par (estado, símbolo) há **exatamente uma** transição. $\delta$ é uma função **total**.
+
+## Exemplo: o AFD $D_1$
+
+:::: {.columns}
+::: {.column width="50%"}
+$$
+D_1=(\{q_0,q_1\},\{0,1\},\delta,q_0,\{q_1\})
+$$
+
+| $\delta$ |  $0$  |  $1$  |
+|:--------:|:-----:|:-----:|
+|  $q_0$   | $q_0$ | $q_1$ |
+|  $q_1$   | $q_0$ | $q_1$ |
+:::
+::: {.column width="50%"}
+![](images/afd1.png){width="90%"}
+
+- Linha: estado atual; coluna: símbolo lido.
+- $\delta(q_0,1)=q_1$, $\delta(q_1,0)=q_0$.
+:::
+::::
+
+## Função de transição estendida
+
+$\delta$ processa **um símbolo**; $\hat{\delta}$ processa **uma cadeia inteira**.
+
+::: {.definicao}
+**Definição.** Para um AFD $M=(Q,\Sigma,\delta,q_0,F)$, a **função de transição estendida** $\hat{\delta}:Q\times\Sigma^*\rightarrow Q$ é dada por
+
+- $\hat{\delta}(q,\varepsilon)=q$
+- $\hat{\delta}(q,ay)=\hat{\delta}(\delta(q,a),y)$, para $q\in Q$, $a\in\Sigma$ e $y\in\Sigma^*$
+:::
+
+. . .
+
+**Critério de aceitação**: $w$ é aceita se, e somente se, $\hat{\delta}(q_0,w)\in F$.
+
+$$
+L(M)=\{w\in\Sigma^*\mid\hat{\delta}(q_0,w)\in F\}
+$$
+
+## Exemplo de computação com $\hat{\delta}$
+
+:::: {.columns}
+::: {.column width="55%"}
+$$
+\begin{aligned}
+\hat{\delta}(q_0,001)
+&=\hat{\delta}(\delta(q_0,0),01)\\
+&=\hat{\delta}(q_0,01)\\
+&=\hat{\delta}(\delta(q_0,0),1)\\
+&=\hat{\delta}(q_0,1)\\
+&=\hat{\delta}(\delta(q_0,1),\varepsilon)\\
+&=\hat{\delta}(q_1,\varepsilon)=q_1
+\end{aligned}
+$$
+:::
+::: {.column width="45%"}
+- $\hat{\delta}(q_0,001)=q_1\in F$: $001\in L(D_1)$.
+- $\hat{\delta}(q_0,000)=q_0\notin F$: $000\notin L(D_1)$.
+
+::: {.nota}
+É a mesma computação $[q_0,001]\vdash^*[q_1,\varepsilon]$, sem as configurações intermediárias.
+:::
+:::
+::::
+
+## Implementação da computação
+
+:::: {.columns}
+::: {.column width="55%"}
+```c
+char *alfabeto = "01";
+int T[2][2] = {{0, 1},
+               {0, 1}};
+...
+int estado = inicial;
+while (entrada[i]) {
+    char *p = strchr(alfabeto, entrada[i]);
+    if (p == NULL) {
+        estado = -1;  // fora do alfabeto
+        break;
+    }
+    estado = T[estado][p - alfabeto];
+    i++;
+}
+```
+:::
+::: {.column width="45%"}
+- $\delta$ vira uma **matriz** $T$: linhas são estados, colunas são símbolos.
+- Basta guardar o **estado atual**.
+- No fim: aceita se o estado está em $F$.
+- Uma consulta por símbolo: tempo $O(n)$, com $n=|w|$.
+:::
+::::
+
+::: {.nota}
+É por isso que os AFDs são a base dos **analisadores léxicos**.
+:::
+
+## Projetando AFDs
+
+:::: {.columns}
+::: {.column width="50%"}
+Cadeias sobre $\{0,1\}$ com quantidade **ímpar** de $1$s:
+
+![](imagens-aulas/aula03-qimpar.png){width="90%"}
+
+O estado lembra só a **paridade** de $1$s lidos.
+:::
+::: {.column width="50%"}
+Cadeias que contêm a subcadeia $001$:
+
+![](imagens-aulas/aula03-s001.png){width="100%"}
+
+Cada estado lembra **quanto de $001$** acabou de ser lido.
+:::
+::::
+
+# Propriedades de fechamento {background-color="#2b2d31"}
+
+## Fechamento sob a união
+
+Uma classe é **fechada** sob uma operação quando o resultado da operação permanece na classe.
+
+::: {.teorema}
+**Teorema.** A classe das linguagens regulares é **fechada sob a operação de união**: se $A_1$ e $A_2$ são regulares, $A_1\cup A_2$ também é.
+:::
+
+. . .
+
+**Ideia**: construir um AFD que **simula os dois AFDs ao mesmo tempo**, sobre a mesma cadeia, e aceita se **pelo menos um** deles aceita.
+
+## O autômato produto
+
+Dados $M_1=(Q_1,\Sigma,\delta_1,q_1,F_1)$ e $M_2=(Q_2,\Sigma,\delta_2,q_2,F_2)$, construímos $M=(Q,\Sigma,\delta,q_0,F)$:
+
+- $Q=Q_1\times Q_2$: cada estado é um **par** $(r_1,r_2)$;
+- $\delta((r_1,r_2),a)=\bigl(\delta_1(r_1,a),\delta_2(r_2,a)\bigr)$;
+- $q_0=(q_1,q_2)$;
+- $F=\{(r_1,r_2)\mid r_1\in F_1\text{ ou }r_2\in F_2\}=(F_1\times Q_2)\cup(Q_1\times F_2)$.
+
+. . .
+
+Como $\hat{\delta}(q_0,w)=\bigl(\hat{\delta}_1(q_1,w),\hat{\delta}_2(q_2,w)\bigr)$, temos $L(M)=A_1\cup A_2$.
+
+## União × interseção
+
+A mesma construção serve às duas operações: muda **só** o conjunto de estados finais.
+
+| Operação | Estados finais | Condição |
+|----------|----------------|----------|
+| União | $F_\cup=(F_1\times Q_2)\cup(Q_1\times F_2)$ | **pelo menos uma** componente é final |
+| Interseção | $F_\cap=F_1\times F_2$ | **ambas** as componentes são finais |
+
+. . .
+
+Se $M_1$ tem $m$ estados e $M_2$ tem $n$, o produto tem $mn$ estados, nem todos **alcançáveis**.
+
+## Exemplo: os autômatos $M_1$ e $M_2$
+
+Sobre $\Sigma=\{a,b\}$:
+
+:::: {.columns}
+::: {.column width="50%"}
+$A_1$: cadeias que **terminam em $a$**
+
+![](images/afd1-a.png){width="75%"}
+:::
+::: {.column width="50%"}
+$A_2$: cadeias que **terminam em $b$**
+
+![](images/afd2-b.png){width="75%"}
+:::
+::::
+
+. . .
+
+Queremos um AFD para $A_1\cup A_2$.
+
+## Exemplo: o produto $M$
+
+:::: {.columns}
+::: {.column width="50%"}
+| Estado | `a` | `b` |
+|:--|:--|:--|
+| $(q_0,p_0)$ | $(q_1,p_0)$ | $(q_0,p_1)$ |
+| $(q_1,p_0)$ | $(q_1,p_0)$ | $(q_0,p_1)$ |
+| $(q_0,p_1)$ | $(q_1,p_0)$ | $(q_0,p_1)$ |
+| $(q_1,p_1)$ | $(q_1,p_0)$ | $(q_0,p_1)$ |
+
+$F=\{(q_1,p_0),(q_0,p_1),(q_1,p_1)\}$
+:::
+::: {.column width="50%"}
+![](images/afd-uniao.png){width="100%"}
+
+- $(q_1,p_1)$ é **inalcançável**: pode ser removido.
+- $L(M)=\{a,b\}^+$: só $\varepsilon$ é rejeitada.
+:::
+::::
+
+## Fechamento sob o complemento
+
+::: {.teorema}
+**Teorema.** A classe das linguagens regulares é **fechada sob a operação de complemento**.
+:::
+
+. . .
+
+Se $M=(Q,\Sigma,\delta,q_0,F)$ reconhece $A$, basta **trocar** finais e não finais:
+
+$$
+M'=(Q,\Sigma,\delta,q_0,Q\setminus F),\qquad L(M')=\Sigma^*\setminus A=\overline{A}
+$$
+
+. . .
+
+::: {.callout-warning}
+## Atenção
+Exige um AFD **completo**: se faltam transições, acrescente antes um **estado poço** (não final). Num AFN, trocar os finais **não** produz o complemento.
+:::
+
+# Minimização de AFDs {background-color="#2b2d31"}
+
+## Estados equivalentes
+
+**Minimizar**: obter um AFD equivalente com o **menor número de estados**.
+
+::: {.definicao}
+**Definição.** Em um AFD $M=(Q,\Sigma,\delta,q_0,F)$, os estados $p$ e $q$ são **equivalentes** ($p\equiv q$) se, para toda $w\in\Sigma^*$,
+$$
+\hat{\delta}(p,w)\in F\iff\hat{\delta}(q,w)\in F
+$$
+:::
+
+. . .
+
+São **distinguíveis** quando alguma cadeia leva um deles à aceitação e o outro à rejeição.
+
+## Método da tabela de pares
+
+1. **Inicialização**: marque todo par $\{p,q\}$ com um estado final e outro não final (distinguidos por $\varepsilon$).
+2. **Propagação**: marque $\{p,q\}$ se, para algum $a\in\Sigma$, o par $\{\delta(p,a),\delta(q,a)\}$ já está marcado. Repita até **não haver novas marcações**.
+3. **Equivalência**: $p\equiv q$ se, e somente se, $\{p,q\}$ **não** foi marcado.
+4. **Construção**: cada classe $[p]$ vira um estado, com $\delta_{\min}([p],a)=[\delta(p,a)]$; inicial: a classe do inicial; finais: as classes com estados finais.
+
+## Exemplo de minimização
+
+:::: {.columns}
+::: {.column width="40%"}
+| $\delta$ | $0$ | $1$ |
+|:--:|:--:|:--:|
+| 0 | 1 | 2 |
+| 1 | 3 | 4 |
+| 2 | 4 | 3 |
+| 3* | 5 | 5 |
+| 4* | 5 | 5 |
+| 5* | 5 | 5 |
+
+::: {.nota}
+\* estados finais
+:::
+:::
+::: {.column width="60%"}
+- Início: marcados os pares entre $\{0,1,2\}$ e $\{3,4,5\}$.
+- $\{0,1\}$: com $0$, vão para $\{1,3\}$, marcado. **Marca**. Idem $\{0,2\}$.
+- $\{1,2\}$: vão para $\{3,4\}$ e $\{4,3\}$, nunca marcados.
+- $3$, $4$ e $5$: finais, todos vão para $5$.
+
+$$
+Q/{\equiv}=\{\{0\},\{1,2\},\{3,4,5\}\}
+$$
+
+De 6 para **3 estados**.
+:::
+::::
+
+# Autômatos finitos não determinísticos {background-color="#2b2d31"}
+
+## Não determinismo
+
+- De um estado, com o mesmo símbolo, pode haver **mais de uma** transição.
+- Transições $\varepsilon$: mudam de estado **sem consumir** símbolo.
+
+::: {.definicao}
+**Definição.** Um **AFN** é uma 5-upla $(Q,\Sigma,\delta,q_0,F)$, com $Q$, $\Sigma$, $q_0$ e $F$ como no AFD e
+$$
+\delta:Q\times\Sigma_\varepsilon\rightarrow\mathcal{P}(Q),\qquad\Sigma_\varepsilon=\Sigma\cup\{\varepsilon\}
+$$
+:::
+
+. . .
+
+O AFN **não aumenta** o poder de reconhecimento do AFD, mas simplifica o projeto de muitas máquinas.
+
+## Exemplo de AFN
+
+:::: {.columns}
+::: {.column width="45%"}
+![](images/afn1.png){width="100%"}
+:::
+::: {.column width="55%"}
+| Estado | $a$ | $b$ | $\varepsilon$ |
+|:------:|:---:|:---:|:-------------:|
+| $q_0$ | $\emptyset$ | $\{q_1\}$ | $\{q_2\}$ |
+| $q_1$ | $\{q_1,q_2\}$ | $\{q_2\}$ | $\emptyset$ |
+| $q_2$ | $\{q_0\}$ | $\emptyset$ | $\emptyset$ |
+
+- $\delta(q_1,a)=\{q_1,q_2\}$: **escolha**.
+- $\delta(q_0,\varepsilon)=\{q_2\}$: salto sem ler.
+- $q_0$ é inicial e final.
+:::
+::::
+
+## Computação de $bba$
+
+- Antes de ler: $\{q_0,q_2\}$ (o $\varepsilon$ leva $q_0$ a $q_2$).
+- Lê $b$: $\delta(q_0,b)=\{q_1\}$, $\delta(q_2,b)=\emptyset$ → $\{q_1\}$.
+- Lê $b$: $\{q_2\}$. Lê $a$: $\{q_0\}$, **final**.
+
+$$
+q_0\xrightarrow{b}q_1\xrightarrow{b}q_2\xrightarrow{a}q_0\qquad\Rightarrow\qquad bba\in L(M)
+$$
+
+. . .
+
+As múltiplas computações formam uma **árvore**:
+
+![](images/computa-afn.png){height="230px" fig-align="center"}
+
+## Aceitação em um AFN
+
+- Uma cadeia é **aceita** se **existe pelo menos uma** computação que consome toda a cadeia e termina em estado final.
+- As demais computações podem falhar: basta **uma** bem-sucedida.
+
+. . .
+
+**Transições inexistentes**: no diagrama, $\delta$ parece **parcial**. Na definição, é **total**:
+
+$$
+\delta(q_0,a)=\emptyset
+$$
+
+não quer dizer "indefinida", mas "**nenhum** estado possível".
+
+# Conversão de AFN para AFD {background-color="#2b2d31"}
+
+## Simular todas as computações
+
+::: {.teorema}
+**Teorema.** Para todo autômato finito não determinístico existe um autômato finito determinístico equivalente.
+:::
+
+. . .
+
+- Em vez de **um** estado, o AFN está em um **conjunto** de estados possíveis.
+- Cada estado do AFD representa um **subconjunto** de $Q$.
+- $Q=\{1,2,3\}$: $\mathcal{P}(Q)=\{\emptyset,\{1\},\{2\},\{3\},\{1,2\},\{1,3\},\{2,3\},\{1,2,3\}\}$.
+- Um AFN com $k$ estados gera um AFD com **até $2^k$** estados, em geral bem menos **alcançáveis**.
+
+## $\varepsilon$-fecho
+
+O **$\varepsilon$-fecho** $E(q)$ reúne os estados alcançáveis a partir de $q$ por **zero ou mais** transições $\varepsilon$:
+
+$$
+E(q)=\{p\in Q\mid q\overset{\varepsilon^*}{\longrightarrow}p\},\qquad E(R)=\bigcup_{q\in R}E(q)
+$$
+
+- $q\in E(q)$ sempre; $E(\emptyset)=\emptyset$.
+- No AFN do exemplo: $E(q_0)=\{q_0,q_2\}$.
+
+. . .
+
+$\delta$ **estendida a conjuntos**: $\delta(R,a)=\bigcup_{r\in R}\delta(r,a)$, com $\delta(\emptyset,a)=\emptyset$.
+
+## A construção dos subconjuntos
+
+Do AFN $N=(Q,\Sigma,\delta,q_0,F)$, construímos o AFD $M=(Q',\Sigma,\delta',q_0',F')$:
+
+- $Q'\subseteq\mathcal{P}(Q)$;
+- $\delta'(R,a)=E(\delta(R,a))$: transição com $a$, seguida de transições $\varepsilon$;
+- $q_0'=E(q_0)$;
+- $F'=\{R\in Q'\mid R\cap F\neq\emptyset\}$: conjuntos com algum estado final do AFN.
+
+. . .
+
+Por indução em $|w|$: $\hat{\delta}'(q_0',w)$ é o conjunto dos estados em que $N$ pode estar após ler $w$. Logo, $L(M)=L(N)$.
+
+## Exemplo de conversão
+
+Aplicando a construção ao AFN do exemplo, a partir de $q_0'=E(q_0)=\{q_0,q_2\}$:
+
+| $R$ | $\delta'(R,a)$ | $\delta'(R,b)$ |
+|:---:|:---:|:---:|
+| $\{q_0,q_2\}$ \* | $E(\{q_0\})=\{q_0,q_2\}$ | $E(\{q_1\})=\{q_1\}$ |
+| $\{q_1\}$ | $E(\{q_1,q_2\})=\{q_1,q_2\}$ | $E(\{q_2\})=\{q_2\}$ |
+| $\{q_1,q_2\}$ | $E(\{q_0,q_1,q_2\})=\{q_0,q_1,q_2\}$ | $\{q_2\}$ |
+| $\{q_2\}$ | $\{q_0,q_2\}$ | $\emptyset$ |
+| $\{q_0,q_1,q_2\}$ \* | $\{q_0,q_1,q_2\}$ | $E(\{q_1,q_2\})=\{q_1,q_2\}$ |
+
+. . .
+
+Finais (\*): os conjuntos que contêm $q_0$. São **5 estados** alcançáveis mais o poço $\emptyset$, contra $2^3=8$ possíveis.
+
+## Para refletir
+
+1. Liste, em **ordem canônica**, as cadeias de $\{a,b\}^*$ com comprimento até 3. Quantas há de comprimento $n$?
+2. Para $L_1=\{a,ab\}$ e $L_2=\{\varepsilon,b\}$, calcule $L_1L_2$ e $L_2L_1$. A concatenação é comutativa?
+3. Construa um AFD para as cadeias binárias que representam **múltiplos de 3**.
+4. Use o **autômato produto** para a interseção de "quantidade par de $0$s" com "termina em $1$". Que estados seriam finais na união?
+5. Por que a construção do **complemento** exige um AFD completo e não funciona num AFN?
+6. Aplique a **minimização** aos seus AFDs. Eles já eram mínimos?
+
+::: {.nota}
+Exercícios completos no fim do [Capítulo 4](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html#exercícios).
+:::

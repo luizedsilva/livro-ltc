@@ -1,0 +1,46 @@
+# Slides das aulas de Teoria de Linguagens e Compiladores (Quarto + reveal.js),
+# feitos a partir do livro.
+#
+# Gerar:      quarto render slides         (saída em slides/_site)
+# Publicar:   o workflow do livro copia slides/_site para _book/slides
+project:
+  type: default
+  output-dir: _site
+
+lang: pt-BR
+
+# Os mesmos filtros do livro:
+# - simulacao.lua: os blocos ::: {.simulacao sim=...} viram os simuladores do simtlc;
+# - simples.lua: os blocos {.simples .executavel} viram editores do jswi.
+filters:
+  - ../simulacao.lua
+  - ../simples.lua
+
+simtlc-url: "https://luizedsilva.github.io/simtlc/"
+jswi-url: "https://luizedsilva.github.io/jswi/"
+# Nos slides, editor e terminal ficam lado a lado.
+jswi-layout: page
+
+syntax-definitions:
+  - ../simples.xml
+  - ../mvs.xml
+
+syntax-highlighting: github
+
+author: "Luiz Eduardo da Silva"
+
+format:
+  revealjs:
+    theme: [default, slides.scss]
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: c/t
+    hash: true
+    footer: "Teoria de Linguagens e Compiladores · Luiz Eduardo da Silva"
+    menu: true
+    transition: none
+    code-overflow: wrap
+    code-line-numbers: false
+    link-external-newwindow: true
+    include-after-body: jswi-reveal.html

@@ -136,7 +136,8 @@ local function process_div(el)
   -- =========================
   -- HTML
   -- =========================
-  if FORMAT:match("html") then
+  -- "revealjs" (slides das aulas, em slides/) também é HTML
+  if FORMAT:match("html") or FORMAT:match("revealjs") then
     local sim = el.attributes["sim"]
     if sim and sim ~= "" then
       local text = ""
@@ -286,7 +287,7 @@ end
 function CodeBlock(el)
   if el.classes:includes("simtlc") then
     local sim = el.attributes["sim"] or ""
-    if FORMAT:match("html") and sim ~= "" then
+    if (FORMAT:match("html") or FORMAT:match("revealjs")) and sim ~= "" then
       return pandoc.RawBlock("html", simtlc_html(sim, el.text, el.attributes, el.identifier))
     end
     return pandoc.CodeBlock(el.text, pandoc.Attr(el.identifier or "", {}, {}))
@@ -304,7 +305,7 @@ end
 -- outros formatos o livro é um documento só: o link vira "#sim-er-af", que o Pandoc
 -- resolve (no EPUB, para o arquivo do capítulo; no PDF, pelo \label do bloco).
 function Link(el)
-  if FORMAT:match("html") then return nil end
+  if FORMAT:match("html") or FORMAT:match("revealjs") then return nil end
   local frag = el.target:match("^[^/:#]+%.qmd#(.+)$")
   if frag then
     el.target = "#" .. frag

@@ -1,0 +1,551 @@
+---
+title: "Máquina de Turing e decidibilidade"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 7"
+---
+
+## Objetivos da aula
+
+- Definir formalmente a **máquina de Turing** e sua função de transição
+- Acompanhar uma computação por **configurações instantâneas**
+- Distinguir **reconhecer** e **decidir** uma linguagem
+- Mostrar problemas **decidíveis** para linguagens regulares e livres de contexto
+- Entender por que o **problema da parada** é indecidível
+
+::: {.nota}
+Material completo: [Capítulo 6 do livro](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html)
+:::
+
+# A máquina de Turing {background-color="#2b2d31"}
+
+## Além dos autômatos
+
+- **Autômato finito**: só a memória interna dos estados.
+- **Autômato com pilha**: memória ilimitada, mas só no topo (LIFO).
+- Ainda há problemas que **nenhum dos dois** resolve.
+
+. . .
+
+- **Alan Turing, 1936**: um modelo matemático de **computação**.
+- Elementos simples, mas suficientes para representar **qualquer procedimento algorítmico**.
+- Dá uma **definição formal** do que é computar.
+
+## Fita, cabeçote e estados
+
+:::: {.columns}
+::: {.column width="40%"}
+![](imagens-aulas/aula07-ilustracao-turing.jpeg){width="100%"}
+:::
+::: {.column width="60%"}
+- Uma **fita potencialmente ilimitada**: é a memória.
+- A entrada ocupa as primeiras células; as demais contêm o **branco** $\sqcup$.
+- Um **cabeçote de leitura e escrita**: lê, **substitui** o símbolo e move-se para a **esquerda** ou para a **direita**.
+- Um conjunto **finito de estados** controla tudo.
+:::
+::::
+
+. . .
+
+A fita é também **memória de trabalho**: a máquina marca, apaga e volta a consultar posições.
+
+## O que muda em relação ao autômato finito
+
+| | Autômato finito | Máquina de Turing |
+|---|---|---|
+| Fita | só leitura | **leitura e escrita** |
+| Cabeçote | só para a direita | **esquerda e direita** |
+| Memória | estados | estados + **fita ilimitada** |
+| Fim | ao terminar a entrada | ao entrar em $q_{\mathrm{aceita}}$ ou $q_{\mathrm{rejeita}}$ |
+
+. . .
+
+Se nenhum desses estados for alcançado, a máquina **pode executar para sempre**.
+
+## Definição formal
+
+::: {.definicao}
+**Definição.** Uma **máquina de Turing** é uma 7-upla
+$$M=(Q,\Sigma,\Gamma,\delta,q_0,q_{\mathrm{aceita}},q_{\mathrm{rejeita}})$$
+:::
+
+- $Q$: conjunto finito de **estados**; $q_0$: estado **inicial**
+- $\Sigma$: alfabeto de **entrada**, sem o branco $\sqcup$
+- $\Gamma$: alfabeto da **fita**, com $\Sigma \subseteq \Gamma$ e $\sqcup\in\Gamma$
+- $\delta$: função de **transição**
+- $q_{\mathrm{aceita}}$ e $q_{\mathrm{rejeita}}$: as duas **decisões finais**
+
+. . .
+
+$\Gamma$ pode ter símbolos **auxiliares** (como $x$, para marcar posições já processadas).
+
+## A função de transição
+
+$$
+\delta:Q\times\Gamma \longrightarrow Q\times\Gamma\times\{E,D,P\}
+$$
+
+Do **estado atual** e do **símbolo lido**, decide três ações: próximo estado, símbolo a escrever e movimento.
+
+| Transição | Efeito |
+|---|---|
+| $\delta(q,a)=(r,b,E)$ | escreve $b$, vai para $r$, move para a **esquerda** |
+| $\delta(q,a)=(r,b,D)$ | escreve $b$, vai para $r$, move para a **direita** |
+| $\delta(q,a)=(r,b,P)$ | escreve $b$, vai para $r$, **permanece** |
+
+## Funcionamento
+
+- Entrada $w=w_1w_2\ldots w_n$ em células consecutivas; o resto é $\sqcup$.
+- No livro, a fita é ilimitada **nas duas direções** (mesmo poder do modelo limitado à esquerda).
+- Início: estado $q_0$, cabeçote sobre $w_1$.
+
+. . .
+
+- Em $q_{\mathrm{aceita}}$: a entrada é **aceita**.
+- Em $q_{\mathrm{rejeita}}$: a entrada é **rejeitada**.
+- Nenhum dos dois: a execução **continua indefinidamente**.
+
+. . .
+
+Essa última possibilidade separa **reconhecer** de **decidir**.
+
+## Configuração instantânea
+
+Uma configuração registra estado, fita e posição do cabeçote:
+
+$$
+\langle u,q,av\rangle
+$$
+
+- $u$: conteúdo à **esquerda** do cabeçote
+- $q$: estado atual
+- $a$: símbolo **sob o cabeçote**
+- $v$: restante à direita
+
+. . .
+
+Exemplo: $\langle 010,q_4,010\rangle$: estado $q_4$, cabeçote sobre o primeiro $0$ de $010$.
+
+::: {.nota}
+Nos autômatos finitos a configuração é $[q,w]$; aqui usa-se $\langle\;\rangle$ e guarda-se também a parte à esquerda.
+:::
+
+## A relação de sucessão $\vdash$
+
+| Transição | Passo |
+|---|---|
+| $\delta(q,a)=(p,b,D)$ | $\langle u,q,av\rangle \vdash \langle ub,p,v\rangle$ |
+| $\delta(q,a)=(p,b,E)$ | $\langle xc,q,av\rangle \vdash \langle x,p,cbv\rangle$ |
+| $\delta(q,a)=(p,b,P)$ | $\langle u,q,av\rangle \vdash \langle u,p,bv\rangle$ |
+
+. . .
+
+- Configuração inicial: $\langle \varepsilon,q_0,w\rangle$ (só brancos à esquerda).
+- Uma computação: $C_0\vdash C_1\vdash C_2\vdash\cdots\vdash C_k$.
+- $\vdash^*$: zero ou mais passos.
+
+# Um exemplo: $w.w$ {background-color="#2b2d31"}
+
+## A linguagem $L=\{w.w\mid w\in\{a,b\}^*\}$
+
+Duas cópias idênticas de $w$ separadas por `.`: $ab.ab\in L$, mas $ab.ba\notin L$.
+
+. . .
+
+**Estratégia** (em zigue-zague):
+
+1. Marca com $x$ o primeiro símbolo não marcado antes do `.`; o **estado** memoriza se era $a$ ou $b$.
+2. Atravessa o `.` e procura o primeiro símbolo não marcado da segunda parte.
+3. Se for igual, marca com $x$; senão, **rejeita**.
+4. Volta ao início da fita e repete.
+5. Ao achar o `.` com a primeira parte toda marcada: verifica se a segunda também está.
+
+## A máquina
+
+$Q = \{q_0, q_a, q_b, q_{a2}, q_{b2}, q_{ret}, q_{check}, q_f, q_r\}$, $\Sigma = \{a,b,.\}$, $\Gamma = \{a,b,.,x,\sqcup\}$, $q_{\mathrm{aceita}} = q_f$, $q_{\mathrm{rejeita}} = q_r$.
+
+| Estado | $a$ | $b$ | $x$ | $\text{.}$ | $\sqcup$ |
+|:------:|:---:|:---:|:---:|:----------:|:----:|
+| **$q_0$** | $(q_a,x,D)$ | $(q_b,x,D)$ | $(q_0,x,D)$ | $(q_{check},.,D)$ | — |
+| **$q_a$** | $(q_a,a,D)$ | $(q_a,b,D)$ | $(q_a,x,D)$ | $(q_{a2},.,D)$ | — |
+| **$q_b$** | $(q_b,a,D)$ | $(q_b,b,D)$ | $(q_b,x,D)$ | $(q_{b2},.,D)$ | — |
+| **$q_{a2}$** | $(q_{ret},x,E)$ | $(q_r,b,D)$ | $(q_{a2},x,D)$ | — | $(q_r,\sqcup,D)$ |
+| **$q_{b2}$** | $(q_r,a,D)$ | $(q_{ret},x,E)$ | $(q_{b2},x,D)$ | — | $(q_r,\sqcup,D)$ |
+| **$q_{ret}$** | $(q_{ret},a,E)$ | $(q_{ret},b,E)$ | $(q_{ret},x,E)$ | $(q_{ret},.,E)$ | $(q_0,\sqcup,D)$ |
+| **$q_{check}$** | $(q_r,a,D)$ | $(q_r,b,D)$ | $(q_{check},x,D)$ | — | $(q_f,\sqcup,D)$ |
+
+::: {.nota}
+Transição não definida (—): a máquina para em $q_r$.
+:::
+
+## O diagrama
+
+![](images/mt-w.w.png){height="400px" fig-align="center"}
+
+## Papel de cada estado
+
+- $q_a$, $q_b$: **memorizam** o símbolo marcado e andam até o `.`.
+- $q_{a2}$, $q_{b2}$: pulam os $x$ e comparam o primeiro símbolo não marcado.
+- $q_{ret}$: volta para a esquerda até o branco antes da entrada.
+- $q_0$: pula os $x$ e pega o próximo símbolo da primeira parte.
+- $q_{check}$: confere que não sobrou nada na segunda parte.
+
+. . .
+
+Sem `.` (chega a $\sqcup$ em $q_a$ ou $q_b$) ou com dois `.` (lê `.` em $q_{a2}$, $q_{b2}$ ou $q_{check}$): **rejeita**.
+
+## Computação para $ab.ab$
+
+$$
+\begin{aligned}
+&\langle\varepsilon,q_0,ab.ab\rangle \vdash \langle x,q_a,b.ab\rangle \vdash \langle xb,q_a,.ab\rangle\\
+\vdash\;&\langle xb.,q_{a2},ab\rangle \vdash \langle xb,q_{ret},.xb\rangle\\
+\vdash^*\;&\langle\varepsilon,q_{ret},\sqcup xb.xb\rangle \vdash \langle\sqcup,q_0,xb.xb\rangle
+\end{aligned}
+$$
+
+. . .
+
+O primeiro par $a$–$a$ está marcado. Em resumo:
+
+$$
+\langle\varepsilon,q_0,ab.ab\rangle
+\vdash^* \langle\sqcup,q_0,xb.xb\rangle
+\vdash^* \langle\sqcup,q_0,xx.xx\rangle
+\vdash^* \langle\sqcup xx.xx\sqcup,q_f,\sqcup\rangle
+$$
+
+Termina em $q_f$: $ab.ab\in L$.
+
+## E para $ab.ba$?
+
+- Marca o $a$ da primeira parte e passa a procurar um $a$ depois do `.`.
+- O primeiro símbolo não marcado da segunda parte é $b$.
+- Incompatibilidade: transição $\delta(q_{a2},b)=(q_r,b,D)$ e a máquina **rejeita**.
+
+. . .
+
+::: {.callout-note}
+## A fita como memória de trabalho
+O símbolo auxiliar $x$ registra **onde** a máquina já passou; os estados registram **o que** ela procura.
+:::
+
+## Simulador de máquina de Turing
+
+::: {#sim-mt .simulacao sim="mt" entrada="ab.ab" titulo="Máquina de Turing" url="https://luizedsilva.github.io/simtlc/mt/" height="400"}
+```
+# L = { w.w | w ∈ {a,b}* }: marca com x cada símbolo comparado
+inicial: q0
+aceita: qf
+rejeita: qr
+entrada: a, b, .
+δ(q0, a) = (qa, x, D)
+δ(q0, b) = (qb, x, D)
+δ(q0, x) = (q0, x, D)
+δ(q0, .) = (qcheck, ., D)
+δ(qa, a) = (qa, a, D)
+δ(qa, b) = (qa, b, D)
+δ(qa, x) = (qa, x, D)
+δ(qa, .) = (qa2, ., D)
+δ(qb, a) = (qb, a, D)
+δ(qb, b) = (qb, b, D)
+δ(qb, x) = (qb, x, D)
+δ(qb, .) = (qb2, ., D)
+δ(qa2, a) = (qret, x, E)
+δ(qa2, b) = (qr, b, D)
+δ(qa2, x) = (qa2, x, D)
+δ(qa2, _) = (qr, _, D)
+δ(qb2, a) = (qr, a, D)
+δ(qb2, b) = (qret, x, E)
+δ(qb2, x) = (qb2, x, D)
+δ(qb2, _) = (qr, _, D)
+δ(qret, a) = (qret, a, E)
+δ(qret, b) = (qret, b, E)
+δ(qret, x) = (qret, x, E)
+δ(qret, .) = (qret, ., E)
+δ(qret, _) = (q0, _, D)
+δ(qcheck, x) = (qcheck, x, D)
+δ(qcheck, a) = (qr, a, D)
+δ(qcheck, b) = (qr, b, D)
+δ(qcheck, _) = (qf, _, D)
+```
+:::
+
+## Usando o simulador
+
+- Uma transição por linha: `δ(q0, a) = (q1, x, D)`, ou `d(q0, a) = ...`, ou `q0, a -> q1, x, D`.
+- Movimentos `D`, `E` e `P`; o branco $\sqcup$ é escrito `_`.
+- Linhas `inicial:`, `aceita:`, `rejeita:`; `#` inicia comentário.
+
+. . .
+
+- Gera a **tabela de transição** e o **diagrama**.
+- Executa passo a passo, para a frente e para trás, mostrando a fita e a **configuração instantânea** $\langle u, q, av \rangle$.
+
+# Reconhecer e decidir {background-color="#2b2d31"}
+
+## Turing-reconhecível × decidível
+
+- **Turing-reconhecível**: existe uma MT que **aceita** toda cadeia da linguagem; para as demais, pode rejeitar **ou não parar**.
+- **Turing-decidível**: existe uma MT que **sempre termina**, aceitando ou rejeitando.
+
+| Máquina | $w$ na linguagem | $w$ fora da linguagem |
+|---|---|---|
+| **Decisor** | aceita e termina | rejeita e termina |
+| **Reconhecedor** | aceita e termina | rejeita **ou não termina** |
+
+. . .
+
+Toda linguagem decidível é reconhecível; a recíproca **não vale**.
+
+## Problemas de decisão
+
+- Um **problema de decisão** tem resposta **sim** ou **não** (ex.: o número é par?).
+- Formulado como linguagem: dado $w\in\Sigma^*$, vale $w\in A$?
+
+::: {.definicao}
+**Definição.** Uma linguagem $A$ é **decidível** se existe uma MT que, para toda entrada $w$, **termina** e aceita $w$ se $w\in A$, rejeita $w$ se $w\notin A$. Tal máquina é um **decisor** para $A$.
+:::
+
+. . .
+
+- A condição de **término** é essencial.
+- Decidibilidade **não exige eficiência**: isso é assunto da complexidade.
+
+# Problemas decidíveis {background-color="#2b2d31"}
+
+## Aceitação para AFDs
+
+$$
+A_{\mathrm{AFD}}=\{\langle B,w\rangle\mid B\text{ é um AFD que aceita }w\}
+$$
+
+$\langle B,w\rangle$ é a **codificação** do autômato e da cadeia: o problema vira uma linguagem.
+
+::: {.teorema}
+**Teorema.** $A_{\mathrm{AFD}}$ é decidível.
+:::
+
+. . .
+
+$M_1$: verifica a codificação, **simula** $B$ sobre $w$ e aceita se parar em estado final.
+
+Termina: uma transição por símbolo e $w$ é finita.
+
+## Aceitação para AFNs e expressões regulares
+
+::: {.teorema}
+**Teorema.** $A_{\mathrm{AFN}}$ e $A_{\mathrm{ER}}$ são decidíveis.
+:::
+
+- $M_2$: converte o AFN em AFD (**construção dos subconjuntos**) e executa $M_1$.
+- $M_3$: converte a ER em AFN e executa $M_2$.
+
+. . .
+
+::: {.callout-note}
+## Estratégia recorrente
+**Reduzir** o problema a outro já sabidamente decidível, por uma conversão efetiva que preserva a linguagem.
+:::
+
+## Vacuidade de AFDs
+
+$$
+V_{\mathrm{AFD}}=\{\langle A\rangle\mid A\text{ é um AFD e }L(A)=\emptyset\}
+$$
+
+::: {.teorema}
+**Teorema.** $V_{\mathrm{AFD}}$ é decidível.
+:::
+
+$M_4$ faz uma busca nos estados **alcançáveis**:
+
+1. Marca o estado inicial.
+2. Marca os estados alcançados a partir dos marcados, até não haver novos.
+3. Se nenhum estado final foi marcado, **aceita** ($L(A)=\emptyset$); senão, rejeita.
+
+Termina porque o número de estados é **finito**.
+
+## Equivalência de AFDs
+
+$$
+EQ_{\mathrm{AFD}}=\{\langle A,B\rangle\mid L(A)=L(B)\}
+$$
+
+::: {.teorema}
+**Teorema.** $EQ_{\mathrm{AFD}}$ é decidível.
+:::
+
+Constrói o AFD $C$ da **diferença simétrica**:
+
+$$
+L(C)=(L(A)\cap\overline{L(B)})\cup(\overline{L(A)}\cap L(B))
+$$
+
+e executa $M_4$: $L(C)=\emptyset$ se, e somente se, $L(A)=L(B)$.
+
+::: {.nota}
+A equivalência é **reduzida** à vacuidade.
+:::
+
+## Pertinência para GLCs
+
+$$
+A_{\mathrm{GLC}}=\{\langle G,w\rangle\mid G\text{ é uma GLC que gera }w\}
+$$
+
+::: {.teorema}
+**Teorema.** $A_{\mathrm{GLC}}$ é decidível.
+:::
+
+$M_5$:
+
+1. Converte $G$ para a **forma normal de Chomsky**.
+2. Se $|w|=n\geq1$, enumera as derivações com $2n-1$ passos (se $w=\varepsilon$, testa à parte).
+3. Aceita se alguma gerar $w$; senão, rejeita.
+
+Há um **limite finito** de derivações a examinar: a busca termina.
+
+## Vacuidade para GLCs
+
+$$
+V_{\mathrm{GLC}}=\{\langle G\rangle\mid L(G)=\emptyset\}
+$$
+
+::: {.teorema}
+**Teorema.** $V_{\mathrm{GLC}}$ é decidível.
+:::
+
+$M_6$ marca os símbolos que **geram cadeias terminais**:
+
+1. Marca todos os terminais.
+2. Marca $A$ se existe $A\rightarrow U_1\cdots U_k$ com todos os $U_i$ marcados (ou $A\rightarrow\varepsilon$).
+3. Repete até não marcar nada novo.
+4. Se $S$ não foi marcado, **aceita**; senão, rejeita.
+
+## Equivalência de GLCs e linguagens livres de contexto
+
+::: {.teorema}
+**Teorema.** $EQ_{\mathrm{GLC}}=\{\langle G,H\rangle\mid L(G)=L(H)\}$ **não** é decidível.
+:::
+
+- Para AFDs, diferença simétrica + vacuidade; para GLCs, não há algoritmo geral.
+- A prova usa redução de outros problemas indecidíveis (fora do escopo).
+
+. . .
+
+::: {.teorema}
+**Teorema.** Toda linguagem livre de contexto é decidível.
+:::
+
+$M_7$: dada $w$, executa $M_5$ sobre $\langle G,w\rangle$, com $L(G)=A$.
+
+::: {.nota}
+"Esta cadeia pertence à linguagem?" é decidível; "estas gramáticas geram a mesma linguagem?" não.
+:::
+
+# O problema da parada {background-color="#2b2d31"}
+
+## Aceitação para máquinas de Turing
+
+$$
+A_{\mathrm{MT}}=\{\langle M,w\rangle\mid M\text{ é uma MT que aceita }w\}
+$$
+
+::: {.teorema}
+**Teorema.** $A_{\mathrm{MT}}$ é Turing-reconhecível, mas **não é decidível**.
+:::
+
+. . .
+
+A **máquina de Turing universal** $U$ recebe $\langle M,w\rangle$ e **simula** $M$ sobre $w$:
+
+- aceita se $M$ aceita; rejeita se $M$ rejeita;
+- se $M$ não para, $U$ **também não para**.
+
+$U$ reconhece $A_{\mathrm{MT}}$, mas não é um decisor.
+
+## A prova: a máquina $D$
+
+Suponha um decisor $H$ para $A_{\mathrm{MT}}$: sempre termina, aceitando se $M$ aceita $w$ e rejeitando caso contrário (**mesmo se $M$ entra em laço**).
+
+. . .
+
+Com $H$, construa $D$, que recebe $\langle M\rangle$:
+
+1. Executa $H$ sobre $\langle M,\langle M\rangle\rangle$: $M$ aceita **sua própria descrição**?
+2. Se $H$ diz que sim, $D$ **rejeita**.
+3. Se $H$ diz que não, $D$ **aceita**.
+
+. . .
+
+$D$ sempre termina e faz **o contrário** de $H$. É a ideia da **diagonalização**.
+
+## A contradição: $D$ sobre $\langle D\rangle$
+
+- **Caso 1:** $D$ aceita $\langle D\rangle$. Então $H$ diz "aceita" e, por construção, $D$ **rejeita**. Contradição.
+- **Caso 2:** $D$ rejeita $\langle D\rangle$. Então $H$ diz "não aceita" e $D$ **aceita**. Contradição.
+
+. . .
+
+Logo, **$H$ não existe**: $A_{\mathrm{MT}}$ é indecidível.
+
+::: {.callout-note}
+## Três ingredientes
+Um decisor universal suposto; uma máquina que **inverte** sua resposta; a **autorreferência** (máquinas codificadas como cadeias).
+:::
+
+## Indecidibilidade da parada
+
+$$
+HALT_{\mathrm{MT}}=\{\langle M,w\rangle\mid M\text{ termina sua execução sobre }w\}
+$$
+
+::: {.teorema}
+**Teorema.** $HALT_{\mathrm{MT}}$ não é decidível.
+:::
+
+Se existisse um decisor $K$ para a parada, haveria um decisor para $A_{\mathrm{MT}}$:
+
+1. Executa $K$ sobre $\langle M,w\rangle$; se $M$ não termina, **rejeita**.
+2. Se termina, simula $M$ sobre $w$ e dá a mesma resposta.
+
+. . .
+
+Isso contradiz a indecidibilidade de $A_{\mathrm{MT}}$: é uma **redução**.
+
+## Consequências para programas
+
+- Não há procedimento geral que diga, para **qualquer** programa e **qualquer** entrada, se ele termina.
+- Isso **não impede** analisar programas específicos: métodos estáticos, testes, análises especializadas.
+- Nenhuma ferramenta, **nem um compilador**, resolve todos os casos.
+
+. . .
+
+Antes de procurar um algoritmo, é preciso perguntar se ele **pode existir**.
+
+## Quadro-resumo
+
+| Problema | Resultado |
+|---|---|
+| Aceitação por AFD, AFN ou expressão regular | Decidível |
+| Vacuidade e equivalência de AFDs | Decidível |
+| Pertinência e vacuidade para GLCs | Decidível |
+| Equivalência entre duas GLCs | **Indecidível** |
+| Aceitação para máquinas de Turing | **Indecidível** |
+| Problema da parada | **Indecidível** |
+
+. . .
+
+Uma representação finita **não garante** que toda propriedade seja decidível; e um problema decidível não torna decidíveis os problemas vizinhos.
+
+## Para refletir
+
+1. Construa MTs para decidir $\{a^nb^nc^n\mid n\geq0\}$ e os palíndromos sobre $\{a,b\}$; teste-as no simulador.
+2. Escreva as configurações instantâneas da máquina de $w.w$ para $ab.ab$ e para $ab.ba$.
+3. Diferencie **reconhecer** e **decidir**. Dê uma linguagem reconhecível que não seja decidível.
+4. Por que as linguagens decidíveis são fechadas sob **complemento**? E as reconhecíveis?
+5. Como a **diferença simétrica** e o teste de vacuidade decidem a equivalência de dois AFDs?
+6. Um colega diz ter um programa que detecta **qualquer** laço infinito em C. Por que isso é impossível?
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 6](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html#exercícios).
+:::

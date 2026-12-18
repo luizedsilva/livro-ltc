@@ -40,6 +40,12 @@ jobs:
         run: |
           quarto render --to html
 
+      # Slides das aulas (projeto Quarto em slides/), publicados em /slides
+      - name: Render slides
+        run: |
+          quarto render slides
+          cp -rL slides/_site _book/slides
+
       # Configura o GitHub Pages
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -1,0 +1,881 @@
+---
+title: "Análise semântica e geração de código"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 9"
+---
+
+## Objetivos da aula
+
+- Distinguir **análise sintática** e **análise semântica**
+- Entender a **tradução dirigida por sintaxe**: definições e esquemas de tradução
+- Diferenciar **atributos sintetizados** e **herdados**
+- Construir uma **calculadora** com Flex e Bison usando `$$` e `$1`
+- **Gerar código para a MVS** durante a análise sintática
+- Implementar a **parte 3 do projeto**: tabela de símbolos, pilha semântica e tradução dos comandos
+
+::: {.nota}
+Material completo: [Capítulo 7 do livro](https://luizedsilva.github.io/livro-tlc/chapters/7-semantico-geracao.html)
+:::
+
+# Da sintática à semântica {background-color="#2b2d31"}
+
+## A forma não basta
+
+:::: {.columns}
+::: {.column width="50%"}
+```simples
+inteiro idade
+idade <- 20
+```
+
+```simples
+idade <- 20
+```
+:::
+::: {.column width="50%"}
+- Os dois trechos são **sintaticamente válidos**.
+- No segundo, `idade` **não foi declarada**: erro **semântico**.
+:::
+::::
+
+. . .
+
+- A **sintática** examina a organização dos símbolos segundo a gramática.
+- A **semântica** verifica se essa organização **tem significado** no programa.
+- Para isso, o compilador usa a **tabela de símbolos** e a **pilha semântica**.
+
+## O que a análise semântica verifica
+
+- **Declaração** dos identificadores
+- **Escopo** e visibilidade
+- **Tipos** dos operandos nas operações
+- **Compatibilidade** de atribuição
+- **Chamadas**: quantidade e tipos dos argumentos
+- **Estruturas de controle**: condições, laços e retornos
+
+. . .
+
+::: {.nota}
+Ela não garante a ausência de todos os erros: erros que dependem dos **valores de entrada** ou da execução continuam possíveis.
+:::
+
+## Exemplo: verificação de tipos
+
+:::: {.columns}
+::: {.column width="35%"}
+```simples
+inteiro x
+logico y
+
+x <- 10
+y <- V
+y <- x + y
+```
+:::
+::: {.column width="65%"}
+- `x` é **inteiro**; `y` é **lógico**.
+- `x + y` combina inteiro com lógico.
+- A linguagem decide: **rejeitar** ou **converter** o lógico para inteiro.
+- A atribuição a `y` é verificada pelas regras de **compatibilidade**.
+:::
+::::
+
+. . .
+
+As regras **não são universais**: há linguagens com conversões implícitas e outras que exigem conversões explícitas.
+
+## Da estrutura sintática à execução
+
+:::: {.columns}
+::: {.column width="60%"}
+```simples
+inteiro a b resultado
+
+a <- 10
+b <- 20
+resultado <- a + b
+```
+
+Em **triplas**:
+
+| | `op` | `arg1` | `arg2` |
+|:-:|:-:|:-:|:-:|
+| (0) | `<-` | `10` | `a` |
+| (1) | `<-` | `20` | `b` |
+| (2) | `+` | `a` | `b` |
+| (3) | `<-` | `(2)` | `resultado` |
+:::
+::: {.column width="40%"}
+![](images/semantico-geracao.png){height="420px"}
+:::
+::::
+
+## Por que uma representação intermediária?
+
+:::: {.columns}
+::: {.column width="50%"}
+![](images/representacao1.png){height="330px"}
+
+2 linguagens × 3 destinos: **6** tradutores
+:::
+::: {.column width="50%"}
+![](images/representacao2.png){height="330px"}
+
+2 tradutores + 3 geradores: **5** componentes
+:::
+::::
+
+. . .
+
+Com 3 linguagens e 5 destinos: **15** sem representação intermediária, **8** com ela. Além disso, ela favorece a **otimização**.
+
+## Formas de representação intermediária
+
+- **Árvore sintática abstrata**: a estrutura essencial, sem detalhes sintáticos.
+- **Código de três endereços**: operações simples, com temporários.
+- **Código para uma máquina virtual**: instruções de uma máquina abstrata.
+
+. . .
+
+Não são excludentes: AST → três endereços → otimização → código da máquina.
+
+No livro: a semântica sobre a estrutura sintática e a **geração direta de código para a MVS**.
+
+# Tradução dirigida por sintaxe {background-color="#2b2d31"}
+
+## A ideia central
+
+A tradução é **associada às regras gramaticais**: cada produção ganha regras semânticas ou ações.
+
+$$ E \rightarrow E_1 + T \qquad E.code = E_1.code \mathbin{\|} T.code \mathbin{\|} \text{"+"} $$
+
+- Os índices só distinguem as ocorrências do mesmo símbolo.
+- $\|$ é a **concatenação** de cadeias.
+
+. . .
+
+Para `3 + 4`, a tradução **pós-fixada** é `3 4 +`: uma máquina de pilha empilha `3` e `4`, e o `+` os substitui pela soma.
+
+## Definição dirigida por sintaxe × esquema de tradução
+
+:::: {.columns}
+::: {.column width="50%"}
+**Definição dirigida por sintaxe (DDS)**
+
+- associa **atributos** aos símbolos
+- regras dizem **o que** calcular
+
+$$ E.code = E_1.code \mathbin{\|} T.code \mathbin{\|} \text{"+"} $$
+:::
+::: {.column width="50%"}
+**Esquema de tradução**
+
+- associa **ações executáveis** às produções
+- a **posição** da ação diz **quando** ela executa
+
+```yacc
+E : E1 '+' T
+    { printf("+"); }
+```
+:::
+::::
+
+. . .
+
+Na prática, as duas abordagens são usadas **em conjunto**.
+
+## Atributos sintetizados e herdados
+
+::: {.definicao}
+**Definição.** Se $X$ é um símbolo gramatical e $a$ um de seus atributos, escrevemos $X.a$. O atributo é **sintetizado** se seu valor vem dos **filhos** do nó; é **herdado** se vem do **contexto**: pai ou irmãos.
+:::
+
+| | Sintetizado | Herdado |
+|---|---|---|
+| **Origem** | os filhos | contexto, pai ou irmãos |
+| **Direção** | de baixo para cima | do contexto para o símbolo |
+| **Exemplo** | valor de uma expressão | tipo de uma lista de variáveis |
+| **Uso** | avaliação e construção de código | tipos, escopo e contexto |
+
+## DDS para uma calculadora
+
+:::: {.columns}
+::: {.column width="35%"}
+$$
+\begin{aligned}
+L &\rightarrow E\ \backslash n\\
+E &\rightarrow E_1 + E_2\\
+E &\rightarrow E_1 * E_2\\
+E &\rightarrow \textit{num}
+\end{aligned}
+$$
+:::
+::: {.column width="65%"}
+| Produção | Regra semântica |
+|---|---|
+| $L \rightarrow E\ \backslash n$ | $L.val = E.val$ |
+| $E \rightarrow E_1 + E_2$ | $E.val = E_1.val + E_2.val$ |
+| $E \rightarrow E_1 * E_2$ | $E.val = E_1.val * E_2.val$ |
+| $E \rightarrow \textit{num}$ | $E.val = \textit{num.lexval}$ |
+:::
+::::
+
+. . .
+
+$val$ é um atributo **sintetizado**; $\textit{num.lexval}$ é o valor do token, dado pelo analisador léxico.
+
+## Avaliando `3 + 4 * 5`
+
+| Nó da árvore | Produção | Atributo |
+|:--|:--|:--|
+| folhas `3`, `4`, `5` | $E \rightarrow \textit{num}$ | $E.val = 3,\ 4,\ 5$ |
+| `4 * 5` | $E \rightarrow E_1 * E_2$ | $E.val = 4 \times 5 = 20$ |
+| `3 + 4 * 5` | $E \rightarrow E_1 + E_2$ | $E.val = 3 + 20 = 23$ |
+| linha completa | $L \rightarrow E\ \backslash n$ | $L.val = 23$ |
+
+. . .
+
+Com a multiplicação de **maior precedência**, ela fica abaixo da adição na árvore. Os atributos sobem **das folhas para a raiz**.
+
+## Esquema de tradução da calculadora
+
+| Produção | Ação semântica |
+|---|---|
+| $L \rightarrow E\ \backslash n$ | **imprimir** $E.val$ |
+| $E \rightarrow E_1 + E_2$ | $E.val = E_1.val + E_2.val$ |
+| $E \rightarrow E_1 * E_2$ | $E.val = E_1.val * E_2.val$ |
+| $E \rightarrow \textit{num}$ | $E.val = \textit{num.lexval}$ |
+
+. . .
+
+- No **Bison**, as ações vão **entre chaves**, após os símbolos.
+- `$1`, `$2`, ... são os valores do lado direito; `$$`, o do lado esquerdo.
+- O tipo dos valores: `YYSTYPE`, ou `%union` e `%type`.
+
+::: {.nota}
+**Avaliar** calcula o resultado agora; **gerar código** produz instruções que o calcularão depois.
+:::
+
+# A calculadora com Flex e Bison {background-color="#2b2d31"}
+
+## O processo de construção
+
+![](images/flex-bison.png){width="75%" fig-align="center"}
+
+- `calc.l` → **Flex** → `lexico.c` (função `yylex()`)
+- `calc.y` → **Bison** → `calc.c`, `calc.h` (`-d`, tokens) e `calc.output` (`-v`, estados LR)
+
+## Comunicação entre léxico e sintático
+
+:::: {.columns}
+::: {.column width="45%"}
+```yacc
+%token MAIS
+%token NUMERO
+```
+
+```lex
+[0-9]+ {
+    yylval = atoi(yytext);
+    return NUMERO;
+}
+```
+:::
+::: {.column width="55%"}
+- O sintático pede um token chamando **`yylex()`**.
+- `yylex()` **retorna o código** do token.
+- O **valor associado** vai em **`yylval`**.
+- `yytext` é o texto reconhecido.
+- O cabeçalho gerado pelo Bison dá aos dois os **mesmos códigos** de token.
+:::
+::::
+
+## As pilhas do analisador
+
+- **Pilha de análise**: símbolos e estados do analisador.
+- **Pilha de valores**: os valores semânticos dos símbolos.
+- As duas ficam **sincronizadas**: no *shift*, o valor do token também é empilhado.
+
+. . .
+
+:::: {.columns}
+::: {.column width="45%"}
+```yacc
+expr:
+    expr MAIS expr
+        { $$ = $1 + $3; }
+  | NUMERO
+        { $$ = $1; }
+```
+:::
+::: {.column width="55%"}
+- `$1`: a primeira `expr`
+- `$2`: o token `MAIS`
+- `$3`: a segunda `expr`
+- `$$`: a `expr` produzida pela **redução**
+:::
+::::
+
+## Arquivo `calc.l`
+
+:::: {.columns}
+::: {.column width="55%"}
+```lex
+%%
+[0-9]+     {
+              yylval = atoi(yytext);
+              return NUMERO;
+           }
+"+"        return MAIS;
+"-"        return MENOS;
+"*"        return VEZES;
+"/"        return DIV;
+"("        return ABRE;
+")"        return FECHA;
+[ \t]+     ;
+\n         return ENTER;
+%%
+```
+:::
+::: {.column width="45%"}
+- Cada padrão **retorna um token**.
+- Números levam o valor em `yylval`.
+- Espaços e tabulações são **descartados**.
+- A quebra de linha encerra uma expressão.
+- Um caractere desconhecido chama `yyerror`.
+:::
+::::
+
+## Arquivo `calc.y`
+
+:::: {.columns}
+::: {.column width="58%"}
+```yacc
+%left MAIS MENOS
+%left VEZES DIV
+%%
+calculo: calculo expr ENTER
+           { printf("resultado = %d\n", $2); }
+       |
+       ;
+expr : expr MAIS expr  { $$ = $1 + $3; }
+     | expr MENOS expr { $$ = $1 - $3; }
+     | expr VEZES expr { $$ = $1 * $3; }
+     | expr DIV expr   { $$ = $1 / $3; }
+     | ABRE expr FECHA { $$ = $2; }
+     | NUMERO          { $$ = $1; }
+     ;
+```
+:::
+::: {.column width="42%"}
+- `%left`: associatividade à esquerda; declarações **posteriores** têm **maior precedência**.
+- `calculo` reconhece uma **sequência** de expressões, cada uma terminada por `ENTER`.
+- Cada redução **calcula** o valor da expressão.
+:::
+::::
+
+## As ações percorrem a árvore
+
+![](images/arvore-expressao.png){width="80%" fig-align="center"}
+
+Árvore de derivação de `2 * 3 + 5`: cada ação é executada na **redução**, e os valores **sobem** pela árvore.
+
+## Gerando e usando a calculadora
+
+:::: {.columns}
+::: {.column width="50%"}
+```bash
+flex -o lexico.c calc.l
+bison -o calc.c calc.y -v -d
+gcc lexico.c calc.c -o calc
+```
+:::
+::: {.column width="50%"}
+```bash
+$ ./calc
+12 + 4
+resultado = 16
+2 * (3 + 4)
+resultado = 14
+2 + 3 + 4
+resultado = 9
+```
+:::
+::::
+
+. . .
+
+Erros sintáticos chamam **`yyerror()`**, que pode informar linha, coluna, token encontrado e tokens esperados.
+
+# Geração de código para a MVS {background-color="#2b2d31"}
+
+## Ações que emitem instruções
+
+:::: {.columns}
+::: {.column width="55%"}
+```yacc
+cmd : expr  { }
+    | VAR ATRIBUI expr
+        { printf("\tARZG\t%d\n", $1); }
+    ;
+expr : NUM
+        { printf("\tCRCT\t%d\n", $1); }
+     | VAR
+        { printf("\tCRVG\t%d\n", $1); }
+     | expr MAIS expr  { printf("\tSOMA\n"); }
+     | expr MENOS expr { printf("\tSUBT\n"); }
+     | expr BARRA expr { printf("\tDIVI\n"); }
+     | expr VEZES expr { printf("\tMULT\n"); }
+     | ABRE expr FECHA { }
+     ;
+```
+:::
+::: {.column width="45%"}
+- Em vez de **calcular**, as ações **emitem** instruções da MVS.
+- `CRCT`, `CRVG`: carregam os **operandos**.
+- `SOMA`, `SUBT`, `MULT`, `DIVI`: as **operações**.
+- `ARZG`: a **atribuição**.
+- Primeiro os operandos, **depois** a operação.
+:::
+::::
+
+## Exemplo: `resultado <- 10 + 20`
+
+:::: {.columns}
+::: {.column width="30%"}
+```mvs
+CRCT    10
+CRCT    20
+SOMA
+ARZG    3
+```
+
+`resultado` no endereço `3`
+:::
+::: {.column width="70%"}
+| Instrução | Efeito na pilha |
+|:--|:--|
+| `CRCT 10` | empilha `10` |
+| `CRCT 20` | empilha `20` sobre o `10` |
+| `SOMA` | desempilha os dois e empilha `30` |
+| `ARZG 3` | desempilha `30` e o guarda no endereço `3` |
+:::
+::::
+
+. . .
+
+O endereço de `VAR` vem da **tabela de símbolos**; a **precedência** precisa ser declarada para agrupar `2 + 3 * 4` corretamente.
+
+## Geração direta ou representação intermediária?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Direta, durante a análise**
+
+- simples e didática
+- cada produção ↔ suas instruções
+- difícil **otimizar** ou mudar de máquina
+:::
+::: {.column width="50%"}
+**Com representação intermediária**
+
+```text
+t1 = 10 + 20
+resultado = t1
+```
+
+- gerador separado da análise
+- favorece **otimização** e **manutenção**
+:::
+::::
+
+. . .
+
+O projeto do livro usa a **geração direta**: as ações escrevem as instruções da MVS no arquivo de saída.
+
+# Projeto, parte 3: semântica e geração de código {background-color="#2b2d31"}
+
+## Organização do compilador
+
+- **`sintatico.y`**: gramática, **ações semânticas** e rotina principal.
+- **`utils.c`**: **tabela de símbolos**, **pilha semântica** e verificação de tipos.
+
+. . .
+
+Verificações implementadas:
+
+- variável **declarada antes** do uso; declaração **duplicada**;
+- **compatibilidade de tipos** em expressões e atribuições;
+- condições **lógicas** em `se` e `enquanto`.
+
+Entrada: `prog.simples`. Saída: `prog.mvs`, se não houver erros.
+
+## Tabela de símbolos
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+#define TAMTAB 100
+typedef struct
+{
+    char nome[30];
+    int tipo;
+    int end;
+} tiptab;
+
+tiptab elemtab, tabsimb[TAMTAB];
+int topotab = -1;
+```
+:::
+::: {.column width="50%"}
+- `nome`, `tipo` (`INT` ou `LOG`) e `end` na memória da MVS.
+- `topotab = -1`: tabela vazia.
+- **`inseresimbolo`**: rejeita identificador **duplicado**.
+- **`buscasimbolo`**: retorna a posição; erro se **não declarado**.
+:::
+::::
+
+. . .
+
+A tabela permite **verificar** as declarações e fornece **endereços e tipos** à geração de código.
+
+## Pilha semântica
+
+:::: {.columns}
+::: {.column width="45%"}
+```c
+enum { INT = 10, LOG = 20 };
+
+#define TAMPILHA 100
+struct
+{
+    int valor;
+    char tipo;
+} Pilha[TAMPILHA];
+
+int topo = -1;
+```
+:::
+::: {.column width="55%"}
+```c
+void testatipo(int tipo1, int tipo2,
+               int ret)
+{
+    int t2 = desempilha('t');
+    int t1 = desempilha('t');
+    if (t1 != tipo1 || t2 != tipo2)
+        yyerror("Incompatibilidade de tipo!");
+    empilha(ret, 't');
+}
+```
+:::
+::::
+
+Guarda **tipos** (`'t'`), **rótulos** (`'r'`), **posições** na tabela (`'p'`) e a **contagem** de variáveis (`'c'`).
+
+## Variáveis globais e precedência
+
+:::: {.columns}
+::: {.column width="50%"}
+```c
+extern int nlinha; // linha
+int contavar = 0;  // variáveis
+int rotulo = 0;    // rótulos
+int tipo;          // tipo da var.
+```
+
+```yacc
+%left T_E T_OU
+%left T_IGUAL
+%left T_MAIOR T_MENOR
+%left T_MAIS T_MENOS
+%left T_VEZES T_DIV
+```
+:::
+::: {.column width="50%"}
+- `contavar` dá **endereços sequenciais** às variáveis.
+- `rotulo` numera os **rótulos** dos desvios.
+- Precedência **crescente** de cima para baixo:
+  - `E`, `OU` no nível mais baixo;
+  - `*` e `div` no mais alto.
+:::
+::::
+
+## Estrutura geral do programa
+
+:::: {.columns}
+::: {.column width="55%"}
+```yacc
+programa
+    : cabecalho
+         { fprintf(yyout, "\tINPP\n"); }
+      variaveis
+         { empilha(contavar, 'c');
+           if (contavar > 0)
+             fprintf(yyout, "\tAMEM\t%d\n",
+                     contavar); }
+      T_INICIO lista_comandos T_FIM
+         { int conta = desempilha('c');
+           if (conta > 0)
+             fprintf(yyout, "\tDMEM\t%d\n",
+                     conta);
+           fprintf(yyout, "\tFIMP\n"); }
+    ;
+```
+:::
+::: {.column width="45%"}
+- **Ações intercaladas** com os símbolos da produção.
+- `INPP` inicia o programa.
+- `AMEM` reserva as variáveis declaradas.
+- A contagem vai para a **pilha** e volta no fim.
+- `DMEM` libera; `FIMP` encerra.
+:::
+::::
+
+## Declaração de variáveis
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+tipo
+    : T_LOGICO  { tipo = LOG; }
+    | T_INTEIRO { tipo = INT; }
+    ;
+```
+
+Para cada `T_IDENTIF` da lista:
+
+```c
+strcpy(elemtab.nome, atomo);
+elemtab.tipo = tipo;
+elemtab.end = contavar;
+inseresimbolo(elemtab);
+contavar++;
+```
+:::
+::: {.column width="50%"}
+```simples
+inteiro a b
+logico ativo
+```
+
+| # | Nome | End | Tipo |
+|--:|:-:|--:|:-:|
+| 0 | a | 0 | INT |
+| 1 | b | 1 | INT |
+| 2 | ativo | 2 | LOG |
+
+`atomo` guarda o texto reconhecido pelo léxico.
+:::
+::::
+
+## Leitura e escrita
+
+:::: {.columns}
+::: {.column width="58%"}
+```yacc
+leitura
+    : T_LEIA T_IDENTIF
+       { int pos = buscasimbolo(atomo);
+         fprintf(yyout,"\tLEIA\n");
+         fprintf(yyout,"\tARZG\t%d\n",
+                 tabsimb[pos].end); }
+    ;
+escrita
+    : T_ESCREVA expressao
+       { int t = desempilha('t');
+         fprintf(yyout, "\tESCR\n"); }
+    ;
+```
+:::
+::: {.column width="42%"}
+`leia a` (`a` em `0`):
+
+```mvs
+     LEIA
+     ARZG    0
+```
+
+`escreva 10 + 20`:
+
+```mvs
+     CRCT    10
+     CRCT    20
+     SOMA
+     ESCR
+```
+:::
+::::
+
+## Atribuição
+
+:::: {.columns}
+::: {.column width="62%"}
+```yacc
+atribuicao
+    : T_IDENTIF
+        { int pos = buscasimbolo(atomo);
+          empilha(pos, 'p'); }
+      T_ATRIB expressao
+        { int t = desempilha('t');
+          int pos = desempilha('p');
+          if (t != tabsimb[pos].tipo)
+              yyerror("Incompatibilidade de "
+                      "tipos na atribuição");
+          fprintf(yyout, "\tARZG\t%d\n",
+                  tabsimb[pos].end); }
+    ;
+```
+:::
+::: {.column width="38%"}
+1. Busca o destino e **empilha** sua posição.
+2. A expressão gera código e **empilha seu tipo**.
+3. Compara os **tipos** e emite `ARZG`.
+
+`a <- 5 + 3`:
+
+```mvs
+     CRCT    5
+     CRCT    3
+     SOMA
+     ARZG    0
+```
+:::
+::::
+
+## Expressões
+
+:::: {.columns}
+::: {.column width="45%"}
+```yacc
+expressao
+    : expressao T_VEZES expressao
+        { testatipo(INT, INT, INT);
+          fprintf(yyout, "\tMULT\n"); }
+```
+
+- Identificador: `CRVG` e o **tipo da tabela**.
+- Número: `CRCT` e `INT`.
+- `V` e `F`: `CRCT 1` e `CRCT 0`, tipo `LOG`.
+- Parênteses: **sem instrução**.
+:::
+::: {.column width="55%"}
+| Operação | MVS | Operandos | Resultado |
+|---|---|---|---|
+| `+` `-` `*` `div` | `SOMA` `SUBT` `MULT` `DIVI` | inteiros | inteiro |
+| `>` `<` `=` | `CMMA` `CMME` `CMIG` | inteiros | lógico |
+| `E` `OU` | `CONJ` `DISJ` | lógicos | lógico |
+| `NAO` | `NEGA` | lógico | lógico |
+:::
+::::
+
+## Seleção: padrão de tradução
+
+:::: {.columns}
+::: {.column width="40%"}
+```mvs
+     <condição>
+     DSVF    L1
+     <comandos do entao>
+     DSVS    L2
+L1   NADA
+     <comandos do senao>
+L2   NADA
+```
+:::
+::: {.column width="60%"}
+- A condição precisa ser **lógica**.
+- `DSVF`: se **falsa**, desvia para o `senao`.
+- No fim do `entao`, `DSVS` **salta** o `senao`.
+- `NADA` marca o **destino** de cada desvio.
+- A variável **`rotulo`** gera rótulos únicos; a **pilha** guarda os que ainda serão definidos.
+:::
+::::
+
+## Seleção: ações semânticas
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+selecao
+    : T_SE expressao T_ENTAO
+        { int t = desempilha('t');
+          if (t != LOG)
+            yyerror("Incompatibilidade "
+              "de tipo na condição "
+              "da seleção");
+          fprintf(yyout, "\tDSVF\tL%d\n",
+                  ++rotulo);
+          empilha(rotulo, 'r'); }
+```
+:::
+::: {.column width="50%"}
+```yacc
+      lista_comandos T_SENAO
+        { int x = desempilha('r');
+          fprintf(yyout, "\tDSVS\tL%d\n",
+                  ++rotulo);
+          fprintf(yyout, "L%d\tNADA\n", x);
+          empilha(rotulo, 'r'); }
+      lista_comandos T_FIMSE
+        { int y = desempilha('r');
+          fprintf(yyout, "L%d\tNADA\n", y); }
+    ;
+```
+:::
+::::
+
+## Seleção na árvore de derivação
+
+![](images/arvore-selecao.png){width="95%" fig-align="center"}
+
+## Repetição: ações semânticas
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+repeticao
+    : T_ENQTO
+        { fprintf(yyout, "L%d\tNADA\n",
+                  ++rotulo);
+          empilha(rotulo, 'r'); }
+      expressao T_FACA
+        { int t = desempilha('t');
+          if (t != LOG)
+            yyerror("...");
+          fprintf(yyout, "\tDSVF\tL%d\n",
+                  ++rotulo);
+          empilha(rotulo, 'r'); }
+```
+:::
+::: {.column width="50%"}
+```yacc
+      lista_comandos T_FIMENQTO
+        { int y = desempilha('r');
+          int x = desempilha('r');
+          fprintf(yyout, "\tDSVS\tL%d\n", x);
+          fprintf(yyout, "L%d\tNADA\n", y); }
+    ;
+```
+
+1. Rótulo no **início** do laço.
+2. Condição **lógica** e `DSVF` para a **saída**.
+3. No fim do corpo, `DSVS` **volta** ao início e define a saída.
+:::
+::::
+
+## Repetição na árvore de derivação
+
+![](images/arvore-repeticao.png){height="420px" fig-align="center"}
+
+## Para refletir
+
+1. Diferencie atributos **sintetizados** e **herdados** e dê um exemplo de cada em um compilador.
+2. Construa a árvore anotada da calculadora para `3 * (4 + 5)`.
+3. Escreva um esquema de tradução de expressões **infixas para pós-fixas** e traduza `9 - (5 + 2) * 3`.
+4. Explique a pilha de análise, a pilha de valores e as pseudovariáveis `$$`, `$1`, `$2`, `$3`.
+5. Como a pilha semântica verifica os tipos de `a + b > c e d` (`a`, `b`, `c` inteiros; `d` lógico)?
+6. Defina o padrão de tradução para a MVS de `repita <comandos> ate <expressão>` e suas ações semânticas.
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 7](https://luizedsilva.github.io/livro-tlc/chapters/7-semantico-geracao.html#exercícios).
+:::

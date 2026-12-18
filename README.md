@@ -93,6 +93,42 @@ fimprograma
 
 Filtro: `simples.lua`; o endereço do jswi está em `jswi-url` no `_quarto.yml`.
 
+## Slides das aulas
+
+A pasta `slides/` tem os slides das 11 aulas da disciplina, um arquivo por aula (`aula01-introducao.qmd` …
+`aula11-extensoes.qmd`), feitos a partir dos capítulos do livro e dos slides antigos em Beamer. É um projeto
+Quarto separado, no formato [reveal.js](https://quarto.org/docs/presentations/revealjs/) (HTML), com os mesmos
+simuladores do simtlc e os mesmos programas executáveis do jswi do livro.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `slides/_quarto.yml` | Configuração: tamanho do slide (1280×720), tema, rodapé e os filtros `../simulacao.lua` e `../simples.lua`. |
+| `slides/index.qmd` | Página inicial, com a lista das aulas e os links para os capítulos. |
+| `slides/slides.scss` | Tema: cores da capa (grafite, creme e ouro), títulos, figuras, simuladores e editores do jswi. |
+| `slides/jswi-reveal.html` | Ajusta os editores do jswi à escala do reveal.js. |
+| `slides/images` | Link para `chapters/images`: os slides usam as figuras do livro. |
+| `slides/imagens-aulas` | Figuras dos slides antigos que não estão no livro. |
+
+Os capítulos 4 e 5 ocupam duas aulas cada, e o capítulo 6 também: a aula 3 trata das cadeias e dos autômatos
+finitos e a 4, das expressões regulares e da análise léxica; a 5, das linguagens livres de contexto e a 6, da
+análise sintática; a 7, da máquina de Turing e da decidibilidade e a 8, da Máquina Virtual Simples.
+
+Para gerar, rode os comandos **na pasta do livro**, não dentro de `slides/`:
+
+```bash
+quarto render slides                          # todas as aulas em slides/_site/
+quarto render slides/aula03-automatos-finitos.qmd   # só uma aula
+quarto preview slides                         # com atualização automática
+```
+
+Na apresentação, `F` põe em tela cheia, `S` abre as notas do apresentador e `M` abre o menu com a lista dos
+slides. Os simuladores entram como no livro, com `::: {.simulacao sim="..."}`; os programas, com
+`{.simples .executavel}` (a classe `.alto` dá mais altura ao editor). Os slides de seção usam
+`# Título {background-color="#2b2d31"}`; definições e teoremas, `::: {.definicao}` e `::: {.teorema}`.
+
+No GitHub, o workflow gera os slides depois do livro e os copia para `_book/slides`; por isso eles ficam em
+`…/livro-tlc/slides/`.
+
 ## Outros arquivos
 
 - `simples.xml` e `mvs.xml`: realce de sintaxe da linguagem Simples e da MVS.

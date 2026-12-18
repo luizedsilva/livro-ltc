@@ -1,0 +1,654 @@
+---
+title: "Expressões regulares e análise léxica"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 4"
+---
+
+## Objetivos da aula
+
+- Definir **expressões regulares** e a linguagem que denotam
+- Converter uma ER em **AFN** (método de **Thompson**) e o AFN em **AFD**
+- Usar o **lema do bombeamento** para provar que uma linguagem **não é regular**
+- Distinguir **lexema** e ***token*** e situar a **análise léxica** no compilador
+- Escrever especificações **Lex/Flex** e iniciar o **analisador léxico** da linguagem Simples
+
+::: {.nota}
+Material completo: [Capítulo 4 do livro](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html)
+:::
+
+# Expressões regulares {background-color="#2b2d31"}
+
+## Definição
+
+Assim como expressões aritméticas denotam **valores**, expressões regulares denotam **linguagens**, usando as operações regulares: **união** ($+$), **concatenação** e **fecho de Kleene** ($^*$).
+
+::: {.definicao}
+**Definição.** Uma **expressão regular** (ER) sobre $\Sigma$ é definida recursivamente:
+
+1. $\emptyset$, $\varepsilon$ e $a$, para $a\in\Sigma$, são ER; denotam $\emptyset$, $\{\varepsilon\}$ e $\{a\}$.
+2. Se $r$ e $s$ são ER, então $(r+s)$, $(rs)$ e $r^*$ são ER; denotam $L(r)\cup L(s)$, $L(r)L(s)$ e $L(r)^*$.
+:::
+
+## Exemplos de expressões regulares
+
+Sobre $\Sigma=\{a,b\}$:
+
+| ER | Linguagem |
+|----|-----------|
+| $a^*ba^*$ | cadeias com **um único** $b$ |
+| $(a+\varepsilon)b$ | $b$, precedido ou não de um $a$: $\{ab,b\}$ |
+| $a^*b$ | zero ou mais $a$s, terminada por $b$ |
+| $a(a+b)^*a+a$ | começa e termina com $a$ |
+
+. . .
+
+ER, AFN e AFD são **equivalentes**: todos descrevem exatamente as **linguagens regulares**.
+
+# Conversão de ER para AFN {background-color="#2b2d31"}
+
+## Fechamento sob as operações regulares
+
+::: {.teorema}
+**Teorema.** A classe das linguagens regulares é fechada em relação às operações de **união**, **concatenação** e **fecho de Kleene**.
+:::
+
+. . .
+
+- Sejam $A$ e $B$ AFNs com estados disjuntos.
+- Basta construir **AFNs** para $L(A)\cup L(B)$, $L(A)L(B)$ e $L(A)^*$: todo AFN tem um AFD equivalente.
+- **Método de Thompson**: em cada operação, cria-se um novo estado inicial $q_i$ e um novo estado final $q_f$, ligados por transições $\varepsilon$.
+- Aplicado de baixo para cima, traduz **qualquer ER** em um AFN.
+
+## Thompson: união
+
+![](images/uniao-vieira.png){height="300px" fig-align="center"}
+
+- $q_i$ tem transições $\varepsilon$ para os iniciais de $A$ e de $B$.
+- Os antigos finais de $A$ e $B$ deixam de ser finais e vão, por $\varepsilon$, a $q_f$.
+
+## Thompson: concatenação
+
+![](images/concatena-vieira.png){height="300px" fig-align="center"}
+
+- $q_i\xrightarrow{\varepsilon}$ inicial de $A$; finais de $A\xrightarrow{\varepsilon}$ inicial de $B$; finais de $B\xrightarrow{\varepsilon}q_f$.
+- Toda cadeia aceita se divide em $xy$, com $x\in L(A)$ e $y\in L(B)$.
+
+## Thompson: fecho de Kleene
+
+![](images/kleene-vieira.png){height="250px" fig-align="center"}
+
+- $q_i\xrightarrow{\varepsilon}$ inicial de $A$ e $q_i\xrightarrow{\varepsilon}q_f$: aceita $\varepsilon$.
+- Finais de $A\xrightarrow{\varepsilon}q_f$ e $q_f\xrightarrow{\varepsilon}q_i$: permite **repetir**.
+- Cada volta no ciclo $q_i\to A\to q_f\to q_i$ lê uma cadeia de $L(A)$.
+
+## Variante com menos estados
+
+Cria estados só quando necessário e **preserva os finais** originais.
+
+| Operação | Modificação | Finais do resultado |
+|---|---|---|
+| União $A\cup B$ | novo inicial, com $\varepsilon$ para os iniciais de $A$ e $B$ | finais de $A$ e de $B$ |
+| Concatenação $AB$ | finais de $A\xrightarrow{\varepsilon}$ inicial de $B$; deixam de ser finais | finais de $B$ |
+| Fecho $A^*$ | novo inicial **e final**, com $\varepsilon$ para $A$; finais de $A\xrightarrow{\varepsilon}$ inicial de $A$ | finais de $A$ e o novo estado |
+
+## Exemplo: $0^*1+0$, as partes
+
+:::: {.columns}
+::: {.column width="50%"}
+$ER=0$ (duas cópias):
+
+![](images/afn-zero.png){width="80%"}
+
+$ER=1$:
+
+![](images/afn-um.png){width="45%"}
+:::
+::: {.column width="50%"}
+$ER=0^*$ (Thompson):
+
+![](images/afn-zero-estrela.png){width="90%"}
+
+$q_6\xrightarrow{\varepsilon}q_7$ aceita $\varepsilon$; $q_7\xrightarrow{\varepsilon}q_6$ repete o $0$.
+:::
+::::
+
+## Exemplo: $0^*1$ e $0^*1+0$
+
+**Concatenação** $0^*1$: novo inicial $q_2$, $q_7\xrightarrow{\varepsilon}q_8$ e $q_9\xrightarrow{\varepsilon}q_3$.
+
+![](images/afn-zero-estrela-um.png){height="140px" fig-align="center"}
+
+**União** $0^*1+0$: novo inicial $q_0$ e novo final $q_1$.
+
+![](images/afn-zero-estrela-um-ou-zero.png){height="190px" fig-align="center"}
+
+## Exemplo: do AFN ao AFD
+
+$q_0'=E(q_0)=\{q_0,q_2,q_4,q_6,q_7,q_8,q_{10}\}$ e $\delta'(R,a)=E(\delta(R,a))$:
+
+$$
+\begin{array}{llll}
+\delta'(q_0', 0) &= E(\{q_5, q_{11}\}) &= \{q_1,q_5,q_6,q_7,q_8,q_{10},q_{11}\} &= q_1'\\
+\delta'(q_0', 1) &= E(\{q_9\}) &= \{q_1,q_3,q_9\} &= q_2'\\
+\delta'(q_1', 0) &= E(\{q_{11}\}) &= \{q_6,q_7,q_8,q_{10},q_{11}\} &= q_3'\\
+\delta'(q_1', 1) &= E(\{q_9\}) &= \{q_1,q_3,q_9\} &= q_2'\\
+\delta'(q_3', 0) &= E(\{q_{11}\}) &= \{q_6,q_7,q_8,q_{10},q_{11}\} &= q_3'\\
+\delta'(q_3', 1) &= E(\{q_9\}) &= \{q_1,q_3,q_9\} &= q_2'
+\end{array}
+$$
+
+- $\delta'(q_2',0)=\delta'(q_2',1)=\emptyset$: o **poço**, omitido no diagrama.
+- $F'=\{q_1',q_2'\}$: os estados que contêm $q_1$.
+
+## Exemplo: o AFD resultante
+
+![](images/afd.png){height="330px" fig-align="center"}
+
+::: {.nota}
+Junto a cada estado, o conjunto de estados do AFN que ele representa. É esse caminho ER → AFN → AFD que o **Lex/Flex** automatiza.
+:::
+
+## Simulador: ER → AFN → AFD
+
+::: {#sim-er-af .simulacao sim="er-af" cadeia="0101" titulo="Conversão de expressões regulares em autômatos finitos" url="https://luizedsilva.github.io/simtlc/er-af/" height="400"}
+```
+(0|1)*01
+```
+:::
+
+# Linguagens não regulares {background-color="#2b2d31"}
+
+## Toda linguagem é regular?
+
+**Não.** Um autômato finito tem **memória finita**: com $|Q|$ estados, distingue no máximo $|Q|$ situações.
+
+. . .
+
+- $B=\{0^n1^n\mid n\geq0\}$: seria preciso **contar** os $0$s, sem limite.
+- Mas a intuição engana: "mesmo número de $01$ e de $10$" parece exigir contagem e **é regular**: basta lembrar o primeiro e o último símbolo.
+
+. . .
+
+Para provar que uma linguagem **não** é regular, é preciso uma **demonstração**: o **lema do bombeamento**.
+
+## O lema do bombeamento
+
+::: {.teorema}
+**Lema.** Se $A$ é regular, existe $p\geq1$ (**comprimento de bombeamento**) tal que toda $s\in A$ com $|s|\geq p$ pode ser dividida em $s=xyz$, com
+
+1. $xy^iz\in A$ para todo $i\geq0$;
+2. $|y|>0$;
+3. $|xy|\leq p$.
+:::
+
+- $i=0$ **remove** $y$; $i=2$ o **duplica**.
+- A condição 2 evita o caso trivial $y=\varepsilon$; a 3 põe $y$ entre os $p$ **primeiros** símbolos.
+
+## Por que vale: a casa dos pombos
+
+![](images/bombeamento-afd.png){height="200px" fig-align="center"}
+
+- Tome $p=|Q|$. Ao ler $s$, com $|s|\geq p$, o AFD passa por $p+1$ estados entre os $p$ primeiros passos.
+- Pelo **princípio da casa dos pombos**, algum estado **se repete**: $r_j=r_l$.
+- $y$ é o trecho lido entre as repetições: um **laço**, que pode ser percorrido **quantas vezes quisermos**.
+
+## O lema como um jogo
+
+Para provar que $A$ **não** é regular, inverta os quantificadores:
+
+| Passo | Quem joga | Jogada |
+|:-----:|:----------|:-------|
+| 1 | Adversário | escolhe $p$ |
+| 2 | **Você** | escolhe $s\in A$, com $\lvert s\rvert\geq p$, em função de $p$ |
+| 3 | Adversário | escolhe $s=xyz$ com $\lvert y\rvert>0$ e $\lvert xy\rvert\leq p$ |
+| 4 | **Você** | escolhe $i\geq0$; vence se $xy^iz\notin A$ |
+
+. . .
+
+Uma **estratégia vencedora** para **qualquer** $p$ e **qualquer** decomposição prova que $A$ não é regular.
+
+## Erros frequentes
+
+- Fixar um valor para $p$ (por exemplo, $p=3$): ele é do **adversário**.
+- **Escolher a decomposição** $xyz$: o argumento vale para **todas**.
+- Usar $s$ com $|s|<p$, ou $s\notin A$.
+- Esquecer o caso $i=0$.
+- Concluir que $A$ **é regular** porque satisfaz o lema.
+
+## Exemplo: $\{0^n1^n\mid n\geq0\}$
+
+- Suponha $B$ regular, com comprimento de bombeamento $p$.
+- Escolha $s=0^p1^p\in B$, com $|s|=2p\geq p$.
+
+. . .
+
+- Como $|xy|\leq p$, $x$ e $y$ só têm $0$s: $y=0^k$, com $1\leq k\leq p$.
+- Com $i=2$: $xy^2z=0^{p+k}1^p\notin B$, pois tem mais $0$s que $1$s.
+
+. . .
+
+$$
+\boxed{\{0^n1^n\mid n\geq0\}\text{ não é regular}}
+$$
+
+::: {.nota}
+A escolha de $s$ e a condição $|xy|\leq p$ deixaram **um único caso**.
+:::
+
+## A escolha da cadeia importa
+
+$D=\{w\mid w\text{ tem tantos }0\text{s quanto }1\text{s}\}$
+
+- Com $s=0^p1^p$: o mesmo argumento prova que $D$ **não é regular**.
+- Com $s=(01)^p$: o adversário toma $x=\varepsilon$, $y=01$, e $(01)^{p-1+i}\in D$ sempre. Escolha **ruim**, não prova de regularidade.
+
+. . .
+
+**Pelo fechamento**: $L(0^*1^*)$ é regular e
+
+$$
+D\cap L(0^*1^*)=\{0^n1^n\mid n\geq0\}
+$$
+
+Se $D$ fosse regular, a interseção também seria. **Contradição.**
+
+## Bombeando para baixo
+
+$G=\{0^i1^j\mid i>j\}$, com $s=0^{p+1}1^p$ e $y=0^k$, $1\leq k\leq p$.
+
+- Para cima não adianta: $0^{p+1+k}1^p\in G$.
+- **Para baixo**, $i=0$: $xz=0^{p+1-k}1^p$, com $p+1-k\leq p$. Logo $xz\notin G$.
+
+. . .
+
+Outros exemplos do livro:
+
+- $\{ww\mid w\in\{0,1\}^*\}$, com $s=0^p1\,0^p1$;
+- $\{1^{n^2}\mid n\geq0\}$: $p^2<p^2+k<(p+1)^2$.
+
+## Necessário, mas não suficiente
+
+- Se $A$ **não satisfaz** o lema, $A$ **não é regular**.
+- Se $A$ **satisfaz** o lema, **nada se conclui**.
+
+. . .
+
+$H=\{a^ib^jc^k\mid\text{se }i=1\text{, então }j=k\}$ satisfaz o lema com $p=2$ e **não é regular**.
+
+. . .
+
+Para provar que $A$ **é** regular: exiba um **AFD**, um **AFN** ou uma **ER**, ou obtenha-a por operações sob as quais a classe é **fechada**.
+
+## Consequências para a análise léxica
+
+- **Parênteses balanceados** com $s=(^p\,)^p$: mesmo argumento de $0^n1^n$. **Não é regular.**
+- Nenhuma especificação Lex/Flex só com ER verifica o aninhamento de `(` `)`, `se`/`fimse`, `enquanto`/`fimenquanto` ou `{` `}`.
+- Comentários **aninhados** exigem um **contador** nas ações em C.
+
+. . .
+
+O léxico reconhece só os ***tokens***, de estrutura regular. O **aninhamento** fica para o **analisador sintático**: gramáticas livres de contexto e autômatos com **pilha** (Aula 5).
+
+## Simulador: lema do bombeamento
+
+::: {#sim-bombeamento .simulacao sim="bombeamento" p="4" titulo="Lema do bombeamento para linguagens regulares" url="https://luizedsilva.github.io/simtlc/bombeamento/" height="600"}
+```
+0n1n
+```
+:::
+
+# Análise léxica {background-color="#2b2d31"}
+
+## Lexemas e *tokens*
+
+![](images/analise-lexica.png){height="300px" fig-align="center"}
+
+- **Lexema**: a sequência concreta de caracteres (`soma`, `a`, `10`).
+- ***Token***: a **categoria** do lexema (`T_IDENTIF`, `T_NUMERO`, `T_ENQTO`).
+- Espaços, tabulações e comentários são **descartados**, salvo quando têm valor sintático (a indentação em Python).
+
+## A interface com o analisador sintático
+
+```simples
+a <- b + 10
+```
+
+vira a sequência de *tokens*
+
+```text
+T_IDENTIF  T_ATRIB  T_IDENTIF  T_SOMA  T_NUMERO
+```
+
+. . .
+
+- O sintático não vê mais os caracteres `a`, `<`, `-`, `b`, `+`, `1`, `0`.
+- Identificadores reconhecidos levam à **tabela de símbolos**.
+- Padrões dos *tokens*: **ER**; reconhecimento: **AFD**.
+
+# Lex/Flex {background-color="#2b2d31"}
+
+## Geradores de analisadores léxicos
+
+- **Lex** e **Flex** recebem padrões em **expressões regulares**, cada um com uma **ação** em C.
+- Convertem as ER em **AFN**, depois em **AFD**, e geram **código C**.
+- O próximo estado vem de uma **tabela** indexada pelo estado corrente e pelo próximo caractere.
+
+. . .
+
+```lex
+... definicoes ...
+%%
+... regras ...
+%%
+... subrotinas ...
+```
+
+O primeiro `%%` é obrigatório; o menor arquivo Lex é só `%%`: copia a entrada para a saída.
+
+## Metacaracteres
+
+:::: {.columns}
+::: {.column width="50%"}
+| Metacaractere | Significado |
+|:--:|:--|
+| `x` | o caractere x |
+| `.` | qualquer um, exceto nova linha |
+| `\n` | nova linha |
+| `*` | zero ou mais |
+| `+` | uma ou mais |
+| `?` | zero ou uma |
+:::
+::: {.column width="50%"}
+| Metacaractere | Significado |
+|:--:|:--|
+| `^` | início da linha |
+| `$` | fim da linha |
+| a&#124;b | a ou b |
+| `(ab)+` | agrupamento |
+| `"a+b"` | literal a+b |
+| `[abc]` | classe: a, b ou c |
+:::
+::::
+
+## Exemplos de padrões
+
+:::: {.columns}
+::: {.column width="50%"}
+| Padrão | Reconhece |
+|:--:|:--|
+| `abc*` | ab, abc, abcc, ... |
+| `abc+` | abc, abcc, ... |
+| `a(bc)+` | abc, abcbc, ... |
+| `a(bc)?` | a, abc |
+| `[a-z]` | uma letra de a a z |
+| `[^ab]` | qualquer um, exceto a e b |
+:::
+::: {.column width="50%"}
+- Dentro de `[ ]`, os operadores perdem o sentido especial.
+- `-` entre dois caracteres: **intervalo**.
+- `^` no início da classe: **negação**.
+
+**Desempate**:
+
+1. vence o **casamento mais longo**;
+2. no mesmo comprimento, vence o padrão **listado primeiro**.
+:::
+::::
+
+## Variáveis e funções do Lex
+
+| Nome | Função |
+|:--|:--|
+| `int yylex(void)` | analisador: retorna o próximo *token* |
+| `char *yytext` | o lexema reconhecido |
+| `yyleng` | tamanho do lexema |
+| `yylval` | valor associado ao *token* |
+| `int yywrap(void)` | 1 se a entrada acabou; 0 caso contrário |
+| `FILE *yyin`, `*yyout` | arquivos de entrada e de saída |
+| `ECHO` | escreve o lexema: `fwrite(yytext, yyleng, 1, yyout)` |
+
+## Exemplo: contando identificadores
+
+:::: {.columns}
+::: {.column width="55%"}
+```lex
+digit     [0-9]
+letter    [A-Za-z]
+%{
+    int count;
+%}
+%%
+    /* match identifier */
+{letter}({letter}|{digit})*    count++;
+%%
+int main(void) {
+    yylex();
+    printf("number of identifiers = %d\n", count);
+    return 0;
+}
+```
+:::
+::: {.column width="45%"}
+- **Definições**: substituições como `digit` e `letter`.
+- Usadas entre chaves: `{letter}`.
+- `%{ ... %}`: código C copiado para o topo do arquivo gerado.
+- Padrão na **primeira coluna**, seguido da **ação**.
+:::
+::::
+
+## Exemplo: um `wc` em Lex
+
+:::: {.columns}
+::: {.column width="55%"}
+```lex
+%{
+    int nchar, nword, nline;
+%}
+%%
+\n         { nline++; nchar++; }
+[^ \t\n]+  { nword++, nchar += yyleng; }
+.          { nchar++; }
+%%
+int main(void) {
+    yylex();
+    printf("%d\t%d\t%d\n", nchar, nword, nline);
+    return 0;
+}
+```
+:::
+::: {.column width="45%"}
+Conta **caracteres**, **palavras** e **linhas**, como o comando `wc` do Unix.
+
+- `[^ \t\n]+`: uma palavra.
+- `yyleng` soma o tamanho da palavra.
+- Ações com vários comandos: entre `{ }`.
+:::
+::::
+
+# Projeto, parte 1: o analisador léxico {background-color="#2b2d31"}
+
+## Os símbolos léxicos da Simples
+
+| Categoria | Símbolos ou padrão |
+|:--|:--|
+| Palavras reservadas | `programa` `inicio` `fimprograma` `leia` `escreva` `se` `entao` `senao` `fimse` `enquanto` `faca` `fimenquanto` |
+| Operadores | aritméticos `+ - * div`; relacionais `> < =`; lógicos `e ou nao` |
+| Atribuição e delimitadores | `<-` `(` `)` |
+| Tipos e constantes lógicas | `inteiro` `logico`; `V` `F` |
+| Identificadores | (letra)(letra&#124;digito)\* |
+| Números inteiros | `(digito)+` |
+
+## O classificador léxico
+
+Uma versão inicial do analisador: lê um programa Simples e **classifica** cada símbolo.
+
+:::: {.columns}
+::: {.column width="40%"}
+```simples
+programa teste
+  inteiro A B
+inicio
+  A <- 5
+  leia B
+  B <- A * B
+  escreva B
+fimprograma
+```
+:::
+::: {.column width="60%"}
+```text
+   programa: palavra reservada
+      teste: identificador
+    inteiro: palavra reservada
+          A: identificador
+          B: identificador
+     inicio: palavra reservada
+          A: identificador
+         <-: operador de atribuicao
+          5: numero
+       leia: palavra reservada
+        ...
+```
+:::
+::::
+
+## A especificação Flex (trechos)
+
+:::: {.columns}
+::: {.column width="68%"}
+```lex
+identificador  [a-zA-Z]([a-zA-Z0-9])*
+numero         [0-9]+
+espaco         [ \t]+
+novalinha      [\n]
+%%
+programa    printf("%11s: palavra reservada\n", yytext);
+inicio      printf("%11s: palavra reservada\n", yytext);
+...
+"*"     printf("%11s: operador aritmetico multiplicacao\n", yytext);
+div     printf("%11s: operador aritmetico divisao\n", yytext);
+...
+"<-"    printf("%11s: operador de atribuicao\n", yytext);
+```
+:::
+::: {.column width="32%"}
+- Uma regra por símbolo, com a ação que imprime a classificação.
+- `"*"`, `"<-"`: entre aspas, por serem metacaracteres ou símbolos compostos.
+- `div`, `e`, `ou`, `nao` são **palavras**, como as reservadas.
+:::
+::::
+
+## Identificadores, números e erros
+
+```lex
+{identificador} printf("%11s: identificador\n", yytext);
+{numero}        printf("%11s: numero\n", yytext);
+{espaco}        /* nao faz nada */
+{novalinha}     /* nao faz nada */
+.               printf("%11s: ERRO - SIMBOLO NAO RECONHECIDO!\n", yytext);
+%%
+int yywrap(void) { return 1; }
+int main (void) { yylex(); return 0; }
+```
+
+. . .
+
+- `programa` casa tanto a regra da palavra reservada quanto `{identificador}`, com o **mesmo comprimento**: vence a **listada primeiro**. Por isso as reservadas vêm **antes**.
+- `.` no fim captura qualquer caractere fora do alfabeto: **erro léxico**.
+
+## Comentários: um autômato à parte
+
+:::: {.columns}
+::: {.column width="40%"}
+![](images/automato-comentario.png){height="400px"}
+:::
+::: {.column width="60%"}
+- A marca de início (`/*`) leva o autômato ao estado **X**.
+- Em X, todos os símbolos são **descartados**, exceto a nova linha, que é **contada**.
+- A marca de fim (`*/`) devolve o autômato ao estado inicial.
+
+::: {.nota}
+Contar as linhas permite às rotinas de erro indicar a **linha** correta.
+:::
+:::
+::::
+
+## Comentários em Flex: condições de início
+
+:::: {.columns}
+::: {.column width="55%"}
+```lex
+%x coment
+%{
+    int nlin = 1;
+%}
+%%
+programa  printf("%3d|%11s: reservada\n", nlin, yytext);
+...
+"//".*          ;
+"/*"            BEGIN(coment);
+<coment>"*/"    BEGIN(INITIAL);
+<coment>.       ;
+<coment>\n      nlin++;
+...
+{novalinha}     nlin++;
+```
+:::
+::: {.column width="45%"}
+- `%x coment` declara a **condição de início** exclusiva, o estado X.
+- `BEGIN(coment)` entra no comentário; `BEGIN(INITIAL)` sai.
+- Regras com `<coment>` só valem dentro do comentário.
+- `"//".*`: comentário até o fim da linha.
+- `nlin` conta as linhas.
+:::
+::::
+
+## O classificador com comentários e linhas
+
+:::: {.columns}
+::: {.column width="52%"}
+```simples
+/*----------------------
+Programa exemplo em linguagem Simples
+--------------------*/
+programa um
+  inteiro a b  // declaracao das variaveis
+inicio
+  leia a  // leitura de a
+  leia b  // leitura de b
+  enquanto a < b faca
+     escreva a
+     a <- a + 1
+  fimenquanto
+fimprograma
+```
+:::
+::: {.column width="48%"}
+```text
+  4|   programa: reservada
+  4|         um: identificador
+  5|    inteiro: reservada (tipo)
+  5|          a: identificador
+  5|          b: identificador
+  6|     inicio: reservada
+  7|       leia: reservada
+  ...
+  9|          <: menor
+ 11|         <-: atribuicao
+ 12|fimenquanto: reservada
+ 13|fimprograma: reservada
+```
+:::
+::::
+
+## Para refletir
+
+1. Escreva ER para os **identificadores** da Simples e para **inteiros sem zeros à esquerda** (aceitando o $0$).
+2. Converta $(a+b)^*abb$ em AFN pelo método de **Thompson**, obtenha o AFD e minimize-o. Confira no simulador.
+3. Prove, pelo lema do bombeamento, que $\{a^nb^{2n}\mid n\geq0\}$ não é regular.
+4. Um estudante tomou $p=3$, $s=000111$ e $x=0$, $y=0$, $z=0111$. Quais os erros?
+5. Por que, no Flex, as palavras reservadas devem vir **antes** da regra dos identificadores?
+6. Por que uma especificação só com ER não reconhece **comentários aninhados**? Como contornar?
+
+::: {.nota}
+Exercícios completos no fim do [Capítulo 4](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html#exercícios).
+:::

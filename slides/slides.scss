@@ -1,0 +1,167 @@
+/*-- scss:defaults --*/
+// Cores da capa do livro (capa-livro-ltc): grafite, creme e ouro
+$grafite: #2b2d31;
+$grafite-2: #383b41;
+$creme: #f3eee3;
+$ouro: #b8924a;
+$ouro-escuro: #8f6b2c;
+
+$body-bg: #ffffff;
+$body-color: #2a2c30;
+$link-color: #8f6b2c;
+$presentation-heading-color: $grafite;
+$presentation-heading-font: "EB Garamond", Georgia, "Times New Roman", serif;
+$presentation-heading-font-weight: 500;
+$presentation-font-size-root: 32px;
+$presentation-h2-font-size: 1.55em;
+$code-block-font-size: 0.62em;
+$code-color: #7a3e10;
+
+/*-- scss:rules --*/
+// Título das aulas: faixa grafite, como o painel da capa
+.reveal .quarto-title-block,
+.reveal section#title-slide {
+  text-align: left;
+}
+.reveal #title-slide {
+  background: $grafite;
+  color: $creme;
+  padding: 1.2em 1.4em;
+  border-radius: 6px;
+}
+.reveal #title-slide .title {
+  color: $creme;
+  font-size: 2.1em;
+}
+.reveal #title-slide .subtitle {
+  color: $ouro;
+  font-style: italic;
+}
+.reveal #title-slide .quarto-title-author-name,
+.reveal #title-slide .quarto-title-authors {
+  color: $creme;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+}
+
+// fio dourado abaixo do título de cada slide
+.reveal h2 {
+  padding-bottom: 0.15em;
+  border-bottom: 3px solid $ouro;
+  width: fit-content;
+}
+
+// slides de seção (# Título): fundo grafite da capa, dado no .qmd com
+// {background-color="#2b2d31"}; o reveal.js marca-os com has-dark-background
+.reveal section.has-dark-background h1 {
+  color: $creme;
+  padding-bottom: 0.2em;
+  border-bottom: 4px solid $ouro;
+  width: fit-content;
+}
+
+.reveal .callout {
+  font-size: 0.85em;
+}
+
+// definições e teoremas (::: {.definicao} e ::: {.teorema} nos slides)
+.reveal .definicao,
+.reveal .teorema {
+  border-left: 5px solid #4a6fa5;
+  background: #f4f7fb;
+  padding: 0.35em 0.8em;
+  margin: 0.4em 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9em;
+}
+.reveal .teorema {
+  border-left-color: #6a4c93;
+  background: #f7f3fa;
+}
+.reveal .definicao > p:first-child,
+.reveal .teorema > p:first-child {
+  margin-top: 0.2em;
+}
+
+// figuras: legenda discreta e sem numeração
+.reveal figcaption,
+.reveal .figure-caption {
+  font-size: 0.6em;
+  color: #6b6d73;
+}
+
+// tabelas mais compactas
+.reveal table {
+  font-size: 0.72em;
+}
+
+// Simuladores do simtlc e aplicações em iframe
+.reveal .simulacao-container {
+  margin: 0.2em 0;
+  font-size: 18px;
+  text-align: left;
+}
+.reveal .simulacao-container .simtlc {
+  max-height: 540px;
+  overflow: auto;
+}
+.reveal .simulacao-container iframe {
+  border: 1px solid #ddd8cc !important;
+  max-height: 500px;
+  border-radius: 4px;
+  background: #fff;
+}
+.reveal .simulacao-titulo {
+  font-size: 0.6em;
+  font-style: italic;
+  text-align: center;
+  color: #6b6d73;
+  margin: 0.2em 0 0;
+}
+
+// Editores do jswi: altura fixa, para caber no slide
+.reveal .jsimples {
+  font-size: 18px;
+  margin: 0.4em 0 0.2em;
+  text-align: left;
+}
+.reveal .jsimples-page {
+  height: 430px;
+}
+.reveal .jsimples-page.alto {
+  height: 480px;
+}
+.reveal .jsimples .CodeMirror {
+  font-size: 18px;
+  line-height: 1.35;
+}
+.reveal .jsimples-entrada {
+  font-size: 0.6em;
+  margin: 0.2em 0 0;
+  color: #6b6d73;
+}
+.reveal .jsimples pre {
+  box-shadow: none;
+  width: 100%;
+  margin: 0;
+}
+
+// texto menor para notas de rodapé dentro do slide
+.reveal .nota {
+  font-size: 0.65em;
+  color: #6b6d73;
+}
+
+// rodapé
+.reveal .footer {
+  color: #8a8c92;
+}
+
+// figuras nunca passam do espaço útil do slide
+.reveal .slides section img {
+  max-height: 420px;
+  object-fit: contain;
+}
+.reveal .slides section .columns img {
+  max-height: 430px;
+}

@@ -1,0 +1,930 @@
+---
+title: "Análise sintática"
+subtitle: "Teoria de Linguagens e Compiladores · Aula 6"
+---
+
+## Objetivos da aula
+
+- Entender o papel do **analisador sintático** e as estratégias **descendente** e **ascendente**
+- Calcular **FIRST** e **FOLLOW** e construir a tabela de análise **LL(1)**
+- Executar o algoritmo de análise **LR** e construir sua tabela com **FECHO** e **TRANSFERE**
+- Escrever especificações **Bison** e resolver **conflitos** com precedência e associatividade
+- Construir o **analisador sintático** da linguagem **Simples** (Projeto, parte 2)
+
+::: {.nota}
+Material completo: [Capítulo 5 do livro](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html)
+:::
+
+# O analisador sintático {background-color="#2b2d31"}
+
+## Dos tokens à estrutura
+
+:::: {.columns}
+::: {.column width="60%"}
+O *parser* recebe os **tokens** do léxico e verifica se seguem a **gramática**.
+
+$$
+a+b*c \;\longrightarrow\; \text{IDENT}(a)\;\; +\;\; \text{IDENT}(b)\;\; *\;\; \text{IDENT}(c)
+$$
+
+$$
+\begin{aligned}
+E &\rightarrow E+T \mid T\\
+T &\rightarrow T*F \mid F\\
+F &\rightarrow (E) \mid id
+\end{aligned}
+$$
+:::
+::: {.column width="40%"}
+![](images/expressao.png){width="80%"}
+:::
+::::
+
+. . .
+
+- Problema: decidir se $S\Rightarrow^* w$. Se não, há **erro sintático**.
+- Além de aceitar, revela a **estrutura hierárquica**: $a+(b*c)$.
+
+## Árvores e integração com o léxico
+
+- **Árvore de derivação**: todas as variáveis intermediárias ($E$, $T$, $F$...).
+- **Árvore sintática**: mais compacta; relaciona diretamente **operadores** e **operandos**.
+- Gramática **não ambígua**: uma única estrutura para cada sentença válida.
+
+![](images/lexico-sintatico.png){height="300px" fig-align="center"}
+
+## Descendente × ascendente
+
+| | Descendente (*top-down*) | Ascendente (*bottom-up*) |
+|---|---|---|
+| **Parte de** | símbolo inicial | tokens da entrada |
+| **Árvore** | da raiz para as folhas | das folhas para a raiz |
+| **Derivação** | mais à esquerda | mais à direita, em ordem inversa |
+| **Operações** | expandir variáveis | deslocar e **reduzir** |
+| **Método** | **LL** | **LR** (Bison) |
+
+. . .
+
+Nos dois, a entrada é lida da **esquerda para a direita**.
+
+# Análise LL {background-color="#2b2d31"}
+
+## Eliminação da recursão à esquerda
+
+Com $X\rightarrow X\alpha$, o analisador descendente **expande $X$ sem fim**, sem consumir entrada.
+
+$$
+X \rightarrow Xy_1 \mid \cdots \mid Xy_n \mid w_1 \mid \cdots \mid w_k
+\quad\Longrightarrow\quad
+\begin{aligned}
+X &\rightarrow w_1Z \mid \cdots \mid w_kZ\\
+Z &\rightarrow y_1Z \mid \cdots \mid y_nZ \mid \varepsilon
+\end{aligned}
+$$
+
+. . .
+
+Exemplo: $E \rightarrow E+E \mid E*E \mid (E) \mid t$ vira
+
+$$
+E \rightarrow (E)Z \mid tZ \qquad Z \rightarrow +EZ \mid *EZ \mid \varepsilon
+$$
+
+::: {.nota}
+A linguagem é preservada: a recursão passa **à direita**. Às vezes também é preciso a **fatoração à esquerda**.
+:::
+
+## Gramáticas LL(1)
+
+:::: {.columns}
+::: {.column width="55%"}
+- **L**: entrada lida da esquerda para a direita (*Left-to-right*).
+- **L**: derivação **mais à esquerda** (*leftmost*).
+- **1**: um símbolo de **antecipação** (*lookahead*) decide a regra.
+:::
+::: {.column width="45%"}
+![](images/first-follow.png){width="100%"}
+:::
+::::
+
+. . .
+
+- $FIRST(A)$: terminais que **iniciam** as derivações de $A$ (o `c` da figura).
+- $FOLLOW(A)$: terminais que podem **seguir** $A$ (o `a` da figura).
+
+## A função FIRST
+
+Repita até que nenhum conjunto mude (**ponto fixo**):
+
+1. $X$ terminal: $FIRST(X) = \{X\}$.
+2. $X\rightarrow Y_1Y_2\ldots Y_k$: acrescente $a$ a $FIRST(X)$ se $a\in FIRST(Y_i)$ e $\varepsilon$ está em $FIRST(Y_1),\ldots,FIRST(Y_{i-1})$.
+3. Se $\varepsilon$ está em **todos** os $FIRST(Y_j)$, acrescente $\varepsilon$ a $FIRST(X)$.
+4. $X\rightarrow\varepsilon$: acrescente $\varepsilon$ a $FIRST(X)$.
+
+. . .
+
+::: {.nota}
+Intuição: o primeiro símbolo vem de $Y_1$; se $Y_1$ pode **desaparecer**, pode vir de $Y_2$, e assim por diante.
+:::
+
+## A função FOLLOW
+
+Repita até que nenhum conjunto mude:
+
+1. $\#\in FOLLOW(S)$: $\#$ é o **marcador de fim** da sentença.
+2. $A\rightarrow\alpha B\beta$: tudo de $FIRST(\beta)$, **exceto $\varepsilon$**, vai para $FOLLOW(B)$.
+3. $A\rightarrow\alpha B$, ou $A\rightarrow\alpha B\beta$ com $\varepsilon\in FIRST(\beta)$: inclua $FOLLOW(A)$ em $FOLLOW(B)$.
+
+. . .
+
+Exemplo: em $A\rightarrow\alpha Bcd$, temos $c\in FIRST(cd)$, logo $c\in FOLLOW(B)$.
+
+::: {.nota}
+Se nada vem depois de $B$ (ou o que vem pode sumir), o que segue $A$ também segue $B$.
+:::
+
+## Exemplo: FIRST e FOLLOW
+
+:::: {.columns}
+::: {.column width="40%"}
+$$
+\begin{aligned}
+E &\rightarrow TE'\\
+E' &\rightarrow +TE' \mid \varepsilon\\
+T &\rightarrow FT'\\
+T' &\rightarrow *FT' \mid \varepsilon\\
+F &\rightarrow a \mid (E)
+\end{aligned}
+$$
+:::
+::: {.column width="60%"}
+|   | FIRST | FOLLOW |
+|---|:-----:|:------:|
+| $E$ | $\{(, a\}$ | $\{), \#\}$ |
+| $E'$ | $\{+, \varepsilon\}$ | $\{), \#\}$ |
+| $T$ | $\{(, a\}$ | $\{+, ), \#\}$ |
+| $T'$ | $\{*, \varepsilon\}$ | $\{+, ), \#\}$ |
+| $F$ | $\{(, a\}$ | $\{*, +, ), \#\}$ |
+:::
+::::
+
+::: {.nota}
+É a gramática de expressões $E\rightarrow E+T\mid T$, $T\rightarrow T*F\mid F$ sem a recursão à esquerda.
+:::
+
+## A tabela preditiva LL(1)
+
+Para cada produção $A\rightarrow\alpha$: se $a\in FIRST(\alpha)$, ponha $A\rightarrow\alpha$ em $T[A,a]$; se $\varepsilon\in FIRST(\alpha)$, ponha-a em $T[A,b]$ para cada $b\in FOLLOW(A)$.
+
+|   | $a$ | $+$ | $*$ | $($ | $)$ | $\#$ |
+|:--:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $E$ | $E \rightarrow TE'$ |  |  | $E \rightarrow TE'$ |  |  |
+| $E'$ |  | $E' \rightarrow +TE'$ |  |  | $E' \rightarrow \varepsilon$ | $E' \rightarrow \varepsilon$ |
+| $T$ | $T \rightarrow FT'$ |  |  | $T \rightarrow FT'$ |  |  |
+| $T'$ |  | $T' \rightarrow \varepsilon$ | $T' \rightarrow *FT'$ |  | $T' \rightarrow \varepsilon$ | $T' \rightarrow \varepsilon$ |
+| $F$ | $F \rightarrow a$ |  |  | $F \rightarrow (E)$ |  |  |
+
+Decide-se pela **variável no topo** e pelo **próximo terminal**. Duas produções na mesma célula: **conflito**.
+
+## Derivação de $(a+a)*a$ {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+$$
+\begin{aligned}
+E
+&\Rightarrow TE'\\
+&\Rightarrow FT'E'\\
+&\Rightarrow (E)T'E'\\
+&\Rightarrow (TE')T'E'\\
+&\Rightarrow (FT'E')T'E'\\
+&\Rightarrow (aT'E')T'E'\\
+&\Rightarrow (aE')T'E'\\
+&\Rightarrow (a+TE')T'E'
+\end{aligned}
+$$
+:::
+::: {.column width="50%"}
+$$
+\begin{aligned}
+&\Rightarrow (a+FT'E')T'E'\\
+&\Rightarrow (a+aT'E')T'E'\\
+&\Rightarrow (a+aE')T'E'\\
+&\Rightarrow (a+a)T'E'\\
+&\Rightarrow (a+a)*FT'E'\\
+&\Rightarrow (a+a)*aT'E'\\
+&\Rightarrow (a+a)*aE'\\
+&\Rightarrow (a+a)*a
+\end{aligned}
+$$
+:::
+::::
+
+::: {.nota}
+Com `)` à frente, $E'\rightarrow\varepsilon$, pois $)\in FOLLOW(E')$. No fim, com $\#$, $T'$ e $E'$ somem.
+:::
+
+## Quando uma gramática é LL(1)
+
+::: {.definicao}
+**Definição.** Uma gramática $G$ não recursiva à esquerda é **LL(1)** se, e somente se, sempre que $A \rightarrow \alpha$ e $A \rightarrow \beta$ são produções de $G$:
+
+1. $FIRST(\alpha)\cap FIRST(\beta)=\emptyset$;
+2. no máximo um dentre $\alpha$ e $\beta$ deriva a cadeia vazia;
+3. se $\beta \overset{*}{\Rightarrow} \varepsilon$, então $FIRST(\alpha)\cap FOLLOW(A)=\emptyset$.
+:::
+
+. . .
+
+Em outras palavras: cada célula da tabela tem **no máximo uma produção**. A análise não precisa de **retrocesso**.
+
+# Análise LR {background-color="#2b2d31"}
+
+## Analisadores LR
+
+- **L**: entrada lida da **esquerda para a direita**.
+- **R**: reconstrói, em ordem inversa, uma derivação **mais à direita** (*rightmost*).
+- Famílias: LR(0), **SLR(1)**, **LALR(1)**, LR(1).
+
+. . .
+
+**Redução**: o passo inverso da derivação. Se $X\rightarrow X_1\ldots X_n$:
+
+$$
+\beta X_1X_2\ldots X_n\gamma \;\longmapsto\; \beta X\gamma
+$$
+
+Os $X_i$ viram **filhos** de um novo nó $X$. Reduz-se até chegar ao **símbolo inicial**.
+
+::: {.nota}
+No livro, a tabela é construída pelo método **SLR(1)**; o Bison usa **LALR(1)**.
+:::
+
+## Pilha, tabela e ações
+
+O estado no **topo da pilha** e o **próximo símbolo** indicam, na tabela, a ação:
+
+| Ação | Efeito |
+|------|--------|
+| **Deslocamento** (*shift*) $e_i$ | consome o símbolo e empilha o estado $e_i$ |
+| **Redução** (*reduce*) $r_j$ | desempilha o lado direito da produção $j$; consulta a tabela com o lado esquerdo |
+| **Aceitação** $\mathit{acc}$ | a sentença pertence à linguagem |
+| **Erro** (célula vazia) | não há ação válida: erro sintático |
+
+. . .
+
+Qual redução fazer, e quando, depende do **contexto**: é o que os **estados** registram.
+
+## Exemplo de tabela LR
+
+:::: {.columns}
+::: {.column width="30%"}
+Expressões **prefixadas**:
+
+$$
+\begin{array}{rrcl}
+(1) & E & \rightarrow & +EE\\
+(2) & E & \rightarrow & *EE\\
+(3) & E & \rightarrow & a\\
+(4) & E & \rightarrow & b
+\end{array}
+$$
+
+$\#$ marca o **fim da entrada**.
+:::
+::: {.column width="70%"}
+| Estado | $E$ | $+$ | $*$ | $a$ | $b$ | $\#$ |
+|:------:|:---:|:---:|:---:|:---:|:---:|:---:|
+| $e_0$ | $e_1$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
+| $e_1$ | | | | | | $\mathit{acc}$ |
+| $e_2$ | $e_6$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
+| $e_3$ | $e_7$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
+| $e_4$ | | $r_3$ | $r_3$ | $r_3$ | $r_3$ | $r_3$ |
+| $e_5$ | | $r_4$ | $r_4$ | $r_4$ | $r_4$ | $r_4$ |
+| $e_6$ | $e_8$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
+| $e_7$ | $e_9$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
+| $e_8$ | | $r_1$ | $r_1$ | $r_1$ | $r_1$ | $r_1$ |
+| $e_9$ | | $r_2$ | $r_2$ | $r_2$ | $r_2$ | $r_2$ |
+:::
+::::
+
+## O algoritmo de análise LR
+
+:::: {.columns}
+::: {.column width="58%"}
+```c
+Acao acao = Tabela[P[i]][s];
+switch (acao.tipo) {
+  case DESLOCAR:
+    i = i + 1; P[i] = acao.estado;
+    if (reduzido) reduzido = false;
+    else Simbolo = PROXIMO();
+    break;
+  case REDUZIR:
+    i = i - acao.tamanhoDireito;
+    reduzido = true;
+    SimboloReduzido = acao.naoTerminal;
+    break;
+  case ACEITAR:  termino = true; break;
+  case REJEITAR: ERRO(); return;
+}
+```
+:::
+::: {.column width="42%"}
+- `P`: pilha de estados; `i`: topo.
+- `s`: o `Simbolo` da entrada ou, após uma redução, o `SimboloReduzido`.
+- Redução por $A\rightarrow X_1\ldots X_k$: $i\leftarrow i-k$.
+- `PROXIMO()` faz o papel do léxico (`yylex()`).
+:::
+::::
+
+::: {.nota}
+Trecho central do laço `while (!termino)`; o algoritmo completo está no livro.
+:::
+
+## Análise de $+\!*a+baa\#$ (1)
+
+Notação $s_i$: o estado $e_i$, empilhado pelo símbolo $s$.
+
+::: {style="font-size: 0.85em"}
+| Passo | Pilha | Reduzido | Entrada | Ação |
+|:-----:|:------|:--------:|:--------|:----:|
+| 0  | $e_0$ | | $\underline{+}*a+baa\#$ | $e_2$ |
+| 1  | $e_0 +_2$ | | $\underline{*}a+baa\#$ | $e_3$ |
+| 2  | $e_0 +_2 *_3$ | | $\underline{a}+baa\#$ | $e_4$ |
+| 3  | $e_0 +_2 *_3 a_4$ | | $\underline{+}baa\#$ | $r_3$ |
+| 4  | $e_0 +_2 *_3$ | $\underline{E}$ | $+baa\#$ | $e_7$ |
+| 5  | $e_0 +_2 *_3 E_7$ | | $\underline{+}baa\#$ | $e_2$ |
+| 6  | $e_0 +_2 *_3 E_7 +_2$ | | $\underline{b}aa\#$ | $e_5$ |
+| 7  | $e_0 +_2 *_3 E_7 +_2 b_5$ | | $\underline{a}a\#$ | $r_4$ |
+| 8  | $e_0 +_2 *_3 E_7 +_2$ | $\underline{E}$ | $aa\#$ | $e_6$ |
+| 9  | $e_0 +_2 *_3 E_7 +_2 E_6$ | | $\underline{a}a\#$ | $e_4$ |
+| 10 | $e_0 +_2 *_3 E_7 +_2 E_6 a_4$ | | $\underline{a}\#$ | $r_3$ |
+:::
+
+## Análise de $+\!*a+baa\#$ (2)
+
+::: {style="font-size: 0.85em"}
+| Passo | Pilha | Reduzido | Entrada | Ação |
+|:-----:|:------|:--------:|:--------|:----:|
+| 11 | $e_0 +_2 *_3 E_7 +_2 E_6$ | $\underline{E}$ | $a\#$ | $e_8$ |
+| 12 | $e_0 +_2 *_3 E_7 +_2 E_6 E_8$ | | $\underline{a}\#$ | $r_1$ |
+| 13 | $e_0 +_2 *_3 E_7$ | $\underline{E}$ | $a\#$ | $e_9$ |
+| 14 | $e_0 +_2 *_3 E_7 E_9$ | | $\underline{a}\#$ | $r_2$ |
+| 15 | $e_0 +_2$ | $\underline{E}$ | $a\#$ | $e_6$ |
+| 16 | $e_0 +_2 E_6$ | | $\underline{a}\#$ | $e_4$ |
+| 17 | $e_0 +_2 E_6 a_4$ | | $\underline{\#}$ | $r_3$ |
+| 18 | $e_0 +_2 E_6$ | $\underline{E}$ | $\#$ | $e_8$ |
+| 19 | $e_0 +_2 E_6 E_8$ | | $\underline{\#}$ | $r_1$ |
+| 20 | $e_0$ | $\underline{E}$ | $\#$ | $e_1$ |
+| 21 | $e_0 E_1$ | | $\underline{\#}$ | $\mathit{acc}$ |
+:::
+
+. . .
+
+Após cada redução, a consulta usa o **não terminal reduzido**; só depois volta à entrada.
+
+# Construção da tabela LR {background-color="#2b2d31"}
+
+## Itens
+
+Um **item** é uma produção com um **ponto** ($\bullet$) no lado direito: até onde ela já foi reconhecida.
+
+:::: {.columns}
+::: {.column width="40%"}
+$$
+\begin{aligned}
+E&\rightarrow\bullet +EE\\
+E&\rightarrow+\bullet EE\\
+E&\rightarrow+E\bullet E\\
+E&\rightarrow+EE\bullet
+\end{aligned}
+$$
+:::
+::: {.column width="60%"}
+- $A\rightarrow\alpha\bullet\beta$: $\alpha$ já foi reconhecida; falta $\beta$.
+- $A\rightarrow\alpha\bullet X\beta$: o próximo símbolo esperado é $X$.
+- $A\rightarrow\alpha\bullet$: **item completo**, candidato a **redução**.
+:::
+::::
+
+. . .
+
+- Um **estado** do analisador LR é um **conjunto de itens**.
+- O conjunto de itens de uma gramática é **finito**: logo, os estados também são.
+
+## FECHO
+
+Se o ponto está antes de uma **variável** $B$, o analisador precisa considerar as produções de $B$.
+
+::: {.definicao}
+**Definição.** $FECHO(K)$ é o menor conjunto que contém $K$ e tal que, se $A\rightarrow\alpha\bullet B\beta$ está nele, então $B\rightarrow\bullet\gamma$ também está, para toda produção $B\rightarrow\gamma$.
+:::
+
+. . .
+
+$$
+\begin{aligned}
+FECHO(\{E\rightarrow+\bullet EE\})=\{&
+E\rightarrow+\bullet EE,\;
+E\rightarrow\bullet +EE,\\
+&E\rightarrow\bullet *EE,\;
+E\rightarrow\bullet a,\;
+E\rightarrow\bullet b
+\}
+\end{aligned}
+$$
+
+$FECHO(\{E\rightarrow\bullet b\})=\{E\rightarrow\bullet b\}$: o ponto está antes de um **terminal**.
+
+## TRANSFERE
+
+Avança o ponto sobre o símbolo $X$ e fecha o resultado:
+
+$$
+TRANSFERE(K,X)
+=
+FECHO(\{A\rightarrow\alpha X\bullet\beta
+\mid
+A\rightarrow\alpha\bullet X\beta\in K\})
+$$
+
+. . .
+
+Com $K_2 = FECHO(\{E\rightarrow +\bullet EE\})$:
+
+- $TRANSFERE(K_2,+)=K_2$
+- $TRANSFERE(K_2,a)=\{E\rightarrow a\bullet\}$: item completo, redução por $E\rightarrow a$.
+- $TRANSFERE(\{E\rightarrow*\bullet EE\},*)=\emptyset$: o $*$ está **antes** do ponto.
+
+## Coleção de estados LR(0)
+
+**Gramática aumentada**: novo símbolo inicial $S'$ e produção $S'\rightarrow S\#$.
+
+::: {.callout-note}
+## Algoritmo
+1. $C = \{e_0\}$, com $e_0 = FECHO ( \{ S' \rightarrow \bullet S\# \} )$.
+2. Se $e\in C$ e $e' = TRANSFERE (e, X) \neq \emptyset$ e $e' \notin C$, acrescente $e'$ a $C$.
+3. Repita o passo 2 até que $C$ não mude.
+:::
+
+. . .
+
+- Conjunto já existente: **não** cria estado, só a transição.
+- Cada estado da coleção é uma **linha** da tabela.
+
+## Estados da gramática prefixada
+
+Com $E'\rightarrow E\#$:
+
+| Estado | Itens | Obtido de |
+|:------:|-------|-----------|
+| $e_0$ | $E'\rightarrow\bullet E\#$, $E\rightarrow\bullet +EE$, $E\rightarrow\bullet *EE$, $E\rightarrow\bullet a$, $E\rightarrow\bullet b$ | estado inicial |
+| $e_1$ | $E'\rightarrow E\bullet\#$ | $TRANSFERE(e_0,E)$ |
+| $e_2$ | $E\rightarrow+\bullet EE$ + os 4 itens iniciais de $E$ | $TRANSFERE(e_0,+)$ |
+| $e_3$ | $E\rightarrow*\bullet EE$ + os 4 itens iniciais de $E$ | $TRANSFERE(e_0,*)$ |
+| $e_4$, $e_5$ | $E\rightarrow a\bullet$; $E\rightarrow b\bullet$ | $TRANSFERE(e_0,a)$, $(e_0,b)$ |
+| $e_6$, $e_7$ | $E\rightarrow+E\bullet E$; $E\rightarrow*E\bullet E$ (+ itens iniciais) | $TRANSFERE(e_2,E)$, $(e_3,E)$ |
+| $e_8$, $e_9$ | $E\rightarrow+EE\bullet$; $E\rightarrow*EE\bullet$ | $TRANSFERE(e_6,E)$, $(e_7,E)$ |
+
+::: {.nota}
+De $e_2$, $e_3$, $e_6$, $e_7$, os terminais levam a estados já existentes: $+\to e_2$, $*\to e_3$, $a\to e_4$, $b\to e_5$.
+:::
+
+## Das transições à tabela (SLR(1))
+
+- **Deslocamento**: se $TRANSFERE(e_j,x)=e_i$, a célula $[e_j, x]$ recebe $e_i$.
+- **Redução**: se $e_j$ contém o item completo $A \rightarrow \alpha\bullet$ (produção $i$), a célula $[e_j, x]$ recebe $r_i$ para cada $x \in FOLLOW(A)$.
+- **Aceitação**: $e_1$ contém $E'\rightarrow E\bullet\#$; com $\#$, a célula recebe $\mathit{acc}$.
+
+. . .
+
+$$
+\boxed{
+\text{Gramática}
+\rightarrow
+\text{Itens}
+\rightarrow
+FECHO
+\rightarrow
+TRANSFERE
+\rightarrow
+\text{Estados}
+\rightarrow
+\text{Tabela LR}
+}
+$$
+
+::: {.nota}
+Os métodos LR(1) e LALR(1) usam itens com antecipação, $[A\rightarrow\alpha\bullet\beta,a]$; o livro não os desenvolve.
+:::
+
+## Simulador da tabela LR
+
+::: {#sim-lr .simulacao sim="lr" cadeia="+*a+baa" titulo="Construção da tabela de análise LR" url="https://luizedsilva.github.io/simtlc/lr/" height="600"}
+```
+E -> +EE | *EE | a | b
+```
+:::
+
+# Yacc/Bison {background-color="#2b2d31"}
+
+## Geradores de analisadores sintáticos
+
+- **Yacc** (*Yet Another Compiler Compiler*) e **Bison** geram o analisador a partir da **gramática**.
+- Notação próxima da **BNF** (Backus e Naur, ALGOL 60).
+- Analisador **ascendente** (*shift-reduce*); o Bison usa **LALR(1)**.
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+%{
+    /* Definicoes e declaracoes em C */
+%}
+/* Declaracoes do Bison */
+%%
+/* Regras gramaticais e acoes semanticas */
+%%
+/* Subrotinas do usuario */
+```
+:::
+::: {.column width="50%"}
+| Declaração | Finalidade |
+|---|---|
+| `%token` | tokens da gramática |
+| `%left`, `%right` | associatividade |
+| `%nonassoc` | não associativos |
+| `%start` | símbolo inicial |
+| `%union`, `%type` | valores semânticos |
+:::
+::::
+
+## Regras e ações semânticas
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+%union {
+    int inteiro;
+}
+%token <inteiro> NUM
+%type <inteiro> expr
+%%
+expr:
+      expr '+' expr { $$ = $1 + $3; }
+    | NUM           { $$ = $1; }
+    ;
+```
+:::
+::: {.column width="50%"}
+- Alternativas separadas por `|`; a regra termina em `;`.
+- A **ação** em C roda quando a produção é **reduzida**.
+- `$$`: valor do lado esquerdo.
+- `$1`, `$2`, `$3`...: valores dos símbolos do lado direito.
+- Literais como `'+'` dispensam `%token`.
+:::
+::::
+
+. . .
+
+Na terceira seção: `yylex()` (o **léxico**, escrito à mão ou gerado pelo **Flex**), `yyerror()` (mensagens de erro) e `main()`, que chama `yyparse()`, a função **gerada pelo Bison**.
+
+## Conflito deslocamento-redução
+
+$E\rightarrow E+E \mid E*E \mid id$: em $x+y*z$, com $E+E$ na pilha e $*$ na entrada:
+
+| Escolha | Ação | Interpretação |
+|---------|------|---------------|
+| **reduzir** | $E\rightarrow E+E$ | $(x+y)*z$ |
+| **deslocar** | empilhar $*$ | $x+(y*z)$ |
+
+. . .
+
+- **Conflito**: duas ações para o mesmo estado e o mesmo símbolo.
+- Toda gramática **ambígua** produz conflitos; mas há conflitos em gramáticas **não ambíguas** (para LR(0) ou SLR(1)).
+- Saídas: reescrever a gramática ($E\rightarrow E+T\mid T$, ...) ou declarar **precedência** e **associatividade**.
+
+## Precedência e associatividade
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+%left '+' '-'
+%left '*' '/'
+%right UMINUS
+%%
+expr:
+      expr '+' expr
+    | expr '*' expr
+    | '-' expr %prec UMINUS
+    | '(' expr ')'
+    | ID
+    ;
+```
+:::
+::: {.column width="50%"}
+- `%left`, `%right`, `%nonassoc`, `%precedence`.
+- Mesma linha: **mesma** precedência.
+- Linhas **posteriores**: precedência **maior**.
+- `%prec UMINUS`: o menos unário usa a precedência de `UMINUS`, não a do terminal `'-'`.
+:::
+::::
+
+. . .
+
+As declarações **não mudam** as produções: dão ao gerador a informação para escolher a ação.
+
+## O `else` pendente e a redução-redução
+
+:::: {.columns}
+::: {.column width="50%"}
+**Deslocamento-redução**:
+
+$$
+\begin{array}{rcl}
+S &\rightarrow& \text{if } E \text{ then } S\\
+S &\rightarrow& \text{if } E \text{ then } S \text{ else } S\\
+S &\rightarrow& \text{outro}
+\end{array}
+$$
+
+```text
+if E1 then if E2 then S1 else S2
+```
+
+**Deslocar** o `else`: ele fica com o `if` **mais próximo**.
+:::
+::: {.column width="50%"}
+**Redução-redução**:
+
+$$
+\begin{array}{rcl}
+S &\rightarrow& A \mid B\\
+A &\rightarrow& id\\
+B &\rightarrow& id
+\end{array}
+$$
+
+Com $id$ na pilha: $A\rightarrow id$ ou $B\rightarrow id$?
+
+Em geral, indica **erro de projeto** da gramática: revise-a.
+:::
+::::
+
+## Conflitos no Bison
+
+Sem declarações, o Bison **desempata**:
+
+- deslocamento-redução: prefere **deslocar**;
+- redução-redução: prefere a produção que aparece **primeiro**.
+
+. . .
+
+:::: {.columns}
+::: {.column width="40%"}
+```yacc
+%%
+E : E '-' E
+  | 'n'
+  ;
+%%
+```
+:::
+::: {.column width="60%"}
+```text
+warning: 1 shift/reduce conflict [-Wconflicts-sr]
+```
+
+$n-n-n$ é ambígua; deslocando, vira $n-(n-n)$: **associativa à direita**!
+:::
+::::
+
+. . .
+
+Com `%left '-'`, o Bison escolhe **reduzir**: $(n-n)-n$, e o conflito desaparece.
+
+## O relatório e o grafo do autômato
+
+:::: {.columns}
+::: {.column width="58%"}
+```bash
+bison -Wall -Wcounterexamples \
+      --report=all \
+      --report-file=exemplo.output \
+      --graph=exemplo.dot \
+      -d -o exemplo.tab.c exemplo.y
+dot -Tpng exemplo.dot -o exemplo.png
+```
+
+```text
+State 4 conflicts: 1 shift/reduce
+    1 E: E '-' E •
+    1  | E • '-' E
+    '-'  shift, and go to state 3
+    '-'  [reduce using rule 1 (E)]
+```
+:::
+::: {.column width="42%"}
+![](images/bison-graph.png){height="340px"}
+
+`.dot`: estados e transições; `.output`: itens e ações; `-Wcounterexamples`: cadeias que mostram o conflito.
+:::
+::::
+
+# Projeto, parte 2: o analisador sintático {background-color="#2b2d31"}
+
+## A linguagem Simples
+
+:::: {.columns}
+::: {.column width="45%"}
+```simples
+programa teste
+   inteiro A B C
+inicio
+   leia A
+   leia B
+   se A > B
+      entao C <- A
+            A <- B
+            B <- C
+      senao
+   fimse
+   enquanto A < B faca
+      escreva A
+      A <- A + 1
+   fimenquanto
+fimprograma
+```
+:::
+::: {.column width="55%"}
+- Tipos **`inteiro`** e **`logico`**.
+- Comandos: `leia`, `escreva`, atribuição `<-`, `se ... entao ... senao ... fimse`, `enquanto ... faca ... fimenquanto`.
+- **Sem** `;` e `,`: mais simples para o léxico, mais delicada para a gramática.
+- O léxico da parte 1 fornece os tokens ao Bison por `yylex()`.
+:::
+::::
+
+## Gramática: programa e comandos
+
+:::: {.columns style="font-size: 0.72em"}
+::: {.column width="50%"}
+$$
+\begin{aligned}
+programa &\rightarrow cabecalho \;\; variaveis \\
+  &\quad T\_INICIO \;\; lista\_comandos \;\; T\_FIM \\
+cabecalho &\rightarrow T\_PROG \;\; T\_IDENTIF \\
+variaveis &\rightarrow \varepsilon \mid declaracao\_variaveis \\
+tipo &\rightarrow T\_LOGICO \mid T\_INTEIRO \\
+lista\_variaveis &\rightarrow lista\_variaveis \;\; T\_IDENTIF \\
+  &\mid T\_IDENTIF
+\end{aligned}
+$$
+:::
+::: {.column width="50%"}
+$$
+\begin{aligned}
+lista\_comandos &\rightarrow comando \;\; lista\_comandos \mid \varepsilon \\
+comando &\rightarrow leitura \mid escrita \mid repeticao \\
+  &\mid selecao \mid atribuicao \\
+leitura &\rightarrow T\_LEIA \;\; T\_IDENTIF \\
+escrita &\rightarrow T\_ESCREVA \;\; expressao \\
+atribuicao &\rightarrow T\_IDENTIF \;\; T\_ATRIB \;\; expressao
+\end{aligned}
+$$
+:::
+::::
+
+::: {.nota}
+Não terminais em minúsculas; terminais (tokens) com o prefixo `T_`. O símbolo de partida é *programa*.
+:::
+
+## Gramática: expressões
+
+:::: {.columns}
+::: {.column width="55%"}
+::: {style="font-size: 0.8em"}
+$$
+\begin{aligned}
+expressao &\rightarrow expressao \;\; T\_VEZES \;\; expressao \\
+  &\mid expressao \;\; T\_MAIS \;\; expressao \\
+  &\mid expressao \;\; T\_MAIOR \;\; expressao \\
+  &\mid \ldots \mid expressao \;\; T\_OU \;\; expressao \\
+  &\mid termo \\
+termo &\rightarrow T\_IDENTIF \mid T\_NUMERO \mid T\_V \mid T\_F \\
+  &\mid T\_NAO \;\; termo \\
+  &\mid T\_ABRE \;\; expressao \;\; T\_FECHA
+\end{aligned}
+$$
+:::
+:::
+::: {.column width="45%"}
+A gramática é **ambígua**; a precedência resolve:
+
+```yacc
+%left T_E T_OU
+%left T_IGUAL
+%left T_MAIOR T_MENOR
+%left T_MAIS T_MENOS
+%left T_VEZES T_DIV
+```
+
+`*` e `div` > `+` e `-` > relacionais > `E` e `OU`.
+:::
+::::
+
+## Trechos de `sintatico.y`
+
+:::: {.columns}
+::: {.column width="50%"}
+```yacc
+programa
+    : cabecalho
+      variaveis
+      T_INICIO lista_comandos T_FIM
+    ;
+lista_comandos
+    : /* vazio */
+    | comando lista_comandos
+    ;
+```
+:::
+::: {.column width="50%"}
+```yacc
+repeticao
+    : T_ENQTO expressao T_FACA
+      lista_comandos T_FIMENQTO
+    ;
+selecao
+    : T_SE expressao T_ENTAO
+      lista_comandos T_SENAO
+      lista_comandos T_FIMSE
+    ;
+```
+:::
+::::
+
+- `%token T_PROG ...`: os mesmos códigos que o léxico retorna, via `sintatico.h`.
+- `%define parse.error custom` e `yyreport_syntax_error()`: mensagem com o **símbolo encontrado** e os **esperados**.
+
+## Integração léxico + sintático
+
+:::: {.columns}
+::: {.column width="50%"}
+```lex
+%{
+#include "sintatico.h"
+void erro_lexico(char *);
+%}
+%%
+programa     { return T_PROG; }
+inicio       { return T_INICIO; }
+"<-"         { return T_ATRIB; }
+{identificador} { return T_IDENTIF; }
+{numero}     { return T_NUMERO; }
+.            { erro_lexico (yytext); }
+%%
+```
+:::
+::: {.column width="50%"}
+```makefile
+simples: lexico.l sintatico.y ;\
+	flex -o lexico.c lexico.l
+	bison -o sintatico.c sintatico.y -v -d
+	gcc lexico.c sintatico.c -o simples
+```
+
+- **Flex**: `lexico.l` → `lexico.c`.
+- **Bison**: `sintatico.y` → `sintatico.c`, `sintatico.h` e `sintatico.output`.
+- `gcc` junta os dois no executável `simples`.
+:::
+::::
+
+## Simulador da árvore sintática
+
+::: {#sim-syntaxtree .simulacao sim="arvore" titulo="Árvore sintática de programas na linguagem Simples" url="https://luizedsilva.github.io/simtlc/arvore/" height="400"}
+```
+programa maior
+  inteiro a b
+inicio
+  leia a
+  leia b
+  se a > b
+    entao escreva a
+    senao escreva b
+  fimse
+fimprograma
+```
+:::
+
+## Para refletir
+
+1. Elimine a recursão à esquerda de $E\rightarrow E+T\mid T$, $T\rightarrow T*F\mid F$, $F\rightarrow(E)\mid\mathtt{id}$.
+2. Para a gramática obtida, calcule FIRST e FOLLOW, construa a tabela LL(1) e analise $\mathtt{id}+\mathtt{id}*\mathtt{id}$.
+3. Construa os itens LR(0) e a tabela SLR(1) de $S\rightarrow(S)\mid a$; analise $((a))$ e confira no simulador.
+4. Por que, após uma redução, o analisador LR consulta a tabela **sem** consumir a entrada?
+5. Explique o conflito do `else` pendente, como o Bison o resolve por padrão e como tratá-lo com precedência.
+6. Acrescente à Simples o comando `repita <comandos> ate <expressão>` e teste-o no `sintatico.y`.
+
+::: {.nota}
+Exercícios completos no [fim do Capítulo 5](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html#exercícios).
+:::
