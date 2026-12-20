@@ -67,7 +67,7 @@ local function simtlc_html(sim, text, attributes, ident)
   return '<div class="simtlc"' .. id .. attrs .. '><pre>' .. escape_html(text) .. '</pre></div>'
 end
 
-local BASE_URL = "https://luizedsilva.github.io/livro-tlc"
+local BASE_URL = "https://luizedsilva.github.io/livro-ltc"
 local BASE_IMAGES = "chapters/images"
 
 local function resolve_url(url)

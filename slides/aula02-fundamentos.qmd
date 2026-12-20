@@ -13,7 +13,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 2"
 - Reconhecer os principais **tipos de prova**: direta, construção, contradição e indução
 
 ::: {.nota}
-Material completo: [Capítulo 3 do livro](https://luizedsilva.github.io/livro-tlc/chapters/3-fundamentos.html)
+Material completo: [Capítulo 3 do livro](https://luizedsilva.github.io/livro-ltc/chapters/3-fundamentos.html)
 :::
 
 ## Por que revisar matemática?
@@ -680,5 +680,5 @@ Numa prova, não use como hipótese o que se quer demonstrar (**raciocínio circ
 6. Prove por indução que $1 + 3 + 5 + \cdots + (2n-1) = n^2$ para $n \ge 1$.
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 3](https://luizedsilva.github.io/livro-tlc/chapters/3-fundamentos.html#exercícios).
+Exercícios completos no [fim do Capítulo 3](https://luizedsilva.github.io/livro-ltc/chapters/3-fundamentos.html#exercícios).
 :::

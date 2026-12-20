@@ -12,7 +12,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 10"
 - Implementar a **parte 4 do projeto**: funções, procedimentos e passagem de parâmetros
 
 ::: {.nota}
-Material completo: [Capítulo 8 do livro](https://luizedsilva.github.io/livro-tlc/chapters/8-execucao.html)
+Material completo: [Capítulo 8 do livro](https://luizedsilva.github.io/livro-ltc/chapters/8-execucao.html)
 :::
 
 # Ambientes de execução {background-color="#2b2d31"}
@@ -796,5 +796,5 @@ O livro apresenta também o JSimples v2, com execução passo a passo, e um conv
 6. Como a tabela de símbolos muda ao compilar uma função: o que entra no início e o que sai no `fimfunc`?
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 8](https://luizedsilva.github.io/livro-tlc/chapters/8-execucao.html#exercícios).
+Exercícios completos no [fim do Capítulo 8](https://luizedsilva.github.io/livro-ltc/chapters/8-execucao.html#exercícios).
 :::

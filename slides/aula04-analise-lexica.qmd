@@ -12,7 +12,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 4"
 - Escrever especificações **Lex/Flex** e iniciar o **analisador léxico** da linguagem Simples
 
 ::: {.nota}
-Material completo: [Capítulo 4 do livro](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html)
+Material completo: [Capítulo 4 do livro](https://luizedsilva.github.io/livro-ltc/chapters/4-lexico.html)
 :::
 
 # Expressões regulares {background-color="#2b2d31"}
@@ -650,5 +650,5 @@ fimprograma
 6. Por que uma especificação só com ER não reconhece **comentários aninhados**? Como contornar?
 
 ::: {.nota}
-Exercícios completos no fim do [Capítulo 4](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html#exercícios).
+Exercícios completos no fim do [Capítulo 4](https://luizedsilva.github.io/livro-ltc/chapters/4-lexico.html#exercícios).
 :::

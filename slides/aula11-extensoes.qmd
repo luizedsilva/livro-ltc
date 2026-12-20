@@ -13,7 +13,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 11"
 - Rever o curso: da **hierarquia de linguagens** às **fases do compilador**
 
 ::: {.nota}
-Material completo: [Capítulo 9 do livro](https://luizedsilva.github.io/livro-tlc/chapters/9-extensoes.html)
+Material completo: [Capítulo 9 do livro](https://luizedsilva.github.io/livro-ltc/chapters/9-extensoes.html)
 :::
 
 ## Seis projetos de extensão
@@ -795,5 +795,5 @@ Pelo **problema da parada**, nenhum compilador garante, para todo programa, que 
 6. Por que a declaração prévia de variáveis é verificada pela **tabela de símbolos**, e não pela gramática?
 
 ::: {.nota}
-Exercícios completos no fim dos capítulos [9](https://luizedsilva.github.io/livro-tlc/chapters/9-extensoes.html#exercícios) e [10](https://luizedsilva.github.io/livro-tlc/chapters/10-sumario.html#exercícios).
+Exercícios completos no fim dos capítulos [9](https://luizedsilva.github.io/livro-ltc/chapters/9-extensoes.html#exercícios) e [10](https://luizedsilva.github.io/livro-ltc/chapters/10-sumario.html#exercícios).
 :::

@@ -12,7 +12,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 8"
 - Executar programas no **simulador** e ler o **interpretador** em C
 
 ::: {.nota}
-Material completo: [Capítulo 6 do livro](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html)
+Material completo: [Capítulo 6 do livro](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html)
 :::
 
 # Da máquina de Turing à máquina virtual {background-color="#2b2d31"}
@@ -616,7 +616,7 @@ case FIMP:
 ::::
 
 ::: {.nota}
-Código completo, com as instruções de subprogramas, no [livro](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html#sec-codigo-mvs).
+Código completo, com as instruções de subprogramas, no [livro](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html#sec-codigo-mvs).
 :::
 
 ## Máquina de Turing × MVS
@@ -642,5 +642,5 @@ Nos dois casos, um programa é uma **sequência de transformações de estado**.
 6. Compare a máquina de Turing e a MVS quanto à memória, ao controle e à finalidade.
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 6](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html#exercícios).
+Exercícios completos no [fim do Capítulo 6](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html#exercícios).
 :::

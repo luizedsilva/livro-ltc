@@ -8,7 +8,7 @@ format:
 ---
 
 Slides das aulas de **Teoria de Linguagens e Compiladores**, feitos a partir do
-[livro](https://luizedsilva.github.io/livro-tlc/). Os simuladores do
+[livro](https://luizedsilva.github.io/livro-ltc/). Os simuladores do
 [simtlc](https://luizedsilva.github.io/simtlc/) e os programas em Simples, executados com o
 [jswi](https://luizedsilva.github.io/jswi/), funcionam nos próprios slides.
 
@@ -17,14 +17,14 @@ Nos slides, tecle **F** para tela cheia, **S** para as notas do apresentador, **
 
 | Aula | Tema | Capítulo do livro |
 |:----:|------|-------------------|
-| 1 | [Introdução à teoria de linguagens e aos compiladores](aula01-introducao.html) | [Capítulos 1](https://luizedsilva.github.io/livro-tlc/chapters/1-introducao.html) e [2](https://luizedsilva.github.io/livro-tlc/chapters/2-compilador.html) |
-| 2 | [Fundamentos matemáticos](aula02-fundamentos.html) | [Capítulo 3](https://luizedsilva.github.io/livro-tlc/chapters/3-fundamentos.html) |
-| 3 | [Cadeias, linguagens e autômatos finitos](aula03-automatos-finitos.html) | [Capítulo 4](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html) |
-| 4 | [Expressões regulares e análise léxica](aula04-analise-lexica.html) | [Capítulo 4](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html) |
-| 5 | [Linguagens livres de contexto](aula05-livres-contexto.html) | [Capítulo 5](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html) |
-| 6 | [Análise sintática](aula06-analise-sintatica.html) | [Capítulo 5](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html) |
-| 7 | [Máquina de Turing e decidibilidade](aula07-maquina-turing.html) | [Capítulo 6](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html) |
-| 8 | [A Máquina Virtual Simples](aula08-maquina-virtual.html) | [Capítulo 6](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html) |
-| 9 | [Análise semântica e geração de código](aula09-semantico-geracao.html) | [Capítulo 7](https://luizedsilva.github.io/livro-tlc/chapters/7-semantico-geracao.html) |
-| 10 | [Ambiente de execução e subprogramas](aula10-execucao.html) | [Capítulo 8](https://luizedsilva.github.io/livro-tlc/chapters/8-execucao.html) |
-| 11 | [Projetos de extensão do compilador](aula11-extensoes.html) | [Capítulo 9](https://luizedsilva.github.io/livro-tlc/chapters/9-extensoes.html) |
+| 1 | [Introdução à teoria de linguagens e aos compiladores](aula01-introducao.html) | [Capítulos 1](https://luizedsilva.github.io/livro-ltc/chapters/1-introducao.html) e [2](https://luizedsilva.github.io/livro-ltc/chapters/2-compilador.html) |
+| 2 | [Fundamentos matemáticos](aula02-fundamentos.html) | [Capítulo 3](https://luizedsilva.github.io/livro-ltc/chapters/3-fundamentos.html) |
+| 3 | [Cadeias, linguagens e autômatos finitos](aula03-automatos-finitos.html) | [Capítulo 4](https://luizedsilva.github.io/livro-ltc/chapters/4-lexico.html) |
+| 4 | [Expressões regulares e análise léxica](aula04-analise-lexica.html) | [Capítulo 4](https://luizedsilva.github.io/livro-ltc/chapters/4-lexico.html) |
+| 5 | [Linguagens livres de contexto](aula05-livres-contexto.html) | [Capítulo 5](https://luizedsilva.github.io/livro-ltc/chapters/5-sintatico.html) |
+| 6 | [Análise sintática](aula06-analise-sintatica.html) | [Capítulo 5](https://luizedsilva.github.io/livro-ltc/chapters/5-sintatico.html) |
+| 7 | [Máquina de Turing e decidibilidade](aula07-maquina-turing.html) | [Capítulo 6](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html) |
+| 8 | [A Máquina Virtual Simples](aula08-maquina-virtual.html) | [Capítulo 6](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html) |
+| 9 | [Análise semântica e geração de código](aula09-semantico-geracao.html) | [Capítulo 7](https://luizedsilva.github.io/livro-ltc/chapters/7-semantico-geracao.html) |
+| 10 | [Ambiente de execução e subprogramas](aula10-execucao.html) | [Capítulo 8](https://luizedsilva.github.io/livro-ltc/chapters/8-execucao.html) |
+| 11 | [Projetos de extensão do compilador](aula11-extensoes.html) | [Capítulo 9](https://luizedsilva.github.io/livro-ltc/chapters/9-extensoes.html) |

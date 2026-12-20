@@ -13,7 +13,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 9"
 - Implementar a **parte 3 do projeto**: tabela de símbolos, pilha semântica e tradução dos comandos
 
 ::: {.nota}
-Material completo: [Capítulo 7 do livro](https://luizedsilva.github.io/livro-tlc/chapters/7-semantico-geracao.html)
+Material completo: [Capítulo 7 do livro](https://luizedsilva.github.io/livro-ltc/chapters/7-semantico-geracao.html)
 :::
 
 # Da sintática à semântica {background-color="#2b2d31"}
@@ -877,5 +877,5 @@ repeticao
 6. Defina o padrão de tradução para a MVS de `repita <comandos> ate <expressão>` e suas ações semânticas.
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 7](https://luizedsilva.github.io/livro-tlc/chapters/7-semantico-geracao.html#exercícios).
+Exercícios completos no [fim do Capítulo 7](https://luizedsilva.github.io/livro-ltc/chapters/7-semantico-geracao.html#exercícios).
 :::

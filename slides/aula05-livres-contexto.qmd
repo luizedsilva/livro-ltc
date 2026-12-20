@@ -12,7 +12,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 5"
 - Provar que uma linguagem **não é livre de contexto** com o **lema do bombeamento**
 
 ::: {.nota}
-Material completo: [Capítulo 5 do livro](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html)
+Material completo: [Capítulo 5 do livro](https://luizedsilva.github.io/livro-ltc/chapters/5-sintatico.html)
 :::
 
 ## Além das linguagens regulares
@@ -610,5 +610,5 @@ Uma pilha basta para **duas** quantidades relacionadas; **três** já não cabem
 6. Prove que $\{a^ib^jc^k\mid 0\leq i\leq j\leq k\}$ não é livre de contexto.
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 5](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html#exercícios).
+Exercícios completos no [fim do Capítulo 5](https://luizedsilva.github.io/livro-ltc/chapters/5-sintatico.html#exercícios).
 :::

@@ -4,7 +4,7 @@
 
 Livro em Quarto Book que acompanha a disciplina de Teoria de Linguagens e Compiladores: das linguagens formais e dos autômatos à construção, passo a passo, de um compilador para a linguagem Simples e da máquina virtual MVS. A versão *online* tem simuladores interativos e programas executáveis no próprio texto.
 
-- Versão *online*: <https://luizedsilva.github.io/livro-tlc/>
+- Versão *online*: <https://luizedsilva.github.io/livro-ltc/>
 - Simuladores: <https://luizedsilva.github.io/simtlc/> (repositório [simtlc](https://github.com/luizedsilva/simtlc))
 
 ## Comandos
@@ -127,7 +127,7 @@ slides. Os simuladores entram como no livro, com `::: {.simulacao sim="..."}`; o
 `# Título {background-color="#2b2d31"}`; definições e teoremas, `::: {.definicao}` e `::: {.teorema}`.
 
 No GitHub, o workflow gera os slides depois do livro e os copia para `_book/slides`; por isso eles ficam em
-`…/livro-tlc/slides/`.
+`…/livro-ltc/slides/`.
 
 ## Outros arquivos
 

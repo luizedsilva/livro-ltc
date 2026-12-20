@@ -12,7 +12,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 7"
 - Entender por que o **problema da parada** é indecidível
 
 ::: {.nota}
-Material completo: [Capítulo 6 do livro](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html)
+Material completo: [Capítulo 6 do livro](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html)
 :::
 
 # A máquina de Turing {background-color="#2b2d31"}
@@ -547,5 +547,5 @@ Uma representação finita **não garante** que toda propriedade seja decidível
 6. Um colega diz ter um programa que detecta **qualquer** laço infinito em C. Por que isso é impossível?
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 6](https://luizedsilva.github.io/livro-tlc/chapters/6-maquinas.html#exercícios).
+Exercícios completos no [fim do Capítulo 6](https://luizedsilva.github.io/livro-ltc/chapters/6-maquinas.html#exercícios).
 :::

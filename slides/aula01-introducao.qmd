@@ -12,8 +12,8 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 1"
 - Apresentar as ferramentas **Flex** e **Bison** e o projeto do livro: **Simples** e **MVS**
 
 ::: {.nota}
-Material completo: [Capítulo 1](https://luizedsilva.github.io/livro-tlc/chapters/1-introducao.html)
-e [Capítulo 2](https://luizedsilva.github.io/livro-tlc/chapters/2-compilador.html) do livro
+Material completo: [Capítulo 1](https://luizedsilva.github.io/livro-ltc/chapters/1-introducao.html)
+e [Capítulo 2](https://luizedsilva.github.io/livro-ltc/chapters/2-compilador.html) do livro
 :::
 
 ## Três perguntas fundamentais
@@ -393,5 +393,5 @@ O Flex fornece os tokens ao Bison, que coordena as **ações semânticas**: é a
 6. Que formalismo fundamenta o **Flex**? E o **Bison**?
 
 ::: {.nota}
-Exercícios completos no fim dos capítulos [1](https://luizedsilva.github.io/livro-tlc/chapters/1-introducao.html#exercícios) e [2](https://luizedsilva.github.io/livro-tlc/chapters/2-compilador.html#exercícios).
+Exercícios completos no fim dos capítulos [1](https://luizedsilva.github.io/livro-ltc/chapters/1-introducao.html#exercícios) e [2](https://luizedsilva.github.io/livro-ltc/chapters/2-compilador.html#exercícios).
 :::

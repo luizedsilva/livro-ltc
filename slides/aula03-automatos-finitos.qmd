@@ -13,7 +13,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 3"
 - Converter um **AFN** em **AFD** usando o **$\varepsilon$-fecho**
 
 ::: {.nota}
-Material completo: [Capítulo 4 do livro](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html)
+Material completo: [Capítulo 4 do livro](https://luizedsilva.github.io/livro-ltc/chapters/4-lexico.html)
 :::
 
 ## Das cadeias à análise léxica
@@ -669,5 +669,5 @@ Finais (\*): os conjuntos que contêm $q_0$. São **5 estados** alcançáveis ma
 6. Aplique a **minimização** aos seus AFDs. Eles já eram mínimos?
 
 ::: {.nota}
-Exercícios completos no fim do [Capítulo 4](https://luizedsilva.github.io/livro-tlc/chapters/4-lexico.html#exercícios).
+Exercícios completos no fim do [Capítulo 4](https://luizedsilva.github.io/livro-ltc/chapters/4-lexico.html#exercícios).
 :::

@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-BASE_URL = "https://luizedsilva.github.io/livro-tlc"
+BASE_URL = "https://luizedsilva.github.io/livro-ltc"
 SAIDA_FIGURAS = RAIZ / "chapters" / "lista-figuras.qmd"
 SAIDA_SIMULADORES = RAIZ / "chapters" / "lista-simuladores.qmd"
 

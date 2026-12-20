@@ -12,7 +12,7 @@ subtitle: "Teoria de Linguagens e Compiladores · Aula 6"
 - Construir o **analisador sintático** da linguagem **Simples** (Projeto, parte 2)
 
 ::: {.nota}
-Material completo: [Capítulo 5 do livro](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html)
+Material completo: [Capítulo 5 do livro](https://luizedsilva.github.io/livro-ltc/chapters/5-sintatico.html)
 :::
 
 # O analisador sintático {background-color="#2b2d31"}
@@ -926,5 +926,5 @@ fimprograma
 6. Acrescente à Simples o comando `repita <comandos> ate <expressão>` e teste-o no `sintatico.y`.
 
 ::: {.nota}
-Exercícios completos no [fim do Capítulo 5](https://luizedsilva.github.io/livro-tlc/chapters/5-sintatico.html#exercícios).
+Exercícios completos no [fim do Capítulo 5](https://luizedsilva.github.io/livro-ltc/chapters/5-sintatico.html#exercícios).
 :::
