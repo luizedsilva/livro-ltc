@@ -758,7 +758,7 @@ fimprograma
 :::
 ::: {.column width="55%"}
 - Tipos **`inteiro`** e **`logico`**.
-- Comandos: `leia`, `escreva`, atribuição `<-`, `se ... entao ... senao ... fimse`, `enquanto ... faca ... fimenquanto`.
+- Comandos: `leia`, `escreva`, atribuição `<-`, `se ... entao ... senao ... fimse`{style="white-space: nowrap"}, `enquanto ... faca ... fimenquanto`.
 - **Sem** `;` e `,`: mais simples para o léxico, mais delicada para a gramática.
 - O léxico da parte 1 fornece os tokens ao Bison por `yylex()`.
 :::
@@ -766,7 +766,7 @@ fimprograma
 
 ## Gramática: programa e comandos
 
-:::: {.columns style="font-size: 0.72em"}
+:::: {.columns style="font-size: 0.66em"}
 ::: {.column width="50%"}
 $$
 \begin{aligned}

@@ -1400,13 +1400,13 @@ Esse mecanismo pode ser resumido pela sequência:
 $$
 \boxed{
 \text{ler entrada}
-\;\longrightarrow\;
+\longrightarrow
 \text{consultar tabela}
-\;\longrightarrow\;
+\longrightarrow
 \text{shift ou reduce}
-\;\longrightarrow\;
+\longrightarrow
 \text{atualizar pilha}
-\;\longrightarrow\;
+\longrightarrow
 \text{repetir}
 }
 $$
@@ -2307,17 +2307,19 @@ A coleção de estados constitui, portanto, a estrutura central a partir da qual
 
 $$
 \boxed{
+\begin{gathered}
 \text{Gramática}
 \rightarrow
 \text{Itens}
 \rightarrow
 FECHO
 \rightarrow
-TRANSFERE
+TRANSFERE \\
 \rightarrow
 \text{Coleção de estados}
 \rightarrow
 \text{Tabela LR}
+\end{gathered}
 }
 $$
 

@@ -725,7 +725,7 @@ fim:    nop
 ::::
 
 ::: {.nota}
-Cadeias literais, como `escreva "fatorial = "`, ficam em `.data` com rótulos próprios (`const0: .asciiz "fatorial = "`) e são escritas com `la $a0, const0`, `li $v0, 4`, `syscall`. Teste no simulador **MARS**: `java -jar Mars4_5.jar fatorial.asm`.
+Cadeias literais, como `escreva "fatorial = "`, ficam em `.data` com rótulos próprios (`const0: .asciiz "fatorial = "`) e são escritas com `la $a0, const0`{style="white-space: nowrap"}, `li $v0, 4`, `syscall`. Teste no simulador **MARS**: `java -jar Mars4_5.jar fatorial.asm`.
 :::
 
 # Síntese do curso {background-color="#2b2d31"}

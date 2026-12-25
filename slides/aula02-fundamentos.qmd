@@ -581,7 +581,7 @@ Desenhe os casos $n = 4, 6, 8$ com os vértices ao redor de uma circunferência.
 Supõe-se que o enunciado é **falso** e chega-se a uma contradição: $\neg P \Rightarrow \text{contradição}$, logo $P$.
 
 :::: {.columns}
-::: {.column width="45%"}
+::: {.column width="42%"}
 ::: {.teorema}
 **Teorema.** $\sqrt{2}$ é irracional.
 :::
@@ -590,7 +590,8 @@ Suponha $\sqrt{2} = \dfrac{m}{n}$, com a fração **irredutível**.
 
 Então $m$ e $n$ são pares: ambos têm o fator 2. **Contradição**. $\square$
 :::
-::: {.column width="55%"}
+::: {.column width="58%"}
+::: {style="font-size: 0.9em"}
 $$
 \begin{aligned}
 2 &= \frac{m^2}{n^2} \;\Rightarrow\; m^2 = 2n^2 && m \text{ par}: m = 2k\\
@@ -598,6 +599,7 @@ $$
 n^2 &= 2k^2 && n \text{ par}
 \end{aligned}
 $$
+:::
 :::
 ::::
 

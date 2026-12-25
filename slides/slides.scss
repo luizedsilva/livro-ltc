@@ -27,6 +27,7 @@ $code-color: #7a3e10;
   background: $grafite;
   color: $creme;
   padding: 1.2em 1.4em;
+  box-sizing: border-box;   // sem isto, a faixa passa da borda direita do slide
   border-radius: 6px;
 }
 .reveal #title-slide .title {
@@ -165,3 +166,8 @@ $code-color: #7a3e10;
 .reveal .slides section .columns img {
   max-height: 430px;
 }
+
+// o Quarto dá margem lateral ao que está nas colunas: com width: 100%, o código
+// sem linguagem e as tabelas passariam da borda direita
+.reveal .columns > .column > pre { width: auto; }
+.reveal .columns > .column > table { margin-left: 0 !important; margin-right: 0 !important; }

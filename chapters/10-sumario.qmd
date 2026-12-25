@@ -128,7 +128,7 @@ O compilador da linguagem Simples, construído ao longo dos capítulos, é delib
     c.  $\{a^nb^nc^n\mid n\geq0\}$.
     d.  Representações binárias dos números múltiplos de $5$.
     e.  Expressões aritméticas com parênteses balanceados.
-    f.  $\{\langle M\rangle\mid M\text{ é uma máquina de Turing que para quando recebe a cadeia vazia}\}$.
+    f.  $\{\langle M\rangle\mid M$ é uma máquina de Turing que para quando recebe a cadeia vazia$\}$.
 
 2.  Acompanhe o comando `enquanto i < n faca i <- i + 1 fimenquanto` por todas as etapas do compilador da linguagem Simples: liste os *tokens* produzidos pela análise léxica, desenhe a árvore sintática, indique as verificações semânticas realizadas e escreva o código gerado para a MVS.
 

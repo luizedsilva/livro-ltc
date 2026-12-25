@@ -271,7 +271,7 @@ entrada: a, b, .
 
 ## Usando o simulador
 
-- Uma transição por linha: `δ(q0, a) = (q1, x, D)`, ou `d(q0, a) = ...`, ou `q0, a -> q1, x, D`.
+- Uma transição por linha: `δ(q0, a) = (q1, x, D)`, ou `d(q0, a) = ...`, ou `q0, a -> q1, x, D`{style="white-space: nowrap"}.
 - Movimentos `D`, `E` e `P`; o branco $\sqcup$ é escrito `_`.
 - Linhas `inicial:`, `aceita:`, `rejeita:`; `#` inicia comentário.
 

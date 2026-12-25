@@ -2516,7 +2516,7 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
 
     ![AFN correspondente a $ER = 0^*1+0$](/chapters/images/afn-zero-estrela-um-ou-zero.png){#fig-zeroestrelaumouzero width="100%"}
 
-6.  A tradução do AFN = $(\{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8,q_9,q_{10},q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para o AFD correspondente é calculado como: $$q_0' = E(q_0) = \{q_0, q_2, q_4, q_6, q_7, q_8, q_{10}\}$$ A função de transição $\delta'(R,a)=E(\delta(R,a))$ é calculada para cada novo estado obtido, até que nenhum estado novo apareça. Em cada linha, o argumento de $E$ é o conjunto $\delta(R,a)$, que reúne os estados alcançados com o símbolo $a$, e $E$ acrescenta os estados alcançáveis a partir deles por transições $\varepsilon$:
+6.  A tradução do AFN = $(\{q_0,q_1,\ldots,q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para o AFD correspondente é calculado como: $$q_0' = E(q_0) = \{q_0, q_2, q_4, q_6, q_7, q_8, q_{10}\}$$ A função de transição $\delta'(R,a)=E(\delta(R,a))$ é calculada para cada novo estado obtido, até que nenhum estado novo apareça. Em cada linha, o argumento de $E$ é o conjunto $\delta(R,a)$, que reúne os estados alcançados com o símbolo $a$, e $E$ acrescenta os estados alcançáveis a partir deles por transições $\varepsilon$:
 
     $$
     \begin{array}{llll}
